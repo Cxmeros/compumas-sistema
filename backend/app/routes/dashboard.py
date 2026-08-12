@@ -1,10 +1,11 @@
-"""Resumen de la pantalla principal."""
+"""Resumen de la pantalla principal: lo que hay que atender hoy."""
 
 from datetime import date
 
 from flask import Blueprint, jsonify
 
-from app.models import Cliente, Equipo, Trabajo
+from app.calculos import equipos_por_atender, resumen_mensual
+from app.models import Cliente, Equipo, InventarioParte, Trabajo
 from app.models.cliente import ESTADO_ACTIVO as CLIENTE_ACTIVO
 from app.models.equipo import ESTADO_ACTIVO as EQUIPO_ACTIVO
 from app.models.trabajo import CERO, ESTADO_PENDIENTE
@@ -12,7 +13,7 @@ from app.routes.trabajos import _con_nombres
 
 bp = Blueprint("dashboard", __name__, url_prefix="/api")
 
-ULTIMOS = 10
+ULTIMOS = 8
 
 
 @bp.get("/dashboard")
@@ -35,31 +36,42 @@ def resumen():
     )
 
     hoy = date.today()
-    inicio_mes = hoy.replace(day=1)
-    trabajos_del_mes = Trabajo.query.filter(
-        Trabajo.fecha >= inicio_mes,
-        Trabajo.fecha <= hoy,
-        Trabajo.es_garantia.is_(False),
-    ).all()
+    mes = resumen_mensual(hoy.year, hoy.month)
+
+    partes_bajas = (
+        InventarioParte.query.filter(
+            InventarioParte.cantidad_minima > 0,
+            InventarioParte.cantidad_disponible <= InventarioParte.cantidad_minima,
+        )
+        .order_by(InventarioParte.cantidad_disponible, InventarioParte.nombre)
+        .all()
+    )
+
+    editados = (
+        Trabajo.query.filter(Trabajo.editado_despues_de_pago.is_(True))
+        .order_by(Trabajo.fecha.desc())
+        .all()
+    )
 
     return jsonify(
         {
-            "trabajos_pendientes": [_con_nombres(t, incluir_distribucion=False) for t in pendientes],
+            "trabajos_pendientes": [
+                _con_nombres(t, incluir_distribucion=False) for t in pendientes
+            ],
             "total_por_cobrar": float(total_por_cobrar),
             "ultimos_trabajos": [
                 _con_nombres(t, incluir_distribucion=False) for t in ultimos
             ],
+            "mantenimientos": equipos_por_atender(hoy),
+            "inventario_bajo": [p.to_dict() for p in partes_bajas],
+            "trabajos_editados": [
+                _con_nombres(t, incluir_distribucion=False) for t in editados
+            ],
+            "mes": mes,
             "resumen": {
                 "clientes_activos": Cliente.query.filter_by(estado=CLIENTE_ACTIVO).count(),
                 "equipos_activos": Equipo.query.filter_by(estado=EQUIPO_ACTIVO).count(),
                 "trabajos_pendientes": len(pendientes),
-                "trabajos_del_mes": len(trabajos_del_mes),
-                "ingresos_del_mes": float(
-                    sum((t.precio_cobrado or CERO for t in trabajos_del_mes), CERO)
-                ),
-                "ganancia_del_mes": float(
-                    sum((t.ganancia_neta for t in trabajos_del_mes), CERO)
-                ),
             },
         }
     )

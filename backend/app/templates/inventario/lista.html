@@ -2,20 +2,17 @@
 {% block title %}Inventario · Compumás{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
-    <div>
-        <p class="etiqueta-seccion">Partes y repuestos</p>
-        <h1 class="font-mono text-2xl font-semibold tracking-tight mt-1">Inventario</h1>
-    </div>
+<div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+    <h1 class="titulo-pagina">Inventario</h1>
     <button type="button" id="btn-nuevo" class="boton">Nueva parte</button>
 </div>
 
-<form id="form-parte" class="ficha-destacada p-4 sm:p-5 mb-6 hidden">
-    <p class="etiqueta-seccion mb-4" id="titulo-form">Nueva parte</p>
+<form id="form-parte" class="hoja hoja-filo p-4 sm:p-5 mb-5 hidden">
+    <h2 class="titulo-bloque mb-4" id="titulo-form">Nueva parte</h2>
     <input type="hidden" name="id">
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div class="lg:col-span-2">
-            <label class="campo-etiqueta" for="parte-nombre">Nombre <span class="text-ambar">*</span></label>
+            <label class="campo-etiqueta" for="parte-nombre">Nombre</label>
             <input class="campo" id="parte-nombre" name="nombre" required maxlength="160"
                    placeholder="Memoria RAM DDR4 8GB">
         </div>
@@ -34,38 +31,46 @@
             <input class="campo cifra" id="parte-costo" name="costo_unitario"
                    type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
         </div>
+        <div class="sm:col-span-2">
+            <label class="campo-etiqueta" for="parte-minima">Avisarme cuando queden</label>
+            <input class="campo cifra" id="parte-minima" name="cantidad_minima"
+                   type="number" min="0" step="1" placeholder="0">
+            <p class="campo-ayuda">
+                Al llegar a esta cantidad, la parte aparece en la pantalla de inicio.
+                Dejalo en cero si no querés que te avise.
+            </p>
+        </div>
     </div>
     <div class="flex flex-wrap gap-2 mt-4">
-        <button type="submit" class="boton">Guardar</button>
-        <button type="button" id="btn-cancelar" class="boton-secundario">Cancelar</button>
+        <button type="submit" class="boton">Guardar parte</button>
+        <button type="button" id="btn-cancelar" class="boton-suave">Cancelar</button>
     </div>
 </form>
 
-<div class="mb-4">
+<div class="mb-3">
     <label class="sr-only" for="buscador">Buscar parte</label>
     <input class="campo sm:max-w-md" id="buscador" type="search"
            placeholder="Buscar por nombre o categoría…">
 </div>
 
-<div class="ficha overflow-x-auto">
-    <table class="tabla min-w-[40rem]">
+<div class="hoja overflow-x-auto">
+    <table class="tabla-libro min-w-[46rem]">
         <thead>
             <tr>
                 <th>Parte</th>
                 <th>Categoría</th>
-                <th class="text-right">Cantidad</th>
+                <th class="text-right">Quedan</th>
+                <th class="text-right">Mínimo</th>
                 <th class="text-right">Costo unitario</th>
-                <th class="text-right">Valor total</th>
+                <th class="text-right">Valor</th>
                 <th></th>
             </tr>
         </thead>
         <tbody id="tabla-inventario">
-            <tr><td colspan="6" class="py-8 px-3 text-center text-peltre">Cargando…</td></tr>
+            <tr><td colspan="7" class="py-8 px-3 text-center text-tinta-2">Cargando…</td></tr>
         </tbody>
     </table>
 </div>
-
-<p class="etiqueta-seccion mt-3 text-right" id="total-inventario"></p>
 {% endblock %}
 
 {% block scripts %}

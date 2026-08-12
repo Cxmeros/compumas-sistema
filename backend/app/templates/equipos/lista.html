@@ -2,15 +2,12 @@
 {% block title %}Equipos · Compumás{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
-    <div>
-        <p class="etiqueta-seccion">Inventario de equipos</p>
-        <h1 class="font-mono text-2xl font-semibold tracking-tight mt-1">Equipos</h1>
-    </div>
+<div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+    <h1 class="titulo-pagina">Equipos</h1>
     <a href="/equipos/nuevo" class="boton">Nuevo equipo</a>
 </div>
 
-<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
     <div class="lg:col-span-2">
         <label class="sr-only" for="buscador">Buscar equipo</label>
         <input class="campo" id="buscador" type="search"
@@ -32,8 +29,8 @@
     </div>
 </div>
 
-<div class="ficha overflow-x-auto">
-    <table class="tabla min-w-[48rem]">
+<div class="hoja overflow-x-auto">
+    <table class="tabla-libro min-w-[52rem]">
         <thead>
             <tr>
                 <th>Código</th>
@@ -41,11 +38,12 @@
                 <th>Marca y modelo</th>
                 <th>Cliente</th>
                 <th>Sucursal</th>
+                <th>Mantenimiento</th>
                 <th>Estado</th>
             </tr>
         </thead>
         <tbody id="tabla-equipos">
-            <tr><td colspan="6" class="py-8 px-3 text-center text-peltre">Cargando…</td></tr>
+            <tr><td colspan="7" class="py-8 px-3 text-center text-tinta-2">Cargando…</td></tr>
         </tbody>
     </table>
 </div>

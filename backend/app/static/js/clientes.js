@@ -32,17 +32,15 @@ async function cargarClientes() {
                 <a href="/clientes/${c.id}" class="enlace font-medium">${escapar(c.nombre)}</a>
             </td>
             <td class="cifra text-sm">${oGuion(c.telefono)}</td>
-            <td class="cifra text-sm text-peltre">${oGuion(c.nit)}</td>
-            <td>${c.estado === 'activo'
-                    ? '<span class="estado-pagado">Activo</span>'
-                    : '<span class="estado-baja">De baja</span>'}</td>
+            <td class="cifra text-sm text-tinta-2">${oGuion(c.nit)}</td>
+            <td>${estadoEquipoHtml(c.estado)}</td>
             <td class="text-right whitespace-nowrap">
-                <button type="button" class="boton-secundario text-xs px-3 py-1"
+                <button type="button" class="boton-suave boton-fila"
                         data-editar="${c.id}">Editar</button>
                 ${c.estado === 'activo'
-                    ? `<button type="button" class="boton-peligro text-xs px-3 py-1 ml-1"
+                    ? `<button type="button" class="boton-riesgo boton-fila ml-1"
                                data-baja="${c.id}">Dar de baja</button>`
-                    : `<button type="button" class="boton-secundario text-xs px-3 py-1 ml-1"
+                    : `<button type="button" class="boton-suave boton-fila ml-1"
                                data-reactivar="${c.id}">Reactivar</button>`}
             </td>
         </tr>`).join('');

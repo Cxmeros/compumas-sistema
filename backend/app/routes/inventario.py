@@ -28,6 +28,11 @@ def listar():
                 InventarioParte.categoria.ilike(patron),
             )
         )
+    if request.args.get("solo_bajas") in ("1", "true", "si"):
+        consulta = consulta.filter(
+            InventarioParte.cantidad_minima > 0,
+            InventarioParte.cantidad_disponible <= InventarioParte.cantidad_minima,
+        )
     partes = consulta.order_by(InventarioParte.nombre).all()
     return jsonify([p.to_dict() for p in partes])
 
@@ -50,6 +55,11 @@ def crear():
         "cantidad_disponible",
         entero(datos, "cantidad_disponible", "la cantidad disponible", minimo=0),
     )
+    asignar(
+        parte,
+        "cantidad_minima",
+        entero(datos, "cantidad_minima", "la cantidad mínima", minimo=0),
+    )
     asignar(parte, "costo_unitario", dinero(datos, "costo_unitario", "el costo unitario"))
     db.session.add(parte)
     db.session.commit()
@@ -70,6 +80,11 @@ def editar(parte_id):
         parte,
         "cantidad_disponible",
         entero(datos, "cantidad_disponible", "la cantidad disponible", minimo=0),
+    )
+    asignar(
+        parte,
+        "cantidad_minima",
+        entero(datos, "cantidad_minima", "la cantidad mínima", minimo=0),
     )
     asignar(parte, "costo_unitario", dinero(datos, "costo_unitario", "el costo unitario"))
     db.session.commit()

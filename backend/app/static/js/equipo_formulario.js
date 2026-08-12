@@ -110,6 +110,7 @@ async function cargarEquipoExistente() {
     pintarSucursales(equipo.cliente_id, equipo.sucursal_id);
     $('#campo-marca').value = equipo.marca_modelo || '';
     $('#campo-ubicacion').value = equipo.ubicacion || '';
+    $('#campo-intervalo').value = equipo.intervalo_mantenimiento_meses || '';
     $('#select-categoria').value = equipo.categoria_id;
     await pintarCamposDinamicos(equipo.categoria_id);
 }
@@ -122,6 +123,7 @@ async function guardarEquipo(evento) {
         marca_modelo: $('#campo-marca').value,
         ubicacion: $('#campo-ubicacion').value,
         especificaciones: leerEspecificaciones(),
+        intervalo_mantenimiento_meses: $('#campo-intervalo').value,
     };
 
     if (!datos.sucursal_id) {

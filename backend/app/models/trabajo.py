@@ -19,11 +19,19 @@ class TipoServicio(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(80), nullable=False, unique=True)
+    # Marca qué servicios reinician el reloj del mantenimiento programado.
+    # Es una bandera y no una comparación por nombre para que renombrar el
+    # servicio desde la interfaz no rompa el cálculo en silencio.
+    es_mantenimiento = db.Column(db.Boolean, nullable=False, default=False)
 
     trabajos = db.relationship("Trabajo", back_populates="tipo_servicio")
 
     def to_dict(self):
-        return {"id": self.id, "nombre": self.nombre}
+        return {
+            "id": self.id,
+            "nombre": self.nombre,
+            "es_mantenimiento": self.es_mantenimiento,
+        }
 
     def __repr__(self):
         return f"<TipoServicio {self.id} {self.nombre}>"
@@ -63,6 +71,10 @@ class Trabajo(db.Model):
     # Un trabajo en garantía sigue en el historial del equipo, pero no cuenta
     # como ingreso en los reportes.
     es_garantia = db.Column(db.Boolean, nullable=False, default=False)
+    # Se enciende si alguien cambia cifras de un trabajo que ya estaba
+    # cobrado. Los números de fin de mes ya se habían dado por cerrados, así
+    # que el cambio tiene que quedar visible.
+    editado_despues_de_pago = db.Column(db.Boolean, nullable=False, default=False)
 
     equipo = db.relationship("Equipo", back_populates="trabajos")
     tipo_servicio = db.relationship("TipoServicio", back_populates="trabajos")
@@ -98,6 +110,7 @@ class Trabajo(db.Model):
             "costo_materiales": float(self.costo_materiales or CERO),
             "estado_pago": self.estado_pago,
             "es_garantia": self.es_garantia,
+            "editado_despues_de_pago": self.editado_despues_de_pago,
             "ganancia_neta": float(self.ganancia_neta),
         }
         if incluir_distribucion:

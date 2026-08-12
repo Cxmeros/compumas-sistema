@@ -9,6 +9,7 @@ from app.routes._comun import (
     FALTA,
     DatoInvalido,
     asignar,
+    booleano,
     cuerpo,
     entero,
     error,
@@ -139,6 +140,11 @@ def crear_tipo():
     if TipoServicio.query.filter_by(nombre=nombre).first():
         return error(f"Ya existe un tipo de servicio llamado «{nombre}».", 409)
     tipo = TipoServicio(nombre=nombre)
+    asignar(
+        tipo,
+        "es_mantenimiento",
+        booleano(datos, "es_mantenimiento", "si reinicia el mantenimiento"),
+    )
     db.session.add(tipo)
     db.session.commit()
     return jsonify(tipo.to_dict()), 201
@@ -155,6 +161,11 @@ def editar_tipo(tipo_id):
         if TipoServicio.query.filter_by(nombre=nombre).first():
             return error(f"Ya existe un tipo de servicio llamado «{nombre}».", 409)
     asignar(tipo, "nombre", nombre)
+    asignar(
+        tipo,
+        "es_mantenimiento",
+        booleano(datos, "es_mantenimiento", "si reinicia el mantenimiento"),
+    )
     db.session.commit()
     return jsonify(tipo.to_dict())
 

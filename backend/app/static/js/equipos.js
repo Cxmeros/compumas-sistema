@@ -24,14 +24,14 @@ async function cargarEquipos() {
     const respuesta = await api('GET', '/api/equipos?' + parametros.toString());
     const cuerpo = $('#tabla-equipos');
     if (!respuesta.ok) {
-        cuerpo.innerHTML = filaVacia(6, 'No se pudo cargar la lista de equipos.');
+        cuerpo.innerHTML = filaVacia(7, 'No se pudo cargar la lista de equipos.');
         return;
     }
 
     const equipos = respuesta.datos;
     if (!equipos.length) {
         cuerpo.innerHTML = filaVacia(
-            6,
+            7,
             busqueda ? 'Ningún equipo coincide con esa búsqueda.' : 'Todavía no hay equipos registrados.'
         );
         return;
@@ -46,8 +46,9 @@ async function cargarEquipos() {
             </td>
             <td class="text-sm">${e.cliente_id
                 ? `<a href="/clientes/${e.cliente_id}" class="enlace">${escapar(e.cliente_nombre)}</a>`
-                : '<span class="text-peltre">—</span>'}</td>
-            <td class="text-sm text-peltre">${oGuion(e.sucursal_nombre)}</td>
+                : '<span class="text-tinta-2">—</span>'}</td>
+            <td class="text-sm text-tinta-2">${oGuion(e.sucursal_nombre)}</td>
+            <td>${mantenimientoHtml(e.mantenimiento)}</td>
             <td>${estadoEquipoHtml(e.estado)}</td>
         </tr>`).join('');
 }

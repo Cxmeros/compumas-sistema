@@ -17,14 +17,15 @@ CATEGORIAS_EQUIPO = [
     "UPS",
 ]
 
+# (nombre, reinicia el reloj del mantenimiento programado)
 TIPOS_SERVICIO = [
-    "Mantenimiento preventivo",
-    "Mantenimiento correctivo",
-    "Reparación",
-    "Instalación de programas",
-    "Instalación de sistema operativo",
-    "Venta de equipo",
-    "Instalación de cable de red",
+    ("Mantenimiento preventivo", True),
+    ("Mantenimiento correctivo", False),
+    ("Reparación", False),
+    ("Instalación de programas", False),
+    ("Instalación de sistema operativo", False),
+    ("Venta de equipo", False),
+    ("Instalación de cable de red", False),
 ]
 
 PERSONAS = [
@@ -78,6 +79,17 @@ def _agregar_faltantes(modelo, nombres):
     return len(nuevos)
 
 
+def _agregar_tipos_servicio():
+    existentes = {n for (n,) in db.session.query(TipoServicio.nombre).all()}
+    nuevos = [
+        TipoServicio(nombre=nombre, es_mantenimiento=es_mantenimiento)
+        for nombre, es_mantenimiento in TIPOS_SERVICIO
+        if nombre not in existentes
+    ]
+    db.session.add_all(nuevos)
+    return len(nuevos)
+
+
 def _cargar_plantillas():
     """Agrega los campos sugeridos solo a las categorías que están vacías."""
     agregados = 0
@@ -102,7 +114,7 @@ def cargar_catalogos():
     """Carga los catálogos base y devuelve un resumen de lo agregado."""
     resumen = {
         "categorias_equipo": _agregar_faltantes(CategoriaEquipo, CATEGORIAS_EQUIPO),
-        "tipos_servicio": _agregar_faltantes(TipoServicio, TIPOS_SERVICIO),
+        "tipos_servicio": _agregar_tipos_servicio(),
         "personas": _agregar_faltantes(Persona, PERSONAS),
     }
     # Las categorías tienen que existir antes de colgarles campos.

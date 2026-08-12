@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Ganancia del mes · Compumás{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <h1 class="titulo-pagina">Ganancia del mes</h1>
+        <p class="text-peltre text-sm mt-1">
+            Lo que entró, lo que se fue, y lo que de verdad quedó.
+        </p>
+    </div>
+    <div>
+        <label class="rotulo-cromo block mb-1" for="selector-mes">Mes</label>
+        <select class="campo sm:w-56" id="selector-mes"></select>
+    </div>
+</div>
+
+<!-- El número que responde la pregunta. Todo lo demás lo sostiene. -->
+<section class="hoja hoja-filo p-5 sm:p-8 mb-6">
+    <div class="flex flex-wrap items-start justify-between gap-6">
+        <div>
+            <p class="rotulo">Ganancia neta de <span id="etiqueta-mes">—</span></p>
+            <p class="cifra-titular mt-2" id="ganancia-neta">—</p>
+            <p class="text-sm text-tinta-2 mt-3" id="linea-resumen">—</p>
+        </div>
+        <div class="text-right">
+            <p class="rotulo">De esa ganancia, al taller</p>
+            <p class="cifra-grande mt-1" id="sin-repartir">—</p>
+            <p class="campo-ayuda">después del reparto entre personas</p>
+        </div>
+    </div>
+
+    <div class="troquel my-7"></div>
+
+    <!-- El desglose: de lo que entró, a dónde se fue. -->
+    <div class="overflow-x-auto">
+        <table class="tabla-libro min-w-[26rem]">
+            <tbody>
+                <tr>
+                    <td class="w-full">Entró por trabajos cobrados y por cobrar</td>
+                    <td class="cifra text-right whitespace-nowrap" id="fila-ingresos">—</td>
+                </tr>
+                <tr>
+                    <td>Se fue a terceros</td>
+                    <td class="cifra text-right whitespace-nowrap" id="fila-terceros">—</td>
+                </tr>
+                <tr>
+                    <td>Se fue en materiales</td>
+                    <td class="cifra text-right whitespace-nowrap" id="fila-materiales">—</td>
+                </tr>
+                <tr class="fila-total">
+                    <td>Ganancia neta</td>
+                    <td class="text-right whitespace-nowrap" id="fila-ganancia">—</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="grid lg:grid-cols-2 gap-6 items-start">
+    <section>
+        <h2 class="titulo-bloque text-blanco-calido mb-2">A cada quien le tocó</h2>
+        <div class="hoja overflow-x-auto">
+            <table class="tabla-libro min-w-[20rem]">
+                <thead>
+                    <tr>
+                        <th>Persona</th>
+                        <th class="text-right">Monto</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-reparto">
+                    <tr><td colspan="2" class="py-8 px-3 text-center text-tinta-2">Cargando…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="titulo-bloque text-blanco-calido mb-2">Se pagó a terceros</h2>
+        <div class="hoja overflow-x-auto">
+            <table class="tabla-libro min-w-[20rem]">
+                <thead>
+                    <tr>
+                        <th>Tercero</th>
+                        <th class="text-right">Monto</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-terceros">
+                    <tr><td colspan="2" class="py-8 px-3 text-center text-tinta-2">Cargando…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div id="notas-mes" class="grid gap-3 mt-6"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reportes.js') }}"></script>
+{% endblock %}

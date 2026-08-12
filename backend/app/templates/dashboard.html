@@ -4,43 +4,26 @@
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
     <div>
-        <p class="etiqueta-seccion">Taller Compumás</p>
-        <h1 class="font-mono text-2xl font-semibold tracking-tight mt-1">Inicio</h1>
+        <h1 class="titulo-pagina">Hoy en el taller</h1>
+        <p class="text-peltre text-sm mt-1" id="fecha-hoy"></p>
     </div>
     <div class="flex flex-wrap gap-2">
-        <button type="button" id="btn-respaldo" class="boton-secundario">Hacer respaldo</button>
+        <a href="/equipos/nuevo" class="boton-suave border-white/20 text-blanco-calido
+                                        hover:bg-white/5 hover:border-white/40">Nuevo equipo</a>
         <a href="/trabajos/nuevo" class="boton">Registrar trabajo</a>
     </div>
 </div>
 
-<section class="ficha-destacada p-4 sm:p-5 mb-8">
-    <dl class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-5" id="resumen">
-        <div>
-            <dt class="etiqueta-seccion">Por cobrar</dt>
-            <dd class="cifra text-2xl mt-1 text-ambar" id="dato-por-cobrar">—</dd>
-        </div>
-        <div>
-            <dt class="etiqueta-seccion">Ganancia del mes</dt>
-            <dd class="cifra text-2xl mt-1 text-verde-pcb-claro" id="dato-ganancia">—</dd>
-        </div>
-        <div>
-            <dt class="etiqueta-seccion">Trabajos del mes</dt>
-            <dd class="cifra text-2xl mt-1" id="dato-trabajos-mes">—</dd>
-        </div>
-        <div>
-            <dt class="etiqueta-seccion">Equipos activos</dt>
-            <dd class="cifra text-2xl mt-1" id="dato-equipos">—</dd>
-        </div>
-    </dl>
-</section>
+<!-- Cola de atención: solo aparece lo que de verdad hay que atender. -->
+<div id="atencion" class="grid gap-4 mb-8"></div>
 
-<section class="mb-10">
-    <div class="flex items-baseline justify-between gap-4 mb-3">
-        <h2 class="font-mono text-lg font-semibold tracking-tight">Pendientes de cobro</h2>
-        <a href="/trabajos?estado_pago=pendiente" class="enlace text-sm">Ver todos</a>
+<section class="mb-8">
+    <div class="flex flex-wrap items-baseline justify-between gap-3 mb-2">
+        <h2 class="titulo-bloque text-blanco-calido">Por cobrar</h2>
+        <a href="/trabajos?estado_pago=pendiente" class="enlace-cromo text-sm">Ver en trabajos</a>
     </div>
-    <div class="ficha overflow-x-auto">
-        <table class="tabla min-w-[44rem]">
+    <div class="hoja hoja-filo overflow-x-auto">
+        <table class="tabla-libro min-w-[46rem]">
             <thead>
                 <tr>
                     <th>Fecha</th>
@@ -52,32 +35,70 @@
                 </tr>
             </thead>
             <tbody id="tabla-pendientes">
-                <tr><td colspan="6" class="py-8 px-3 text-center text-peltre">Cargando…</td></tr>
+                <tr><td colspan="6" class="py-8 px-3 text-center text-tinta-2">Cargando…</td></tr>
             </tbody>
         </table>
     </div>
 </section>
 
-<section>
-    <h2 class="font-mono text-lg font-semibold tracking-tight mb-3">Últimos trabajos</h2>
-    <div class="ficha overflow-x-auto">
-        <table class="tabla min-w-[44rem]">
-            <thead>
-                <tr>
-                    <th>Fecha</th>
-                    <th>Equipo</th>
-                    <th>Cliente</th>
-                    <th>Servicio</th>
-                    <th class="text-right">Ganancia</th>
-                    <th>Estado</th>
-                </tr>
-            </thead>
-            <tbody id="tabla-ultimos">
-                <tr><td colspan="6" class="py-8 px-3 text-center text-peltre">Cargando…</td></tr>
-            </tbody>
-        </table>
-    </div>
-</section>
+<div class="grid lg:grid-cols-[1.35fr_1fr] gap-6 items-start">
+    <section>
+        <h2 class="titulo-bloque text-blanco-calido mb-2">Últimos trabajos</h2>
+        <div class="hoja overflow-x-auto">
+            <table class="tabla-libro min-w-[34rem]">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Equipo</th>
+                        <th>Servicio</th>
+                        <th class="text-right">Ganancia</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-ultimos">
+                    <tr><td colspan="5" class="py-8 px-3 text-center text-tinta-2">Cargando…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- El mes en curso, resumido. El desglose completo vive en /reportes. -->
+    <section>
+        <h2 class="titulo-bloque text-blanco-calido mb-2">Este mes</h2>
+        <div class="hoja p-5">
+            <p class="rotulo">Ganancia neta hasta hoy</p>
+            <p class="cifra-titular mt-1" id="mes-ganancia">—</p>
+
+            <div class="troquel my-5"></div>
+
+            <dl class="grid grid-cols-2 gap-x-4 gap-y-3">
+                <div>
+                    <dt class="rotulo">Entró</dt>
+                    <dd class="cifra text-base mt-0.5" id="mes-ingresos">—</dd>
+                </div>
+                <div>
+                    <dt class="rotulo">A terceros</dt>
+                    <dd class="cifra text-base mt-0.5" id="mes-terceros">—</dd>
+                </div>
+                <div>
+                    <dt class="rotulo">En materiales</dt>
+                    <dd class="cifra text-base mt-0.5" id="mes-materiales">—</dd>
+                </div>
+                <div>
+                    <dt class="rotulo">Trabajos</dt>
+                    <dd class="cifra text-base mt-0.5" id="mes-trabajos">—</dd>
+                </div>
+            </dl>
+
+            <a href="/reportes" class="boton-suave w-full mt-5">Ver el desglose del mes</a>
+            <button type="button" id="btn-respaldo"
+                    class="boton-suave w-full mt-2">Hacer respaldo ahora</button>
+            <p class="campo-ayuda text-center">
+                El sistema ya respalda solo cada vez que lo abrís.
+            </p>
+        </div>
+    </section>
+</div>
 {% endblock %}
 
 {% block scripts %}

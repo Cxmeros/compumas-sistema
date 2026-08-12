@@ -79,6 +79,10 @@ class Equipo(db.Model):
     estado = db.Column(db.String(20), nullable=False, default=ESTADO_ACTIVO)
     # Valores de los campos de la plantilla de su categoría.
     especificaciones = db.Column(db.JSON, nullable=False, default=dict)
+    # Cada cuántos meses toca mantenimiento preventivo. Vacío = no se le
+    # programa mantenimiento; la próxima fecha no se guarda, se calcula a
+    # partir del último mantenimiento hecho.
+    intervalo_mantenimiento_meses = db.Column(db.Integer)
 
     sucursal = db.relationship("Sucursal", back_populates="equipos")
     categoria = db.relationship("CategoriaEquipo", back_populates="equipos")
@@ -96,6 +100,7 @@ class Equipo(db.Model):
             "ubicacion": self.ubicacion,
             "estado": self.estado,
             "especificaciones": self.especificaciones or {},
+            "intervalo_mantenimiento_meses": self.intervalo_mantenimiento_meses,
         }
 
     def __repr__(self):

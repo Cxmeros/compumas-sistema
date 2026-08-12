@@ -1,36 +1,53 @@
-/* Compumás — hoja de estilos fuente.
-   Se compila a tailwind.css, que es el que sirve Flask al navegador.
+/* Hallmark · genre: utilitario-documental · macrostructure: Workbench (app) /
+ *   Statement (reporte) / Catalogue (listados) / Long Document (fichas)
+ * design-system: design.md · designed-as-app
+ * concepto: ficha de servicio sobre la mesa de taller — el grafito es la
+ *   mesa (cromo), el papel es el dato (contenido)
+ * pre-emit critique: P5 H5 E4 S5 R4 V4
+ */
 
-   Tailwind v4: la configuración vive aquí dentro (@theme), ya no hay
-   tailwind.config.js. Los nombres de las utilidades salen de los nombres de
-   las variables: --color-verde-pcb genera bg-verde-pcb, text-verde-pcb,
-   border-verde-pcb, etc. */
+/* Compumás — hoja de estilos fuente. Se compila a tailwind.css.
+   Tailwind v4: la configuración vive aquí, no hay tailwind.config.js. */
 
 @import "tailwindcss";
 
-/* Dónde buscar clases usadas. Sin esto, Tailwind no ve las plantillas Jinja
-   ni las clases que arma el JavaScript. */
 @source "../../templates";
 @source "../js";
 
 @theme {
+  /* --- La mesa: cromo, nunca contenido --- */
   --color-grafito: #15171a;
   --color-grafito-claro: #1f2328;
-  --color-verde-pcb: #3e7c59;
-  --color-ambar: #e8a33d;
-  --color-blanco-calido: #edeae3;
   --color-peltre: #8b8f94;
+  --color-blanco-calido: #edeae3;
 
-  /* Dos derivados del verde, por legibilidad: el verde-pcb original tiene
-     contraste 3.6:1 sobre el grafito, insuficiente para texto corrido. El
-     claro se usa en enlaces y cifras; el oscuro, de fondo de botón para que
-     la etiqueta encima se lea. El verde original sigue mandando en bordes,
-     que no necesitan contraste de texto. */
-  --color-verde-pcb-claro: #5fa37b;
-  --color-verde-pcb-oscuro: #2f5f44;
+  /* --- El papel: toda superficie de contenido --- */
+  --color-papel: #edeae3;
+  --color-papel-2: #e2ded4;
+  --color-papel-3: #cfc9bb;
+  --color-tinta: #15171a;
+  --color-tinta-2: #5f5b54;
+
+  /* --- Acentos, cada uno con su rol fijo ---
+     verde-pcb: bordes y filos (3.6:1 sobre grafito, 4.2:1 sobre papel — no
+     alcanza para texto en ninguno de los dos, por eso hay dos derivados).
+     verde-oscuro: texto y botones sobre papel (6.2:1).
+     verde-claro: texto sobre grafito (6.1:1). */
+  --color-verde-pcb: #3e7c59;
+  --color-verde-oscuro: #2f5f44;
+  --color-verde-claro: #5fa37b;
+
+  /* ambar sobre papel da 1.76:1: inservible como texto. Solo vive como
+     relleno de sello con tinta encima (8.5:1). Para advertencias escritas
+     está ambar-oscuro (4.9:1 sobre papel). */
+  --color-ambar: #e8a33d;
+  --color-ambar-borde: #b87d20;
+  --color-ambar-oscuro: #8a5a00;
 
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Fuentes autoalojadas: el sistema funciona sin internet. */
@@ -71,10 +88,9 @@
 }
 
 @layer base {
-  /* El foco de teclado siempre visible, en toda la interfaz. */
-  :focus-visible {
-    outline: 2px solid var(--color-verde-pcb-claro);
-    outline-offset: 2px;
+  html,
+  body {
+    overflow-x: clip;
   }
 
   body {
@@ -82,124 +98,430 @@
     color: var(--color-blanco-calido);
   }
 
-  /* Las cifras se alinean en columna en las tablas. */
+  /* El foco de teclado siempre visible y nunca animado. */
+  :focus-visible {
+    outline: 2px solid var(--color-verde-claro);
+    outline-offset: 2px;
+    transition: none;
+  }
+  .sobre-papel :focus-visible,
+  .hoja :focus-visible {
+    outline-color: var(--color-verde-oscuro);
+  }
+
   table {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Los títulos largos parten dentro de la palabra antes que desbordar. */
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: anywhere;
+    min-width: 0;
   }
 }
 
 @layer components {
-  /* --- Elemento firma: la etiqueta física pegada al equipo -------------- */
-  .badge-codigo {
-    @apply inline-flex items-center font-mono text-sm px-2 py-1 rounded-sm
-           bg-grafito-claro border border-verde-pcb/40 text-verde-pcb-claro
-           whitespace-nowrap;
-  }
-  .badge-codigo-grande {
-    @apply inline-flex items-center font-mono text-xl px-3 py-1.5 rounded-sm
-           bg-grafito-claro border border-verde-pcb/50 text-verde-pcb-claro
-           tracking-tight whitespace-nowrap;
+  /* ====================================================================
+     LA HOJA — toda la información vive sobre papel
+     ==================================================================== */
+  .hoja {
+    background-color: var(--color-papel);
+    color: var(--color-tinta);
+    border-radius: 2px;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5), 0 8px 24px -16px rgba(0, 0, 0, 0.8);
   }
 
-  /* --- Superficies: cada tarjeta es una ficha de servicio --------------- */
-  .ficha {
-    @apply bg-grafito-claro border border-white/5 rounded-sm;
+  /* Filo de color en el borde superior: el equivalente al margen impreso
+     de la orden de trabajo. */
+  .hoja-filo {
+    border-top: 3px solid var(--color-verde-pcb);
   }
-  .ficha-destacada {
-    @apply bg-grafito-claro border border-white/5 border-t-2 border-t-verde-pcb
-           rounded-sm;
-  }
-
-  /* Rótulo pequeño, como el impreso en una orden de trabajo de papel. */
-  .etiqueta-seccion {
-    @apply font-mono text-xs uppercase tracking-widest text-peltre;
+  .hoja-filo-alerta {
+    border-top: 3px solid var(--color-ambar);
   }
 
-  /* --- Formularios ------------------------------------------------------ */
+  /* La perforación del ticket: línea de troquel con las dos muescas
+     laterales. Es la firma de la interfaz junto con la etiqueta. */
+  .troquel {
+    position: relative;
+    height: 0;
+    border-top: 2px dashed var(--color-papel-3);
+    margin: 0 -1px;
+  }
+  .troquel::before,
+  .troquel::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background-color: var(--color-grafito);
+  }
+  .troquel::before {
+    left: -10px;
+  }
+  .troquel::after {
+    right: -10px;
+  }
+
+  /* ====================================================================
+     ELEMENTO FIRMA — la etiqueta pegada al equipo
+     ==================================================================== */
+  .tag-equipo {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    padding: 0.1875rem 0.5rem;
+    border-radius: 2px;
+    background-color: var(--color-grafito);
+    color: var(--color-verde-claro);
+    border: 1px solid var(--color-verde-pcb);
+    white-space: nowrap;
+  }
+  a:hover > .tag-equipo,
+  a:hover .tag-equipo {
+    background-color: var(--color-verde-oscuro);
+    color: var(--color-papel);
+  }
+
+  .tag-equipo-lg {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 1.5rem;
+    letter-spacing: 0.06em;
+    padding: 0.375rem 0.875rem;
+    border-radius: 2px;
+    background-color: var(--color-grafito);
+    color: var(--color-verde-claro);
+    border: 1px solid var(--color-verde-pcb);
+    white-space: nowrap;
+  }
+
+  /* ====================================================================
+     SELLOS DE ESTADO — no insignias decorativas: color con significado
+     ==================================================================== */
+  .sello-pendiente,
+  .sello-pagado,
+  .sello-garantia,
+  .sello-neutro,
+  .sello-alerta {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.125rem 0.4375rem;
+    border-radius: 2px;
+    border: 1.5px solid;
+    white-space: nowrap;
+  }
+  /* Pendiente y alerta van rellenos: son los que tienen que saltar. */
+  .sello-pendiente,
+  .sello-alerta {
+    background-color: var(--color-ambar);
+    color: var(--color-tinta);
+    border-color: var(--color-ambar-borde);
+  }
+  .sello-pagado {
+    background-color: transparent;
+    color: var(--color-verde-oscuro);
+    border-color: var(--color-verde-pcb);
+  }
+  .sello-garantia,
+  .sello-neutro {
+    background-color: transparent;
+    color: var(--color-tinta-2);
+    border-color: var(--color-papel-3);
+  }
+
+  /* ====================================================================
+     TIPOGRAFÍA DE PÁGINA
+     ==================================================================== */
+  .titulo-pagina {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .titulo-bloque {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+  }
+
+  /* Rótulo de campo. SOLO como nombre de un dato dentro de un <dl> o un
+     formulario — nunca como antetítulo decorativo encima de un <h1>. */
+  .rotulo {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-tinta-2);
+  }
+  .rotulo-cromo {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-peltre);
+  }
+
+  .cifra {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  /* El número que responde la pregunta del mes. */
+  .cifra-titular {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .cifra-grande {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+    line-height: 1.1;
+  }
+
+  /* ====================================================================
+     TABLA-LIBRO — densa, de consulta, con doble regla en el total
+     ==================================================================== */
+  .tabla-libro {
+    width: 100%;
+    text-align: left;
+    border-collapse: collapse;
+  }
+  .tabla-libro thead th {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-tinta-2);
+    background-color: var(--color-papel-2);
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-papel-3);
+    white-space: nowrap;
+  }
+  .tabla-libro tbody td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--color-papel-3) 55%, transparent);
+    vertical-align: middle;
+  }
+  .tabla-libro tbody tr {
+    transition: background-color 120ms var(--ease-salida);
+  }
+  .tabla-libro tbody tr:hover {
+    background-color: color-mix(in oklab, var(--color-papel-3) 35%, transparent);
+  }
+  /* La fila que cierra la cuenta, como en una factura impresa. */
+  .fila-total td {
+    border-top: 3px double var(--color-tinta);
+    border-bottom: none;
+    padding-top: 0.625rem;
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  /* ====================================================================
+     BOTONES — forma de papel cortado, nunca pastilla
+     ==================================================================== */
+  .boton,
+  .boton-suave,
+  .boton-riesgo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 2px;
+    padding: 0.5rem 0.875rem;
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 120ms var(--ease-salida),
+      border-color 120ms var(--ease-salida), transform 90ms var(--ease-salida);
+  }
+  .boton:active,
+  .boton-suave:active,
+  .boton-riesgo:active {
+    transform: translateY(1px);
+  }
+  .boton:disabled,
+  .boton-suave:disabled,
+  .boton-riesgo:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .boton {
+    background-color: var(--color-verde-oscuro);
+    color: var(--color-papel);
+    border-color: var(--color-verde-oscuro);
+  }
+  .boton:hover:not(:disabled) {
+    background-color: var(--color-verde-pcb);
+    border-color: var(--color-verde-pcb);
+  }
+  .boton-suave {
+    background-color: transparent;
+    color: var(--color-tinta);
+    border-color: var(--color-papel-3);
+  }
+  .boton-suave:hover:not(:disabled) {
+    background-color: var(--color-papel-2);
+    border-color: var(--color-tinta-2);
+  }
+  .boton-riesgo {
+    background-color: transparent;
+    color: var(--color-ambar-oscuro);
+    border-color: color-mix(in oklab, var(--color-ambar-oscuro) 45%, transparent);
+  }
+  .boton-riesgo:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--color-ambar) 22%, transparent);
+    border-color: var(--color-ambar-oscuro);
+  }
+  /* Los botones de fila viven dentro de una tabla apretada. */
+  .boton-fila {
+    padding: 0.1875rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .enlace {
+    color: var(--color-verde-oscuro);
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in oklab, var(--color-verde-pcb) 40%, transparent);
+    text-underline-offset: 3px;
+  }
+  .enlace:hover {
+    text-decoration-color: currentColor;
+  }
+  .enlace-cromo {
+    color: var(--color-verde-claro);
+    text-underline-offset: 3px;
+  }
+  .enlace-cromo:hover {
+    text-decoration-line: underline;
+  }
+
+  /* ====================================================================
+     FORMULARIOS — sobre papel, como llenar una boleta
+     ==================================================================== */
   .campo {
-    @apply w-full bg-grafito border border-peltre/30 rounded-sm px-3 py-2
-           text-blanco-calido placeholder:text-peltre/60
-           focus:outline-none focus:border-verde-pcb-claro
-           focus:ring-1 focus:ring-verde-pcb-claro;
+    width: 100%;
+    background-color: #fff;
+    color: var(--color-tinta);
+    border: 1px solid var(--color-papel-3);
+    border-radius: 2px;
+    padding: 0.4375rem 0.625rem;
+    font-size: 0.9375rem;
   }
-  .campo-etiqueta {
-    @apply block text-sm text-peltre mb-1;
+  .campo::placeholder {
+    color: color-mix(in oklab, var(--color-tinta-2) 70%, transparent);
   }
-  select.campo {
-    /* El menú desplegable lo pinta el sistema operativo: sin esto sale
-       texto claro sobre fondo claro en Windows. */
-    @apply text-blanco-calido;
+  .campo:focus {
+    outline: none;
+    border-color: var(--color-verde-oscuro);
+    box-shadow: 0 0 0 1px var(--color-verde-oscuro);
   }
   select.campo option {
-    background-color: var(--color-grafito-claro);
-    color: var(--color-blanco-calido);
+    background-color: #fff;
+    color: var(--color-tinta);
+  }
+  .campo-etiqueta {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-tinta);
+    margin-bottom: 0.25rem;
+  }
+  .campo-ayuda {
+    font-size: 0.75rem;
+    color: var(--color-tinta-2);
+    margin-top: 0.25rem;
   }
 
-  /* --- Botones ---------------------------------------------------------- */
-  .boton {
-    @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2
-           font-medium text-sm bg-verde-pcb-oscuro text-blanco-calido
-           border border-verde-pcb transition-colors
-           hover:bg-verde-pcb disabled:opacity-50 disabled:cursor-not-allowed;
-  }
-  .boton-secundario {
-    @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2
-           font-medium text-sm bg-transparent text-blanco-calido
-           border border-peltre/40 transition-colors
-           hover:border-peltre hover:bg-white/5
-           disabled:opacity-50 disabled:cursor-not-allowed;
-  }
-  .boton-peligro {
-    @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2
-           font-medium text-sm bg-transparent text-ambar
-           border border-ambar/40 transition-colors
-           hover:bg-ambar/10 hover:border-ambar;
-  }
-  .enlace {
-    @apply text-verde-pcb-claro hover:underline underline-offset-2;
+  /* Grupo de formulario numerado, como las secciones de una boleta. */
+  .grupo-numero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 2px;
+    background-color: var(--color-grafito);
+    color: var(--color-papel);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.75rem;
+    flex: none;
   }
 
-  /* --- Tablas ----------------------------------------------------------- */
-  .tabla {
-    @apply w-full text-left border-collapse;
+  /* ====================================================================
+     AVISOS Y ALERTAS
+     ==================================================================== */
+  .aviso {
+    border-radius: 2px;
+    border-left-width: 4px;
+    border-left-style: solid;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    background-color: var(--color-papel);
+    color: var(--color-tinta);
+    box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.9);
+    animation: entrada-aviso 220ms var(--ease-salida);
   }
-  .tabla thead th {
-    @apply font-mono text-xs uppercase tracking-widest text-peltre
-           font-normal py-2 px-3 border-b border-white/10;
+  .aviso-ok {
+    border-left-color: var(--color-verde-pcb);
   }
-  .tabla tbody td {
-    @apply py-2.5 px-3 border-b border-white/5 align-middle;
-  }
-  .tabla tbody tr {
-    @apply transition-colors hover:bg-white/[0.03];
-  }
-
-  /* --- Estados: color con propósito, no insignias decorativas ----------- */
-  /* Una barrita vertical de color, como el marcador de una carpeta. En v4
-     @apply no acepta clases propias, así que la base se repite en cada
-     variante en vez de heredarse. */
-  .estado-pagado,
-  .estado-pendiente,
-  .estado-garantia,
-  .estado-baja {
-    @apply inline-flex items-center font-mono text-xs uppercase
-           tracking-wider pl-2 border-l-2 whitespace-nowrap;
-  }
-  .estado-pagado {
-    @apply border-l-verde-pcb text-verde-pcb-claro;
-  }
-  .estado-pendiente {
-    @apply border-l-ambar text-ambar;
-  }
-  .estado-garantia {
-    @apply border-l-peltre text-peltre;
-  }
-  .estado-baja {
-    @apply border-l-peltre/50 text-peltre;
+  .aviso-alerta {
+    border-left-color: var(--color-ambar);
   }
 
-  /* Cifras de dinero: siempre monoespaciadas y alineadas. */
-  .cifra {
-    @apply font-mono tabular-nums;
+  @keyframes entrada-aviso {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boton:active,
+  .boton-suave:active,
+  .boton-riesgo:active {
+    transform: none;
+  }
+  .aviso {
+    animation-duration: 120ms;
+    animation-name: entrada-aviso-suave;
+  }
+  @keyframes entrada-aviso-suave {
+    from {
+      opacity: 0;
+    }
+  }
+  .tabla-libro tbody tr {
+    transition: none;
   }
 }

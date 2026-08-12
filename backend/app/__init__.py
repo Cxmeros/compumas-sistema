@@ -43,6 +43,7 @@ def registrar_blueprints(app):
         inventario,
         paginas,
         personas,
+        reportes,
         respaldo,
         sucursales,
         trabajos,
@@ -60,6 +61,7 @@ def registrar_blueprints(app):
         catalogos.bp_categorias,
         catalogos.bp_tipos,
         dashboard.bp,
+        reportes.bp,
         respaldo.bp,
     ):
         app.register_blueprint(blueprint)

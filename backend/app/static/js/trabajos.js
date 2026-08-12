@@ -17,13 +17,16 @@ async function cargarTrabajos() {
     const trabajos = respuesta.datos;
     if (!trabajos.length) {
         cuerpo.innerHTML = filaVacia(8, 'Ningún trabajo coincide con estos filtros.');
-        $('#totales').textContent = '';
         return;
     }
 
+    const cobrables = trabajos.filter(t => !t.es_garantia);
+    const cobrado = cobrables.reduce((s, t) => s + Number(t.precio_cobrado || 0), 0);
+    const ganancia = cobrables.reduce((s, t) => s + Number(t.ganancia_neta || 0), 0);
+
     cuerpo.innerHTML = trabajos.map(t => `
         <tr>
-            <td class="cifra text-sm text-peltre whitespace-nowrap">${fechaLegible(t.fecha)}</td>
+            <td class="cifra text-sm text-tinta-2 whitespace-nowrap">${fechaLegible(t.fecha)}</td>
             <td><a href="/equipos/${t.equipo_id}">${badgeCodigo(t.equipo_codigo)}</a></td>
             <td class="text-sm">${oGuion(t.cliente_nombre)}</td>
             <td class="text-sm">${oGuion(t.tipo_servicio_nombre)}</td>
@@ -31,13 +34,21 @@ async function cargarTrabajos() {
             <td class="cifra text-right whitespace-nowrap">${quetzales(t.ganancia_neta)}</td>
             <td>${estadoPagoHtml(t)}</td>
             <td class="text-right whitespace-nowrap">
-                <a href="/trabajos/${t.id}/editar" class="boton-secundario text-xs px-3 py-1">Editar</a>
+                <a href="/trabajos/${t.id}/editar" class="boton-suave boton-fila">Editar</a>
                 ${!t.es_garantia && t.estado_pago === 'pendiente'
-                    ? `<button type="button" class="boton-secundario text-xs px-3 py-1 ml-1"
+                    ? `<button type="button" class="boton-suave boton-fila ml-1"
                                data-pagar="${t.id}">Cobrado</button>`
                     : ''}
             </td>
-        </tr>`).join('');
+        </tr>`).join('') + `
+        <tr class="fila-total">
+            <td colspan="4" class="rotulo">
+                ${trabajos.length} trabajo(s) · las garantías no suman
+            </td>
+            <td class="text-right whitespace-nowrap">${quetzales(cobrado)}</td>
+            <td class="text-right whitespace-nowrap">${quetzales(ganancia)}</td>
+            <td colspan="2"></td>
+        </tr>`;
 
     for (const boton of cuerpo.querySelectorAll('[data-pagar]')) {
         boton.addEventListener('click', async () => {
@@ -51,13 +62,6 @@ async function cargarTrabajos() {
         });
     }
 
-    // Las garantías no cuentan como ingreso.
-    const cobrables = trabajos.filter(t => !t.es_garantia);
-    const cobrado = cobrables.reduce((s, t) => s + Number(t.precio_cobrado || 0), 0);
-    const ganancia = cobrables.reduce((s, t) => s + Number(t.ganancia_neta || 0), 0);
-    $('#totales').textContent =
-        `${trabajos.length} trabajo(s) · ${quetzales(cobrado)} cobrado · ` +
-        `${quetzales(ganancia)} de ganancia`;
 }
 
 document.addEventListener('DOMContentLoaded', () => {

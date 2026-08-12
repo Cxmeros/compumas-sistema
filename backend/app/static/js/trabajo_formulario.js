@@ -72,8 +72,7 @@ function recalcular() {
 
     const gananciaTexto = $('#ganancia-neta');
     gananciaTexto.textContent = quetzales(ganancia);
-    gananciaTexto.classList.toggle('text-ambar', ganancia < 0);
-    gananciaTexto.classList.toggle('text-verde-pcb-claro', ganancia >= 0);
+    gananciaTexto.classList.toggle('text-ambar-oscuro', ganancia < 0);
 
     let repartido = 0;
     for (const entrada of document.querySelectorAll('[data-persona]')) {
@@ -86,10 +85,12 @@ function recalcular() {
         resumen.className = 'cifra text-sm';
         return;
     }
-    resumen.textContent = `Repartido ${quetzales(repartido)} de ${quetzales(ganancia)}`;
     // Se avisa, nunca se bloquea: la decisión es de José Carlos.
     const excede = repartido > precio || repartido > ganancia;
-    resumen.className = 'cifra text-sm ' + (excede ? 'text-ambar' : 'text-peltre');
+    resumen.textContent =
+        `Repartido ${quetzales(repartido)} de ${quetzales(ganancia)} de ganancia` +
+        (excede ? ' — es más de lo que quedó' : '');
+    resumen.className = 'cifra text-sm ' + (excede ? 'text-ambar-oscuro' : 'text-tinta-2');
 }
 
 async function cargarTrabajoExistente() {
@@ -111,6 +112,16 @@ async function cargarTrabajoExistente() {
     $('#campo-pagado').checked = trabajo.estado_pago === 'pagado';
     $('#campo-garantia').checked = trabajo.es_garantia;
 
+    if (trabajo.editado_despues_de_pago) {
+        $('#marca-editado').innerHTML = `
+            <div class="flex items-center gap-3">
+                <span class="sello-alerta">Editado después de cobrado</span>
+                <button type="button" class="boton-suave boton-fila border-white/20
+                        text-blanco-calido hover:bg-white/5" id="btn-revisado">Ya lo revisé</button>
+            </div>`;
+        $('#btn-revisado').addEventListener('click', quitarMarca);
+    }
+
     for (const linea of trabajo.distribucion || []) {
         const entrada = document.querySelector(`[data-persona="${linea.persona_id}"]`);
         if (entrada) entrada.value = linea.monto;
@@ -122,6 +133,10 @@ async function cargarTrabajoExistente() {
 
 function alternarNotaGarantia() {
     $('#nota-garantia').classList.toggle('hidden', !$('#campo-garantia').checked);
+    // Un trabajo de garantía no se cobra: la casilla de cobro sale del paso.
+    const pagado = $('#campo-pagado');
+    pagado.disabled = $('#campo-garantia').checked;
+    if (pagado.disabled) pagado.checked = false;
 }
 
 async function guardarTrabajo(evento) {
@@ -174,6 +189,17 @@ async function guardarTrabajo(evento) {
     }
     window.location.href = '/trabajos';
 }
+
+async function quitarMarca() {
+    const respuesta = await api('POST', `/api/trabajos/${TRABAJO_ID}/revisado`);
+    if (!respuesta.ok) {
+        avisar(mensajeDeError(respuesta, 'No se pudo quitar la marca.'), 'error');
+        return;
+    }
+    $('#marca-editado').innerHTML = '';
+    avisar('Marca quitada. El trabajo ya no aparece como pendiente de revisar.');
+}
+
 
 async function eliminarTrabajo() {
     if (!confirm('¿Eliminar este trabajo?\n\nEsto sí borra el registro por completo ' +

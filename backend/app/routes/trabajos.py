@@ -174,10 +174,36 @@ def crear():
     return jsonify(respuesta), 201
 
 
+# Lo que, si cambia en un trabajo ya cobrado, mueve los números de fin de mes.
+CAMPOS_SENSIBLES = (
+    "equipo_id",
+    "tipo_servicio_id",
+    "fecha",
+    "precio_cobrado",
+    "costo_terceros",
+    "tercero_nombre",
+    "costo_materiales",
+    "es_garantia",
+)
+
+
+def _foto_de_cifras(trabajo):
+    return (
+        {campo: getattr(trabajo, campo) for campo in CAMPOS_SENSIBLES},
+        sorted((d.persona_id, d.monto) for d in trabajo.distribucion),
+    )
+
+
 @bp.put("/<int:trabajo_id>")
 def editar(trabajo_id):
     trabajo = obtener_o_404(Trabajo, trabajo_id, "el trabajo")
     datos = cuerpo()
+
+    # Se guarda cómo estaba antes para saber si de verdad cambió algo: abrir
+    # el formulario y guardar sin tocar nada no debe dejar marca.
+    estaba_cobrado = trabajo.estado_pago == ESTADO_PAGADO
+    antes = _foto_de_cifras(trabajo)
+
     asignar(trabajo, "equipo_id", referencia(datos, "equipo_id", "el equipo", Equipo))
     asignar(
         trabajo,
@@ -191,6 +217,14 @@ def editar(trabajo_id):
         _aplicar_distribucion(trabajo, repartos)
 
     avisos = _avisos_del_reparto(trabajo)
+
+    if estaba_cobrado and _foto_de_cifras(trabajo) != antes:
+        trabajo.editado_despues_de_pago = True
+        avisos.append(
+            "Este trabajo ya estaba cobrado y se le cambiaron cifras. Queda "
+            "marcado para que se note al revisar las cuentas del mes."
+        )
+
     db.session.commit()
 
     respuesta = _con_nombres(trabajo)
@@ -229,6 +263,16 @@ def marcar_pagado(trabajo_id):
 def marcar_pendiente(trabajo_id):
     trabajo = obtener_o_404(Trabajo, trabajo_id, "el trabajo")
     trabajo.estado_pago = ESTADO_PENDIENTE
+    db.session.commit()
+    return jsonify(_con_nombres(trabajo))
+
+
+@bp.post("/<int:trabajo_id>/revisado")
+def quitar_marca_de_edicion(trabajo_id):
+    """Una vez que José Carlos revisó el cambio y le cuadra, la marca se
+    quita para que no quede como ruido permanente."""
+    trabajo = obtener_o_404(Trabajo, trabajo_id, "el trabajo")
+    trabajo.editado_despues_de_pago = False
     db.session.commit()
     return jsonify(_con_nombres(trabajo))
 

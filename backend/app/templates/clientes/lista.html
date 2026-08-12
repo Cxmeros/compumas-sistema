@@ -2,41 +2,38 @@
 {% block title %}Clientes · Compumás{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
-    <div>
-        <p class="etiqueta-seccion">Directorio</p>
-        <h1 class="font-mono text-2xl font-semibold tracking-tight mt-1">Clientes</h1>
-    </div>
+<div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+    <h1 class="titulo-pagina">Clientes</h1>
     <button type="button" id="btn-nuevo" class="boton">Nuevo cliente</button>
 </div>
 
-<form id="form-cliente" class="ficha-destacada p-4 sm:p-5 mb-6 hidden">
-    <p class="etiqueta-seccion mb-4" id="titulo-form">Nuevo cliente</p>
+<form id="form-cliente" class="hoja hoja-filo p-4 sm:p-5 mb-5 hidden">
+    <h2 class="titulo-bloque mb-4" id="titulo-form">Nuevo cliente</h2>
     <input type="hidden" name="id">
     <div class="grid sm:grid-cols-3 gap-4">
         <div>
-            <label class="campo-etiqueta" for="campo-nombre">Nombre <span class="text-ambar">*</span></label>
+            <label class="campo-etiqueta" for="campo-nombre">Nombre</label>
             <input class="campo" id="campo-nombre" name="nombre" required maxlength="120"
                    placeholder="Ferretería El Tornillo">
         </div>
         <div>
             <label class="campo-etiqueta" for="campo-telefono">Teléfono</label>
-            <input class="campo" id="campo-telefono" name="telefono" maxlength="40"
+            <input class="campo cifra" id="campo-telefono" name="telefono" maxlength="40"
                    placeholder="5555-1234">
         </div>
         <div>
             <label class="campo-etiqueta" for="campo-nit">NIT</label>
-            <input class="campo font-mono" id="campo-nit" name="nit" maxlength="30"
-                   placeholder="Dejar vacío si no factura">
+            <input class="campo cifra" id="campo-nit" name="nit" maxlength="30"
+                   placeholder="Vacío si no factura">
         </div>
     </div>
     <div class="flex flex-wrap gap-2 mt-4">
-        <button type="submit" class="boton">Guardar</button>
-        <button type="button" id="btn-cancelar" class="boton-secundario">Cancelar</button>
+        <button type="submit" class="boton">Guardar cliente</button>
+        <button type="button" id="btn-cancelar" class="boton-suave">Cancelar</button>
     </div>
 </form>
 
-<div class="flex flex-wrap items-center gap-3 mb-4">
+<div class="flex flex-wrap items-center gap-4 mb-3">
     <div class="flex-1 min-w-[14rem]">
         <label class="sr-only" for="buscador">Buscar cliente</label>
         <input class="campo" id="buscador" type="search"
@@ -48,8 +45,8 @@
     </label>
 </div>
 
-<div class="ficha overflow-x-auto">
-    <table class="tabla min-w-[36rem]">
+<div class="hoja overflow-x-auto">
+    <table class="tabla-libro min-w-[36rem]">
         <thead>
             <tr>
                 <th>Nombre</th>
@@ -60,7 +57,7 @@
             </tr>
         </thead>
         <tbody id="tabla-clientes">
-            <tr><td colspan="5" class="py-8 px-3 text-center text-peltre">Cargando…</td></tr>
+            <tr><td colspan="5" class="py-8 px-3 text-center text-tinta-2">Cargando…</td></tr>
         </tbody>
     </table>
 </div>

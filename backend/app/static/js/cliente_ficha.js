@@ -12,9 +12,9 @@ async function cargarFicha() {
     $('#nombre-cliente').textContent = cliente.nombre;
     $('#dato-telefono').innerHTML = oGuion(cliente.telefono);
     $('#dato-nit').innerHTML = oGuion(cliente.nit);
-    $('#dato-estado').innerHTML = cliente.estado === 'activo'
-        ? '<span class="estado-pagado">Activo</span>'
-        : '<span class="estado-baja">De baja</span>';
+    $('#dato-estado').innerHTML = estadoEquipoHtml(cliente.estado);
+    $('#dato-equipos').textContent =
+        sucursales.reduce((total, s) => total + s.equipos.length, 0);
 
     pintarSucursales(sucursales);
 }
@@ -29,21 +29,21 @@ function pintarSucursales(sucursales) {
     }
 
     contenedor.innerHTML = sucursales.map(s => `
-        <article class="ficha">
-            <div class="flex flex-wrap items-start justify-between gap-3 p-4 border-b border-white/5">
+        <article class="hoja">
+            <div class="flex flex-wrap items-start justify-between gap-3 p-4">
                 <div>
-                    <h3 class="font-mono font-semibold tracking-tight">${escapar(s.nombre)}</h3>
-                    <p class="text-sm text-peltre mt-0.5">${oGuion(s.direccion)}</p>
+                    <h3 class="titulo-bloque">${escapar(s.nombre)}</h3>
+                    <p class="text-sm text-tinta-2 mt-0.5">${oGuion(s.direccion)}</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <button type="button" class="boton-secundario text-xs px-3 py-1"
+                    <button type="button" class="boton-suave boton-fila"
                             data-editar-sucursal="${s.id}">Editar</button>
                     <a href="/equipos/nuevo?sucursal_id=${s.id}"
-                       class="boton text-xs px-3 py-1">Agregar equipo</a>
+                       class="boton boton-fila">Agregar equipo</a>
                 </div>
             </div>
             ${s.equipos.length ? tablaEquipos(s.equipos) : `
-                <p class="p-4 text-sm text-peltre">Sin equipos registrados en esta sucursal.</p>`}
+                <p class="px-4 pb-4 text-sm text-tinta-2">Sin equipos registrados en esta sucursal.</p>`}
         </article>`).join('');
 
     for (const boton of contenedor.querySelectorAll('[data-editar-sucursal]')) {
@@ -55,7 +55,7 @@ function pintarSucursales(sucursales) {
 function tablaEquipos(equipos) {
     return `
         <div class="overflow-x-auto">
-            <table class="tabla min-w-[34rem]">
+            <table class="tabla-libro min-w-[34rem]">
                 <thead>
                     <tr>
                         <th>Código</th>
@@ -71,7 +71,7 @@ function tablaEquipos(equipos) {
                             <td><a href="/equipos/${e.id}">${badgeCodigo(e.codigo_unico)}</a></td>
                             <td class="text-sm">${oGuion(e.categoria_nombre)}</td>
                             <td>${oGuion(e.marca_modelo)}</td>
-                            <td class="text-sm text-peltre">${oGuion(e.ubicacion)}</td>
+                            <td class="text-sm text-tinta-2">${oGuion(e.ubicacion)}</td>
                             <td>${estadoEquipoHtml(e.estado)}</td>
                         </tr>`).join('')}
                 </tbody>

@@ -2,6 +2,7 @@
 
 from flask import Blueprint, jsonify, request
 
+from app.calculos import estado_mantenimiento
 from app.extensions import db
 from app.models import CategoriaEquipo, Cliente, Equipo, Sucursal, Trabajo
 from app.models.equipo import ESTADO_ACTIVO, ESTADO_BAJA, generar_codigo_unico
@@ -10,10 +11,26 @@ from app.routes._comun import (
     DatoInvalido,
     asignar,
     cuerpo,
+    entero,
     obtener_o_404,
     referencia,
     texto,
 )
+
+
+def _leer_intervalo(datos):
+    """Vacío o cero significa "no le programes mantenimiento"."""
+    if "intervalo_mantenimiento_meses" not in datos:
+        return FALTA
+    valor = datos["intervalo_mantenimiento_meses"]
+    if valor is None or valor == "" or valor == 0 or valor == "0":
+        return None
+    meses = entero(
+        datos, "intervalo_mantenimiento_meses", "el intervalo de mantenimiento", minimo=1
+    )
+    if meses > 120:
+        raise DatoInvalido("El intervalo de mantenimiento no puede pasar de 120 meses.")
+    return meses
 
 bp = Blueprint("equipos", __name__, url_prefix="/api/equipos")
 
@@ -78,16 +95,22 @@ def listar():
         )
 
     equipos = consulta.order_by(Equipo.codigo_unico).all()
-    return jsonify([_con_nombres(e) for e in equipos])
+    resultado = []
+    for equipo in equipos:
+        datos = _con_nombres(equipo)
+        datos["mantenimiento"] = estado_mantenimiento(equipo)
+        resultado.append(datos)
+    return jsonify(resultado)
 
 
 def _con_plantilla(equipo):
-    """El equipo más los campos que le tocan por su categoría. La ficha los
-    necesita para mostrar las especificaciones en el orden de la plantilla."""
+    """El equipo más los campos que le tocan por su categoría y el estado de
+    su mantenimiento programado."""
     datos = _con_nombres(equipo)
     datos["campos_plantilla"] = [
         c.to_dict() for c in (equipo.categoria.campos if equipo.categoria else [])
     ]
+    datos["mantenimiento"] = estado_mantenimiento(equipo)
     return datos
 
 
@@ -112,6 +135,7 @@ def crear():
     asignar(equipo, "marca_modelo", texto(datos, "marca_modelo", "la marca o modelo", maximo=160))
     asignar(equipo, "ubicacion", texto(datos, "ubicacion", "la ubicación", maximo=160))
     asignar(equipo, "especificaciones", _leer_especificaciones(datos))
+    asignar(equipo, "intervalo_mantenimiento_meses", _leer_intervalo(datos))
     db.session.add(equipo)
     db.session.commit()
     return jsonify(_con_nombres(equipo)), 201
@@ -131,6 +155,7 @@ def editar(equipo_id):
     asignar(equipo, "marca_modelo", texto(datos, "marca_modelo", "la marca o modelo", maximo=160))
     asignar(equipo, "ubicacion", texto(datos, "ubicacion", "la ubicación", maximo=160))
     asignar(equipo, "especificaciones", _leer_especificaciones(datos))
+    asignar(equipo, "intervalo_mantenimiento_meses", _leer_intervalo(datos))
     db.session.commit()
     return jsonify(_con_nombres(equipo))
 

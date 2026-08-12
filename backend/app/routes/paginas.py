@@ -71,3 +71,8 @@ def trabajo_editar(trabajo_id):
 @bp.get("/inventario")
 def inventario():
     return render_template("inventario/lista.html", seccion="inventario")
+
+
+@bp.get("/reportes")
+def reportes():
+    return render_template("reportes/mensual.html", seccion="reportes")

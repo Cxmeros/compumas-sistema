@@ -10,36 +10,48 @@ async function cargarInventario() {
     const respuesta = await api('GET', '/api/inventario?' + parametros.toString());
     const cuerpo = $('#tabla-inventario');
     if (!respuesta.ok) {
-        cuerpo.innerHTML = filaVacia(6, 'No se pudo cargar el inventario.');
+        cuerpo.innerHTML = filaVacia(7, 'No se pudo cargar el inventario.');
         return;
     }
 
     const partes = respuesta.datos;
     if (!partes.length) {
         cuerpo.innerHTML = filaVacia(
-            6,
+            7,
             busqueda ? 'Ninguna parte coincide con esa búsqueda.' : 'El inventario está vacío.'
         );
         $('#total-inventario').textContent = '';
         return;
     }
 
+    const total = partes.reduce((s, p) => s + p.cantidad_disponible * p.costo_unitario, 0);
+
     cuerpo.innerHTML = partes.map(p => `
         <tr>
             <td class="font-medium">${escapar(p.nombre)}</td>
-            <td class="text-sm text-peltre">${oGuion(p.categoria)}</td>
-            <td class="cifra text-right ${p.cantidad_disponible === 0 ? 'text-ambar' : ''}">
-                ${p.cantidad_disponible}</td>
+            <td class="text-sm text-tinta-2">${oGuion(p.categoria)}</td>
+            <td class="text-right whitespace-nowrap">
+                ${p.esta_baja
+                    ? `<span class="sello-alerta">${p.cantidad_disponible}</span>`
+                    : `<span class="cifra">${p.cantidad_disponible}</span>`}
+            </td>
+            <td class="cifra text-right text-tinta-2">
+                ${p.cantidad_minima ? p.cantidad_minima : '—'}</td>
             <td class="cifra text-right whitespace-nowrap">${quetzales(p.costo_unitario)}</td>
-            <td class="cifra text-right whitespace-nowrap text-peltre">
+            <td class="cifra text-right whitespace-nowrap text-tinta-2">
                 ${quetzales(p.cantidad_disponible * p.costo_unitario)}</td>
             <td class="text-right whitespace-nowrap">
-                <button type="button" class="boton-secundario text-xs px-3 py-1"
+                <button type="button" class="boton-suave boton-fila"
                         data-editar="${p.id}">Editar</button>
-                <button type="button" class="boton-peligro text-xs px-3 py-1 ml-1"
+                <button type="button" class="boton-riesgo boton-fila ml-1"
                         data-borrar="${p.id}">Eliminar</button>
             </td>
-        </tr>`).join('');
+        </tr>`).join('') + `
+        <tr class="fila-total">
+            <td colspan="5" class="rotulo">${partes.length} parte(s) en existencia</td>
+            <td class="text-right whitespace-nowrap">${quetzales(total)}</td>
+            <td></td>
+        </tr>`;
 
     for (const boton of cuerpo.querySelectorAll('[data-editar]')) {
         const parte = partes.find(p => String(p.id) === boton.dataset.editar);
@@ -49,10 +61,6 @@ async function cargarInventario() {
         const parte = partes.find(p => String(p.id) === boton.dataset.borrar);
         boton.addEventListener('click', () => borrarParte(parte));
     }
-
-    const total = partes.reduce((s, p) => s + p.cantidad_disponible * p.costo_unitario, 0);
-    $('#total-inventario').textContent =
-        `${partes.length} parte(s) · ${quetzales(total)} en existencia`;
 }
 
 function abrirFormulario(parte) {
@@ -62,6 +70,7 @@ function abrirFormulario(parte) {
     formulario.elements.nombre.value = parte ? parte.nombre : '';
     formulario.elements.categoria.value = (parte && parte.categoria) || '';
     formulario.elements.cantidad_disponible.value = parte ? parte.cantidad_disponible : '';
+    formulario.elements.cantidad_minima.value = parte ? parte.cantidad_minima : '';
     formulario.elements.costo_unitario.value = parte ? parte.costo_unitario : '';
     $('#titulo-form').textContent = parte ? `Editando ${parte.nombre}` : 'Nueva parte';
     formulario.elements.nombre.focus();
@@ -79,6 +88,7 @@ async function guardarParte(evento) {
     const id = datos.id;
     delete datos.id;
     datos.cantidad_disponible = datos.cantidad_disponible || 0;
+    datos.cantidad_minima = datos.cantidad_minima || 0;
     datos.costo_unitario = datos.costo_unitario || 0;
 
     const respuesta = id

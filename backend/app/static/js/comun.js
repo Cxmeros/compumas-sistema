@@ -34,9 +34,9 @@ function mensajeDeError(respuesta, respaldo) {
 /* --- Avisos en pantalla ------------------------------------------------- */
 
 const ESTILOS_AVISO = {
-    ok: 'border-l-verde-pcb text-blanco-calido',
-    error: 'border-l-ambar text-blanco-calido',
-    aviso: 'border-l-ambar text-blanco-calido',
+    ok: 'aviso aviso-ok',
+    error: 'aviso aviso-alerta',
+    aviso: 'aviso aviso-alerta',
 };
 
 /* Aviso que sobrevive a un cambio de página. Sin esto, al guardar y salir de
@@ -59,8 +59,7 @@ function avisar(mensaje, tipo = 'ok') {
     const contenedor = document.getElementById('avisos');
     if (!contenedor) return;
     const caja = document.createElement('div');
-    caja.className =
-        'ficha border-l-4 px-4 py-3 text-sm shadow-lg ' + (ESTILOS_AVISO[tipo] || ESTILOS_AVISO.ok);
+    caja.className = ESTILOS_AVISO[tipo] || ESTILOS_AVISO.ok;
     caja.textContent = mensaje;
     contenedor.appendChild(caja);
     // Los errores se quedan más tiempo: hay algo que leer y entender.
@@ -78,10 +77,10 @@ function escapar(texto) {
         .replaceAll('"', '&quot;');
 }
 
-/* Un guion largo cuando no hay dato, para que la tabla no quede con huecos. */
+/* Un guion largo cuando no hay dato. Nunca un número de ejemplo. */
 function oGuion(valor) {
     const texto = escapar(valor);
-    return texto === '' ? '<span class="text-peltre">—</span>' : texto;
+    return texto === '' ? '<span class="text-tinta-2">—</span>' : texto;
 }
 
 function quetzales(cantidad) {
@@ -115,28 +114,48 @@ function hoyISO() {
 
 /* El elemento firma: la etiqueta que ya está pegada al equipo físico. */
 function badgeCodigo(codigo, grande = false) {
-    const clase = grande ? 'badge-codigo-grande' : 'badge-codigo';
+    const clase = grande ? 'tag-equipo-lg' : 'tag-equipo';
     return `<span class="${clase}">${escapar(codigo)}</span>`;
 }
 
 function estadoPagoHtml(trabajo) {
+    const marca = trabajo.editado_despues_de_pago
+        ? ' <span class="sello-alerta ml-1" title="Se le cambiaron cifras después de cobrarlo">Editado</span>'
+        : '';
     if (trabajo.es_garantia) {
-        return '<span class="estado-garantia">Garantía</span>';
+        return '<span class="sello-garantia">Garantía</span>' + marca;
     }
-    return trabajo.estado_pago === 'pagado'
-        ? '<span class="estado-pagado">Pagado</span>'
-        : '<span class="estado-pendiente">Pendiente</span>';
+    return (trabajo.estado_pago === 'pagado'
+        ? '<span class="sello-pagado">Cobrado</span>'
+        : '<span class="sello-pendiente">Pendiente</span>') + marca;
 }
 
 function estadoEquipoHtml(estado) {
     return estado === 'dado_de_baja'
-        ? '<span class="estado-baja">De baja</span>'
-        : '<span class="estado-pagado">Activo</span>';
+        ? '<span class="sello-neutro">De baja</span>'
+        : '<span class="sello-pagado">Activo</span>';
+}
+
+/* Sello del mantenimiento programado de un equipo. */
+function mantenimientoHtml(mantenimiento) {
+    if (!mantenimiento) return '';
+    switch (mantenimiento.estado) {
+        case 'vencido':
+            return `<span class="sello-pendiente">Vencido ${Math.abs(mantenimiento.dias)} d</span>`;
+        case 'proximo':
+            return `<span class="sello-pendiente">En ${mantenimiento.dias} d</span>`;
+        case 'sin_registro':
+            return '<span class="sello-pendiente">Nunca se le ha hecho</span>';
+        case 'al_dia':
+            return `<span class="sello-pagado">Al día</span>`;
+        default:
+            return '<span class="text-tinta-2">—</span>';
+    }
 }
 
 /* Fila de "no hay nada todavía", con el mismo ancho que la tabla. */
 function filaVacia(columnas, mensaje) {
-    return `<tr><td colspan="${columnas}" class="py-8 px-3 text-center text-peltre">
+    return `<tr><td colspan="${columnas}" class="py-8 px-3 text-center text-tinta-2">
                 ${escapar(mensaje)}</td></tr>`;
 }
 

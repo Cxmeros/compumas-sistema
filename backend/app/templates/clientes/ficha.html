@@ -2,57 +2,61 @@
 {% block title %}Cliente · Compumás{% endblock %}
 
 {% block content %}
-<a href="/clientes" class="enlace text-sm">&larr; Volver a clientes</a>
+<a href="/clientes" class="enlace-cromo text-sm">&larr; Volver a clientes</a>
 
-<header class="ficha-destacada p-4 sm:p-5 mt-3 mb-8">
-    <p class="etiqueta-seccion">Cliente</p>
-    <h1 class="font-mono text-2xl font-semibold tracking-tight mt-1" id="nombre-cliente">…</h1>
-    <dl class="grid sm:grid-cols-3 gap-x-6 gap-y-3 mt-5">
+<header class="hoja hoja-filo mt-3 mb-8 p-5 sm:p-6">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+        <h1 class="titulo-pagina" id="nombre-cliente">…</h1>
+        <span id="dato-estado"></span>
+    </div>
+
+    <div class="troquel my-5"></div>
+
+    <dl class="grid sm:grid-cols-3 gap-x-6 gap-y-4">
         <div>
-            <dt class="etiqueta-seccion">Teléfono</dt>
-            <dd class="cifra mt-1" id="dato-telefono">—</dd>
+            <dt class="rotulo">Teléfono</dt>
+            <dd class="cifra text-base mt-1" id="dato-telefono">—</dd>
         </div>
         <div>
-            <dt class="etiqueta-seccion">NIT</dt>
-            <dd class="cifra mt-1" id="dato-nit">—</dd>
+            <dt class="rotulo">NIT</dt>
+            <dd class="cifra text-base mt-1" id="dato-nit">—</dd>
         </div>
         <div>
-            <dt class="etiqueta-seccion">Estado</dt>
-            <dd class="mt-1" id="dato-estado">—</dd>
+            <dt class="rotulo">Equipos registrados</dt>
+            <dd class="cifra text-base mt-1" id="dato-equipos">—</dd>
         </div>
     </dl>
 </header>
 
-<section>
-    <div class="flex flex-wrap items-end justify-between gap-4 mb-4">
-        <h2 class="font-mono text-lg font-semibold tracking-tight">Sucursales y equipos</h2>
-        <button type="button" id="btn-nueva-sucursal" class="boton-secundario">Nueva sucursal</button>
-    </div>
+<div class="flex flex-wrap items-end justify-between gap-4 mb-3">
+    <h2 class="titulo-bloque text-blanco-calido">Sucursales y equipos</h2>
+    <button type="button" id="btn-nueva-sucursal" class="boton-suave border-white/20
+            text-blanco-calido hover:bg-white/5 hover:border-white/40">Nueva sucursal</button>
+</div>
 
-    <form id="form-sucursal" class="ficha p-4 mb-6 hidden">
-        <p class="etiqueta-seccion mb-4" id="titulo-sucursal">Nueva sucursal</p>
-        <input type="hidden" name="id">
-        <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-                <label class="campo-etiqueta" for="sucursal-nombre">Nombre <span class="text-ambar">*</span></label>
-                <input class="campo" id="sucursal-nombre" name="nombre" required maxlength="120"
-                       placeholder="Zona 1, Bodega, Oficina central…">
-            </div>
-            <div>
-                <label class="campo-etiqueta" for="sucursal-direccion">Dirección</label>
-                <input class="campo" id="sucursal-direccion" name="direccion" maxlength="255">
-            </div>
+<form id="form-sucursal" class="hoja p-4 sm:p-5 mb-5 hidden">
+    <h3 class="titulo-bloque mb-4" id="titulo-sucursal">Nueva sucursal</h3>
+    <input type="hidden" name="id">
+    <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+            <label class="campo-etiqueta" for="sucursal-nombre">Nombre</label>
+            <input class="campo" id="sucursal-nombre" name="nombre" required maxlength="120"
+                   placeholder="Zona 1, Bodega, Oficina central…">
         </div>
-        <div class="flex flex-wrap gap-2 mt-4">
-            <button type="submit" class="boton">Guardar sucursal</button>
-            <button type="button" id="btn-cancelar-sucursal" class="boton-secundario">Cancelar</button>
+        <div>
+            <label class="campo-etiqueta" for="sucursal-direccion">Dirección</label>
+            <input class="campo" id="sucursal-direccion" name="direccion" maxlength="255">
         </div>
-    </form>
-
-    <div id="sucursales" class="flex flex-col gap-6">
-        <p class="text-peltre">Cargando…</p>
     </div>
-</section>
+    <div class="flex flex-wrap gap-2 mt-4">
+        <button type="submit" class="boton">Guardar sucursal</button>
+        <button type="button" id="btn-cancelar-sucursal" class="boton-suave">Cancelar</button>
+    </div>
+</form>
+
+<div id="sucursales" class="flex flex-col gap-5">
+    <p class="text-peltre">Cargando…</p>
+</div>
 {% endblock %}
 
 {% block scripts %}

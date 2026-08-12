@@ -97,12 +97,12 @@ compumas-sistema/
 | `sucursales` | id, cliente_id (FK), nombre, direccion — un cliente puede tener varias |
 | `categorias_equipo` | id, nombre — catálogo editable (computadora, laptop, impresora, consola, UPS...) |
 | `plantilla_campos` | id, categoria_id (FK), nombre_campo, tipo_dato, orden — define qué campos le tocan a cada categoría |
-| `equipos` | id, codigo_unico, sucursal_id (FK), categoria_id (FK), marca_modelo, ubicacion, estado (activo/dado_de_baja), especificaciones (JSON, según la plantilla de su categoría) |
-| `tipos_servicio` | id, nombre — catálogo editable (mantenimiento preventivo, correctivo, reparación, instalación de programas, instalación de SO, venta de equipo, instalación de cable de red...) |
-| `trabajos` | id, equipo_id (FK), tipo_servicio_id (FK), fecha, descripcion, precio_cobrado, costo_terceros, tercero_nombre (nullable), costo_materiales, estado_pago (pagado/pendiente), es_garantia (bool) |
+| `equipos` | id, codigo_unico, sucursal_id (FK), categoria_id (FK), marca_modelo, ubicacion, estado (activo/dado_de_baja), especificaciones (JSON, según la plantilla de su categoría), intervalo_mantenimiento_meses (nullable) |
+| `tipos_servicio` | id, nombre, es_mantenimiento (bool) — catálogo editable (mantenimiento preventivo, correctivo, reparación, instalación de programas, instalación de SO, venta de equipo, instalación de cable de red...) |
+| `trabajos` | id, equipo_id (FK), tipo_servicio_id (FK), fecha, descripcion, precio_cobrado, costo_terceros, tercero_nombre (nullable), costo_materiales, estado_pago (pagado/pendiente), es_garantia (bool), editado_despues_de_pago (bool) |
 | `personas` | id, nombre — catálogo de quienes reciben parte de la ganancia (hoy: José Carlos y Jonathan; ampliable) |
 | `distribucion_ganancia` | id, trabajo_id (FK), persona_id (FK), monto |
-| `inventario_partes` | id, nombre, categoria, cantidad_disponible, costo_unitario |
+| `inventario_partes` | id, nombre, categoria, cantidad_disponible, cantidad_minima, costo_unitario |
 
 ## Reglas de negocio que no debes romper
 
@@ -119,6 +119,16 @@ compumas-sistema/
   son libres/variables por trabajo, nunca un porcentaje fijo — José Carlos
   decide cuánto le toca a cada quien al momento de cobrar. Valida que la
   suma no exceda `precio_cobrado`, pero avisa en vez de bloquear.
+- **Mantenimiento programado:** la próxima fecha **no se guarda**. Se calcula
+  en `app/calculos.py` a partir del último trabajo cuyo `tipo_servicio` tenga
+  `es_mantenimiento = True`, más `intervalo_mantenimiento_meses` del equipo.
+  Se usa esa bandera y no una comparación por nombre para que renombrar el
+  servicio desde la interfaz no rompa el cálculo en silencio.
+- **Marca de edición:** si se cambian cifras de un trabajo que ya estaba
+  `pagado`, se enciende `editado_despues_de_pago` y se avisa. Cambiar solo la
+  descripción no deja marca; guardar sin tocar nada tampoco. La marca se
+  quita a mano con `POST /api/trabajos/<id>/revisado` cuando José Carlos ya
+  la revisó, para que no quede como ruido permanente.
 - Todos los nombres de campo visibles, mensajes de error, y textos de
   interfaz van en español.
 
@@ -205,7 +215,9 @@ depender de Jonathan.
 - `PUT /api/categorias_equipo/<id>/plantilla` → reemplaza la lista completa de campos
 - `POST /api/{clientes,equipos}/<id>/baja` y `/reactivar` → baja lógica, nunca DELETE
 - `POST /api/trabajos/<id>/pagar` y `/pendiente` → cambiar estado de cobro
+- `GET /api/reportes/mensual?mes=AAAA-MM` → ingresos, terceros, materiales, ganancia neta, reparto por persona y detalle de terceros del mes
 - `POST /api/respaldo` → copia la base a `respaldos/`; `GET` lista las copias
+- `POST /api/trabajos/<id>/revisado` → quita la marca de editado-después-de-cobrado
 
 **Convenciones de la API:**
 - Errores: `{"error": "mensaje en español"}` con 400, 404, 405 o 409.
@@ -315,7 +327,12 @@ document.addEventListener('DOMContentLoaded', cargarClientes);
 
 ---
 
-## Dirección de diseño (obligatoria — no caer en lo genérico)
+## Dirección de diseño
+
+> **El sistema de diseño vivo está en [`design.md`](design.md), en la raíz del
+> proyecto. Ese archivo manda.** Toda pantalla nueva lo lee antes de escribir
+> código, y si el sistema tiene que crecer se enmienda ahí, no por página.
+> Esta sección queda como el porqué; `design.md` tiene el qué.
 
 El usuario pidió explícitamente una interfaz **bonita y moderna que evite el
 "AI slop"**. Evita activamente estos tres patrones genéricos:
@@ -327,6 +344,12 @@ El usuario pidió explícitamente una interfaz **bonita y moderna que evite el
 Compumás ya usa etiquetas físicas con códigos únicos (`CM-0001`) pegadas en
 cada equipo — la interfaz es una extensión digital de eso, no un dashboard
 de SaaS genérico.
+
+**La primera versión cayó justo en el anti-patrón 2** (todo grafito con un
+acento verde) y el usuario la rechazó. La corrección, ya aplicada: el grafito
+es **la mesa de trabajo** (fondo, navegación, pie) y todo el contenido vive
+sobre **papel** — hojas cálidas con tinta oscura. Los datos van sobre papel,
+la herramienta es de grafito. No volver a poner contenido sobre grafito.
 
 **Paleta** (usa exactamente estos tokens, ya están en el `@theme` de `input.css`):
 `grafito` fondo principal · `grafito-claro` superficies/tarjetas/filas ·
@@ -414,6 +437,7 @@ document.getElementById('select-categoria').addEventListener('change', async (e)
 | Formulario de equipo | `/equipos/nuevo` | Formulario dinámico |
 | Lista de trabajos | `/trabajos` | Filtrable por estado de pago, por garantía |
 | Formulario de trabajo | `/trabajos/nuevo` | Equipo, tipo de servicio, precio/costos, reparto de ganancia |
+| Ganancia del mes | `/reportes` | **La pantalla que responde la pregunta que originó el sistema:** de lo que entró, cuánto se fue en terceros y materiales, cuánto quedó de ganancia real, y a cada quién le tocó qué |
 | Editar trabajo | `/trabajos/<id>/editar` | El mismo formulario, con opción de eliminar |
 | Editar equipo | `/equipos/<id>/editar` | El mismo formulario dinámico |
 | Inventario | `/inventario` | Partes y repuestos, con valor total en existencia |
@@ -439,10 +463,19 @@ puedes pedir un `audit` para revisarla contra sus patrones anti-genérico.
 
 ## Respaldo de datos
 
-Todo vive en `instance/compumas.db`. Cuando el sistema esté funcionalmente
-completo, agrega una forma simple de respaldo — un botón en el dashboard
-que copie el `.db` a una carpeta `respaldos/` con fecha en el nombre
-(`compumas_2026-08-11.db`). No hace falta nada más sofisticado.
+Todo vive en `instance/compumas.db`. El respaldo **corre solo cada vez que se
+abre el sistema** (`respaldar_al_arrancar` en `run.py`): un botón que hay que
+acordarse de presionar tarde o temprano no se usa. Copia a `respaldos/` con
+fecha en el nombre (`compumas_2026-08-11.db`) y conserva las 10 más recientes;
+las viejas se borran solas. El botón manual sigue en la pantalla de inicio.
+
+Se copia con la función `backup()` de SQLite, no con una copia de archivo, para
+que la copia salga íntegra aunque el sistema esté escribiendo. Si el respaldo
+falla, el sistema arranca igual — no poder respaldar no es razón para dejar a
+José Carlos sin poder trabajar.
+
+El respaldo va en `run.py` y no en `create_app` a propósito: así ocurre cuando
+José Carlos abre el sistema, y no en cada `flask db upgrade` ni en las pruebas.
 
 ## Empaquetado final
 
