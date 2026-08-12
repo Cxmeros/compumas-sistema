@@ -29,8 +29,22 @@ bp_tipos = Blueprint("tipos_servicio", __name__, url_prefix="/api/tipos_servicio
 
 @bp_categorias.get("")
 def listar_categorias():
-    categorias = CategoriaEquipo.query.order_by(CategoriaEquipo.nombre).all()
-    return jsonify([c.to_dict() for c in categorias])
+    """Cada categoría con cuántos equipos la usan y cuántos campos tiene, para
+    que la pantalla de ajustes pueda avisar antes de intentar borrarla."""
+    filas = (
+        db.session.query(CategoriaEquipo, db.func.count(Equipo.id))
+        .outerjoin(Equipo, Equipo.categoria_id == CategoriaEquipo.id)
+        .group_by(CategoriaEquipo.id)
+        .order_by(CategoriaEquipo.nombre)
+        .all()
+    )
+    return jsonify(
+        [
+            dict(categoria.to_dict(), cantidad_equipos=cuantos,
+                 cantidad_campos=len(categoria.campos))
+            for categoria, cuantos in filas
+        ]
+    )
 
 
 @bp_categorias.get("/<int:categoria_id>/plantilla")
@@ -129,8 +143,16 @@ def guardar_plantilla(categoria_id):
 
 @bp_tipos.get("")
 def listar_tipos():
-    tipos = TipoServicio.query.order_by(TipoServicio.nombre).all()
-    return jsonify([t.to_dict() for t in tipos])
+    filas = (
+        db.session.query(TipoServicio, db.func.count(Trabajo.id))
+        .outerjoin(Trabajo, Trabajo.tipo_servicio_id == TipoServicio.id)
+        .group_by(TipoServicio.id)
+        .order_by(TipoServicio.nombre)
+        .all()
+    )
+    return jsonify(
+        [dict(tipo.to_dict(), cantidad_trabajos=cuantos) for tipo, cuantos in filas]
+    )
 
 
 @bp_tipos.post("")

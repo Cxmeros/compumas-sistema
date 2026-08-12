@@ -195,11 +195,9 @@ Cada cambio de modelo repite `flask db migrate -m "..."` + `flask db upgrade`.
   que no tienen ningún campo, así que editarlos después no se deshace al
   volver a correr el seed.
 
-**Pendiente:** los catálogos (categorías con su plantilla, tipos de servicio,
-personas) tienen API completa pero **todavía no tienen pantalla**. Hoy solo se
-editan llamando a la API. Falta una página de ajustes para que José Carlos
-pueda agregar un tipo de servicio o cambiar los campos de una categoría sin
-depender de Jonathan.
+Los catálogos se editan desde **Ajustes**, en el menú lateral: José Carlos
+puede agregar un tipo de servicio o cambiar los campos de una categoría sin
+depender de Jonathan. El seed solo los siembra la primera vez.
 
 **Instalación en la PC de José Carlos:** usar `requirements.lock.txt`
 (versiones fijas, las que se probaron) en vez de `requirements.txt`.
@@ -382,6 +380,9 @@ en la categoría nueva — está resuelto en `static/js/equipo_formulario.js`.
 | Editar trabajo | `/trabajos/<id>/editar` | El mismo formulario, con opción de eliminar |
 | Editar equipo | `/equipos/<id>/editar` | El mismo formulario dinámico |
 | Inventario | `/inventario` | Partes y repuestos, con valor total en existencia |
+| Categorías de equipo | `/ajustes/categorias` | Catálogo de categorías **y el editor de su plantilla de campos** — lo que define el formulario dinámico |
+| Tipos de servicio | `/ajustes/servicios` | Catálogo editable, con la marca de cuáles reinician el mantenimiento |
+| Personas | `/ajustes/personas` | Quiénes reciben reparto, con su histórico |
 
 Cada página es una plantilla casi vacía que se llena por Fetch API desde su
 propio archivo en `static/js/`. Las utilidades compartidas (llamadas al

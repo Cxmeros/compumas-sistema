@@ -73,6 +73,14 @@
                 ('Reportes', [
                     ('reportes', '/reportes', 'Ganancia del mes', 'dinero'),
                 ]),
+                ('Ajustes', [
+                    ('ajustes_categorias', '/ajustes/categorias',
+                     'Categorías de equipo', 'etiqueta'),
+                    ('ajustes_servicios', '/ajustes/servicios',
+                     'Tipos de servicio', 'lista'),
+                    ('ajustes_personas', '/ajustes/personas',
+                     'Personas', 'clientes'),
+                ]),
             ] %}
             {% for titulo, elementos in grupos %}
                 {% if not loop.first %}<hr class="my-3 border-gray-200">{% endif %}

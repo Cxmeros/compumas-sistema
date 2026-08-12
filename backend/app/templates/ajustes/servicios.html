@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_iconos.html" import icono %}
+{% block title %}Tipos de servicio · Compumás{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Tipos de servicio</h1>
+        <p class="text-gray-600 mt-1">
+            Lo que se puede elegir al registrar un trabajo.
+        </p>
+    </div>
+    <button type="button" id="btn-nuevo" class="boton">
+        {{ icono('mas', 'w-4 h-4') }} Nuevo tipo de servicio
+    </button>
+</div>
+
+<form id="form-servicio" class="tarjeta p-5 mb-6 hidden">
+    <h2 class="font-semibold text-gray-900 mb-4" id="titulo-form">Nuevo tipo de servicio</h2>
+    <input type="hidden" name="id">
+    <div class="sm:max-w-md">
+        <label class="campo-etiqueta" for="campo-nombre">Nombre</label>
+        <input class="campo" id="campo-nombre" name="nombre" required maxlength="80"
+               placeholder="Instalación de cámaras, recuperación de datos…">
+    </div>
+    <label class="flex items-start gap-2.5 mt-4 sm:max-w-md" for="campo-mantenimiento">
+        <input type="checkbox" id="campo-mantenimiento" name="es_mantenimiento"
+               class="rounded accent-marca-600 w-4 h-4 mt-0.5">
+        <span class="text-sm text-gray-700">
+            Este servicio cuenta como mantenimiento
+            <span class="block text-xs text-gray-500 mt-0.5">
+                Registrar un trabajo de este tipo reinicia el reloj del mantenimiento
+                programado del equipo.
+            </span>
+        </span>
+    </label>
+    <div class="flex flex-wrap gap-2 mt-5">
+        <button type="submit" class="boton">Guardar</button>
+        <button type="button" id="btn-cancelar" class="boton-suave">Cancelar</button>
+    </div>
+</form>
+
+<div class="tarjeta overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Servicio</th>
+                    <th>Cuenta como mantenimiento</th>
+                    <th class="text-right">Trabajos registrados</th>
+                    <th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-servicios">
+                <tr><td colspan="4" class="py-10 text-center text-gray-500">Cargando…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<p class="text-sm text-gray-500 mt-3">
+    Un tipo de servicio que ya se usó en algún trabajo no se puede eliminar: se
+    perdería el historial. Renombrarlo sí se puede, y los trabajos viejos se
+    actualizan solos.
+</p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ajustes_servicios.js') }}"></script>
+{% endblock %}

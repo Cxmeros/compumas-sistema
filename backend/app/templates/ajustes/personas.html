@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_iconos.html" import icono %}
+{% block title %}Personas · Compumás{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Personas</h1>
+        <p class="text-gray-600 mt-1">
+            Quiénes pueden recibir parte de la ganancia de un trabajo.
+        </p>
+    </div>
+    <button type="button" id="btn-nuevo" class="boton">
+        {{ icono('mas', 'w-4 h-4') }} Nueva persona
+    </button>
+</div>
+
+<form id="form-persona" class="tarjeta p-5 mb-6 hidden">
+    <h2 class="font-semibold text-gray-900 mb-4" id="titulo-form">Nueva persona</h2>
+    <input type="hidden" name="id">
+    <div class="sm:max-w-md">
+        <label class="campo-etiqueta" for="campo-nombre">Nombre</label>
+        <input class="campo" id="campo-nombre" name="nombre" required maxlength="120"
+               placeholder="Nombre y apellido">
+        <p class="campo-ayuda">
+            Va a aparecer en el reparto de todos los trabajos nuevos, con monto en cero
+            hasta que se le ponga algo.
+        </p>
+    </div>
+    <div class="flex flex-wrap gap-2 mt-5">
+        <button type="submit" class="boton">Guardar</button>
+        <button type="button" id="btn-cancelar" class="boton-suave">Cancelar</button>
+    </div>
+</form>
+
+<div class="tarjeta overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Persona</th>
+                    <th class="text-right">Trabajos con reparto</th>
+                    <th class="text-right">Total recibido</th>
+                    <th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-personas">
+                <tr><td colspan="4" class="py-10 text-center text-gray-500">Cargando…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<p class="text-sm text-gray-500 mt-3">
+    A alguien que ya participó en un reparto no se le puede eliminar: cambiaría
+    cuentas que ya se dieron por cerradas. El total de arriba es histórico, de
+    todos los meses.
+</p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ajustes_personas.js') }}"></script>
+{% endblock %}

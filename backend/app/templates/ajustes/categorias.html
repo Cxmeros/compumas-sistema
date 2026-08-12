@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_iconos.html" import icono %}
+{% block title %}Categorías de equipo · Compumás{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Categorías de equipo</h1>
+        <p class="text-gray-600 mt-1">
+            Cada categoría define qué datos se piden al registrar un equipo de ese tipo.
+        </p>
+    </div>
+    <button type="button" id="btn-nueva" class="boton">
+        {{ icono('mas', 'w-4 h-4') }} Nueva categoría
+    </button>
+</div>
+
+<form id="form-categoria" class="tarjeta p-5 mb-6 hidden">
+    <h2 class="font-semibold text-gray-900 mb-4" id="titulo-form">Nueva categoría</h2>
+    <input type="hidden" name="id">
+    <div class="sm:max-w-md">
+        <label class="campo-etiqueta" for="campo-nombre">Nombre de la categoría</label>
+        <input class="campo" id="campo-nombre" name="nombre" required maxlength="80"
+               placeholder="Cámara de seguridad, tablet, proyector…">
+    </div>
+    <div class="flex flex-wrap gap-2 mt-5">
+        <button type="submit" class="boton">Guardar categoría</button>
+        <button type="button" id="btn-cancelar" class="boton-suave">Cancelar</button>
+    </div>
+</form>
+
+<div class="grid lg:grid-cols-[22rem_1fr] gap-6 items-start">
+
+    <!-- Las categorías. Al elegir una se editan sus campos al lado. -->
+    <section class="tarjeta overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-200">
+            <h2 class="font-semibold text-gray-900">Categorías</h2>
+            <p class="text-sm text-gray-500 mt-0.5">Elegí una para ver sus campos.</p>
+        </div>
+        <ul class="divide-y divide-gray-200" id="lista-categorias">
+            <li class="px-5 py-10 text-center text-gray-500">Cargando…</li>
+        </ul>
+    </section>
+
+    <!-- Editor de la plantilla de campos -->
+    <section class="tarjeta" id="panel-campos">
+        <div class="px-5 py-4 border-b border-gray-200">
+            <h2 class="font-semibold text-gray-900" id="titulo-campos">Campos</h2>
+            <p class="text-sm text-gray-500 mt-0.5" id="ayuda-campos">
+                Elegí una categoría de la lista para editar sus campos.
+            </p>
+        </div>
+
+        <div class="p-5 hidden" id="editor-campos">
+            <div class="flex flex-col gap-3" id="filas-campos"></div>
+
+            <p class="text-sm text-gray-500 hidden mt-1" id="sin-campos">
+                Esta categoría no tiene campos todavía. Agregá el primero.
+            </p>
+
+            <button type="button" id="btn-agregar-campo" class="boton-suave mt-4">
+                {{ icono('mas', 'w-4 h-4') }} Agregar campo
+            </button>
+
+            <div class="flex flex-wrap items-center gap-3 mt-6 pt-5 border-t border-gray-200">
+                <button type="button" id="btn-guardar-campos" class="boton">Guardar campos</button>
+                <button type="button" id="btn-deshacer-campos" class="boton-suave">Deshacer</button>
+                <p class="text-sm text-gray-500" id="estado-campos"></p>
+            </div>
+
+            <p class="campo-ayuda mt-4">
+                El orden de arriba es el orden en que aparecen al registrar un equipo.
+                Renombrar un campo no cambia lo que ya está guardado en los equipos:
+                el dato viejo sigue viéndose en su ficha, marcado como fuera de la
+                plantilla.
+            </p>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ajustes_categorias.js') }}"></script>
+{% endblock %}

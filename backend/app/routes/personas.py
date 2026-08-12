@@ -11,7 +11,25 @@ bp = Blueprint("personas", __name__, url_prefix="/api/personas")
 
 @bp.get("")
 def listar():
-    return jsonify([p.to_dict() for p in Persona.query.order_by(Persona.nombre).all()])
+    """Cada persona con en cuántos repartos participa y cuánto lleva recibido
+    en total. Sirve para saber a quién sí se puede borrar."""
+    filas = (
+        db.session.query(
+            Persona,
+            db.func.count(DistribucionGanancia.id),
+            db.func.coalesce(db.func.sum(DistribucionGanancia.monto), 0),
+        )
+        .outerjoin(DistribucionGanancia, DistribucionGanancia.persona_id == Persona.id)
+        .group_by(Persona.id)
+        .order_by(Persona.nombre)
+        .all()
+    )
+    return jsonify(
+        [
+            dict(persona.to_dict(), cantidad_repartos=cuantos, total_recibido=float(total))
+            for persona, cuantos, total in filas
+        ]
+    )
 
 
 @bp.get("/<int:persona_id>")

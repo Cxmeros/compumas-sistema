@@ -76,3 +76,21 @@ def inventario():
 @bp.get("/reportes")
 def reportes():
     return render_template("reportes/mensual.html", seccion="reportes")
+
+
+# --- Ajustes: los catálogos que José Carlos edita sin depender de nadie ----
+
+
+@bp.get("/ajustes/categorias")
+def ajustes_categorias():
+    return render_template("ajustes/categorias.html", seccion="ajustes_categorias")
+
+
+@bp.get("/ajustes/servicios")
+def ajustes_servicios():
+    return render_template("ajustes/servicios.html", seccion="ajustes_servicios")
+
+
+@bp.get("/ajustes/personas")
+def ajustes_personas():
+    return render_template("ajustes/personas.html", seccion="ajustes_personas")

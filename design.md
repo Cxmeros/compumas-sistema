@@ -37,7 +37,8 @@ Layout de ERP, idéntico al de la referencia:
 
 El menú va agrupado, con rótulo gris en mayúsculas y `<hr>` entre grupos:
 **Menú principal** (Inicio) · **Operación** (Trabajos, Equipos, Clientes) ·
-**Almacén** (Inventario) · **Reportes** (Ganancia del mes).
+**Almacén** (Inventario) · **Reportes** (Ganancia del mes) · **Ajustes**
+(Categorías de equipo, Tipos de servicio, Personas).
 
 Estado activo del menú: `bg-marca-50 text-marca-700` con `rounded-lg`. Fondo
 tintado suave, no barra lateral de color.
