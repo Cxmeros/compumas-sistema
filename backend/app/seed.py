@@ -7,7 +7,7 @@ tiene el registro, no lo duplica, así que se puede volver a correr sin miedo.
 import click
 
 from app.extensions import db
-from app.models import CategoriaEquipo, Persona, TipoServicio
+from app.models import CategoriaEquipo, Persona, PlantillaCampo, TipoServicio
 
 CATEGORIAS_EQUIPO = [
     "Computadora",
@@ -32,6 +32,43 @@ PERSONAS = [
     "Jonathan",
 ]
 
+# Punto de partida de los campos de cada categoría. José Carlos los edita
+# después desde la interfaz: solo se cargan en categorías que aún no tienen
+# ningún campo, así que retocarlos aquí no deshace lo que él haya cambiado.
+PLANTILLAS = {
+    "Computadora": [
+        ("Procesador", "texto"),
+        ("Memoria RAM", "texto"),
+        ("Almacenamiento", "texto"),
+        ("Sistema operativo", "texto"),
+        ("Número de serie", "texto"),
+    ],
+    "Laptop": [
+        ("Procesador", "texto"),
+        ("Memoria RAM", "texto"),
+        ("Almacenamiento", "texto"),
+        ("Sistema operativo", "texto"),
+        ("Tamaño de pantalla", "texto"),
+        ("Número de serie", "texto"),
+    ],
+    "Impresora": [
+        ("Tipo (tinta o láser)", "texto"),
+        ("Conexión (USB, red, wifi)", "texto"),
+        ("Modelo de cartucho o tóner", "texto"),
+        ("Número de serie", "texto"),
+    ],
+    "Consola": [
+        ("Modelo", "texto"),
+        ("Almacenamiento", "texto"),
+        ("Número de serie", "texto"),
+    ],
+    "UPS": [
+        ("Capacidad en VA", "numero"),
+        ("Cantidad de baterías", "numero"),
+        ("Número de serie", "texto"),
+    ],
+}
+
 
 def _agregar_faltantes(modelo, nombres):
     """Inserta solo los nombres que aún no existen. Devuelve cuántos agregó."""
@@ -41,6 +78,26 @@ def _agregar_faltantes(modelo, nombres):
     return len(nuevos)
 
 
+def _cargar_plantillas():
+    """Agrega los campos sugeridos solo a las categorías que están vacías."""
+    agregados = 0
+    for nombre_categoria, campos in PLANTILLAS.items():
+        categoria = CategoriaEquipo.query.filter_by(nombre=nombre_categoria).first()
+        if categoria is None or categoria.campos:
+            continue
+        for orden, (nombre_campo, tipo_dato) in enumerate(campos):
+            db.session.add(
+                PlantillaCampo(
+                    categoria_id=categoria.id,
+                    nombre_campo=nombre_campo,
+                    tipo_dato=tipo_dato,
+                    orden=orden,
+                )
+            )
+            agregados += 1
+    return agregados
+
+
 def cargar_catalogos():
     """Carga los catálogos base y devuelve un resumen de lo agregado."""
     resumen = {
@@ -48,6 +105,9 @@ def cargar_catalogos():
         "tipos_servicio": _agregar_faltantes(TipoServicio, TIPOS_SERVICIO),
         "personas": _agregar_faltantes(Persona, PERSONAS),
     }
+    # Las categorías tienen que existir antes de colgarles campos.
+    db.session.flush()
+    resumen["plantilla_campos"] = _cargar_plantillas()
     db.session.commit()
     return resumen
 

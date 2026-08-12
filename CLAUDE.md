@@ -48,6 +48,7 @@ proyecto — no hay otros documentos externos que consultar.
 ```
 compumas-sistema/
 ├── CLAUDE.md                  # este archivo
+├── Compumas.bat               # lanzador de doble clic para José Carlos
 ├── .claude/
 │   └── skills/
 │       └── hallmark/          # skill de diseño anti-AI-slop (ver sección abajo)
@@ -60,14 +61,18 @@ compumas-sistema/
     ├── .env
     ├── .gitignore
     ├── migrations/
+    ├── respaldos/             # copias de la base, NO se suben a git
     ├── instance/
     │   └── compumas.db        # NO se sube a git
     └── app/
-        ├── __init__.py        # app factory, CORS, migraciones
+        ├── __init__.py        # app factory, CORS, blueprints
+        ├── extensions.py      # instancias db y migrate, aparte de la factory
+        │                      # para evitar importación circular con models/
         ├── config.py
         ├── seed.py             # catálogos iniciales
         ├── models/             # SQLAlchemy, uno por entidad
         ├── routes/             # Blueprints por módulo
+        │   └── _comun.py       # validación de campos y errores en español
         ├── static/
         │   ├── css/
         │   │   ├── input.css       # editable, directivas @tailwind + @font-face
@@ -87,7 +92,7 @@ compumas-sistema/
 
 | Tabla | Campos |
 |---|---|
-| `clientes` | id, nombre, telefono, nit (nullable — no todos facturan) |
+| `clientes` | id, nombre, telefono, nit (nullable — no todos facturan), estado (activo/dado_de_baja) |
 | `sucursales` | id, cliente_id (FK), nombre, direccion — un cliente puede tener varias |
 | `categorias_equipo` | id, nombre — catálogo editable (computadora, laptop, impresora, consola, UPS...) |
 | `plantilla_campos` | id, categoria_id (FK), nombre_campo, tipo_dato, orden — define qué campos le tocan a cada categoría |
@@ -166,12 +171,18 @@ flask db upgrade
 ```
 Cada cambio de modelo repite `flask db migrate -m "..."` + `flask db upgrade`.
 
-**Seed inicial** (`app/seed.py`), debe cargar:
+**Seed inicial** (`app/seed.py`), se corre con `flask seed` y es idempotente
+(volver a correrlo no duplica nada). Carga:
 - `categorias_equipo`: Computadora, Laptop, Impresora, Consola, UPS
 - `tipos_servicio`: Mantenimiento preventivo, Mantenimiento correctivo,
   Reparación, Instalación de programas, Instalación de sistema operativo,
   Venta de equipo, Instalación de cable de red
 - `personas`: José Carlos, Jonathan
+- `plantilla_campos`: campos sugeridos para cada categoría. Son una
+  **propuesta inicial pendiente de validar con José Carlos** — sin ellos el
+  formulario dinámico de equipos saldría vacío. Solo se cargan en categorías
+  que no tienen ningún campo, así que editarlos desde la interfaz no se
+  deshace al volver a correr el seed.
 
 **Endpoints necesarios** (Blueprints por módulo en `app/routes/`):
 - CRUD completo (listar, ver uno, crear, editar, dar de baja) para:
@@ -181,6 +192,16 @@ Cada cambio de modelo repite `flask db migrate -m "..."` + `flask db upgrade`.
 - `GET /api/equipos/<id>/historial` → trabajos de ese equipo, por fecha
 - `GET /api/clientes/<id>/equipos` → equipos de un cliente (vía sus sucursales)
 - `GET /api/categorias_equipo/<id>/plantilla` → campos de esa categoría (para el formulario dinámico)
+- `PUT /api/categorias_equipo/<id>/plantilla` → reemplaza la lista completa de campos
+- `POST /api/{clientes,equipos}/<id>/baja` y `/reactivar` → baja lógica, nunca DELETE
+- `POST /api/trabajos/<id>/pagar` y `/pendiente` → cambiar estado de cobro
+- `POST /api/respaldo` → copia la base a `respaldos/`; `GET` lista las copias
+
+**Convenciones de la API:**
+- Errores: `{"error": "mensaje en español"}` con 400, 404, 405 o 409.
+- Avisos que no bloquean (ej. reparto que excede la ganancia): el objeto
+  guardado más `"avisos": [...]` en la misma respuesta.
+- `PUT` es actualización parcial: el campo que no viene en el JSON no se toca.
 
 Correr el servidor: `flask run` → `http://127.0.0.1:5000`.
 

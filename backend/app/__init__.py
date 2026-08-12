@@ -1,7 +1,4 @@
-"""Fábrica de la aplicación Flask (app factory).
-
-Los blueprints de cada módulo se van registrando aquí conforme se construyen.
-"""
+"""Fábrica de la aplicación Flask (app factory)."""
 
 from flask import Flask
 from flask_cors import CORS
@@ -23,12 +20,44 @@ def create_app(config_class=Config):
     # Importar los modelos para que Alembic los registre en los metadatos.
     from app import models  # noqa: F401
 
-    from app.routes.health import bp as health_bp
+    registrar_blueprints(app)
 
-    app.register_blueprint(health_bp)
+    from app.routes._comun import registrar_errores
+
+    registrar_errores(app)
 
     from app.seed import registrar_comandos
 
     registrar_comandos(app)
 
     return app
+
+
+def registrar_blueprints(app):
+    from app.routes import (
+        catalogos,
+        clientes,
+        dashboard,
+        equipos,
+        health,
+        inventario,
+        personas,
+        respaldo,
+        sucursales,
+        trabajos,
+    )
+
+    for blueprint in (
+        health.bp,
+        clientes.bp,
+        sucursales.bp,
+        equipos.bp,
+        trabajos.bp,
+        personas.bp,
+        inventario.bp,
+        catalogos.bp_categorias,
+        catalogos.bp_tipos,
+        dashboard.bp,
+        respaldo.bp,
+    ):
+        app.register_blueprint(blueprint)

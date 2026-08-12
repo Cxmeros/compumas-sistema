@@ -18,6 +18,9 @@ class CategoriaEquipo(db.Model):
         "PlantillaCampo",
         back_populates="categoria",
         order_by="PlantillaCampo.orden",
+        # Los campos no viven sin su categoría: si se borra la categoría (solo
+        # posible cuando ningún equipo la usa), se van con ella.
+        cascade="all, delete-orphan",
     )
     equipos = db.relationship("Equipo", back_populates="categoria")
 

@@ -2,5 +2,6 @@ venv/
 __pycache__/
 *.pyc
 instance/
+respaldos/
 .env
 tailwindcss.exe
