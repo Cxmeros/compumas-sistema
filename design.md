@@ -67,8 +67,14 @@ lo demás usa la paleta que Tailwind ya trae (`gray`, `green`, `red`, `amber`,
 y son el único lugar donde se define el color.** Cambiarlos recolorea la
 aplicación entera.
 
-> **PENDIENTE:** el azul actual es de arranque. Falta el logo de Compumás para
-> sacar el azul exacto y recalcular la escala.
+`marca-600` es **#006885** exacto: el azul de petróleo del círculo del logo y
+de la palabra «Compu», muestreado del archivo. Los otros nueve pasos mantienen
+ese matiz (~193°) y solo cambian de claridad. El rojo #e8302f de «más» se
+queda en el logotipo: en la interfaz el rojo es la señal de peligro y no se
+gasta en decoración.
+
+El logotipo va en la barra superior con su nombre incluido, así que **no se le
+pone «Compumás» escrito al lado** — se leería dos veces.
 
 ## Tipografía
 

@@ -352,8 +352,14 @@ para los códigos `CM-0001` y las columnas de dinero. Autoalojadas.
 
 **Color:** los diez valores `--color-marca-*` al inicio de `input.css` son el
 único lugar donde se define el azul; todo lo demás usa la paleta que Tailwind
-ya trae. **Pendiente:** el azul actual es de arranque, falta el logo de
-Compumás para sacar el exacto.
+ya trae. `marca-600` es **#006885**, muestreado del logo (el azul de petróleo
+del círculo y de la palabra «Compu»); los demás pasos conservan ese matiz. El
+rojo de «más» no entra en la interfaz: ahí el rojo significa peligro.
+
+**Logotipo:** el original que mandó José Carlos es `static/img/Logo.jpg`; de
+él salen `logo.png` (la marca recortada, la que va en la barra superior) y
+`favicon.ico` / `favicon.png` (solo el círculo — el logotipo completo a 16 px
+sería una mancha). Si el logo cambia, se vuelven a recortar del original.
 
 Responsive sin desbordamiento horizontal a 320 px, y foco de teclado siempre
 visible.

@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Compumás{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/favicon.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.css') }}">
 </head>
 {% from "_iconos.html" import icono %}
@@ -26,14 +29,12 @@
                 {{ icono('menu', 'w-6 h-6') }}
             </button>
 
-            <a href="/" class="flex items-center gap-2.5 min-w-0">
-                {# Espacio del logo. Cuando llegue el archivo, se reemplaza este
-                   bloque por <img src="{{ url_for('static', filename='img/logo.svg') }}"
-                   class="h-9 w-9"> y se quita el cuadro de abajo. #}
-                <span class="h-9 w-9 rounded-lg bg-marca-600 text-white font-bold
-                             flex items-center justify-center text-lg flex-none"
-                      aria-hidden="true">C</span>
-                <span class="text-xl font-bold text-marca-700 truncate">Compumás</span>
+            {# El logotipo ya trae el nombre escrito, así que no se repite al
+               lado. El alt hace de nombre para quien no ve la imagen. #}
+            <a href="/" class="flex items-center min-w-0">
+                <img src="{{ url_for('static', filename='img/logo.png') }}"
+                     alt="Compumás — Región Oriente"
+                     class="h-10 sm:h-11 w-auto max-w-[190px] sm:max-w-none object-contain">
             </a>
         </div>
 
