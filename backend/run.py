@@ -21,4 +21,7 @@ if __name__ == "__main__":
     # En la PC de José Carlos el modo de depuración va apagado: el .bat pone
     # FLASK_DEBUG=0. Durante el desarrollo, el .env lo pone en 1.
     modo_depuracion = os.getenv("FLASK_DEBUG", "0") == "1"
-    app.run(host="127.0.0.1", port=5000, debug=modo_depuracion)
+    # El puerto es siempre el 5000 salvo que ya esté ocupado y se pase otro
+    # por PORT — el .bat no lo usa, es solo para levantar una segunda copia
+    # durante el desarrollo.
+    app.run(host="127.0.0.1", port=int(os.getenv("PORT", "5000")), debug=modo_depuracion)

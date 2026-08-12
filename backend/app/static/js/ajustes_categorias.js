@@ -288,7 +288,7 @@ async function borrarCategoria(categoria) {
         $('#editor-campos').classList.add('hidden');
         $('#titulo-campos').textContent = 'Campos';
         $('#ayuda-campos').textContent =
-            'Elegí una categoría de la lista para editar sus campos.';
+            'Seleccione una categoría de la lista para editar sus campos.';
     }
     cargarCategorias();
 }

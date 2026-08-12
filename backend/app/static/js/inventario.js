@@ -48,7 +48,7 @@ async function cargarInventario() {
             </td>
         </tr>`).join('') + `
         <tr class="fila-total">
-            <td colspan="5" class="text-sm text-gray-500">${partes.length} parte(s) en existencia</td>
+            <td colspan="5" class="text-sm text-gray-500">${partes.length} parte(s) registradas</td>
             <td class="text-right whitespace-nowrap">${quetzales(total)}</td>
             <td></td>
         </tr>`;

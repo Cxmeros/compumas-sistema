@@ -115,6 +115,26 @@ utilidades:
 - `.codigo-equipo` — la etiqueta `CM-0001`.
 - `.cifra` — monoespaciada con `tabular-nums`.
 - `.aviso` / `.aviso-ok` / `.aviso-alerta` — mensajes abajo a la derecha.
+- `.ventana` / `.ventana-encabezado` / `.ventana-cuerpo` / `.ventana-pie` —
+  el `<dialog>` de alta rápida que arma `altaRapida()` en `comun.js`.
+- `.enlace-alta` — el «+ Registrar cliente» que va pegado a la etiqueta de un
+  select, dentro de una `.fila-etiqueta`.
+
+## Redacción
+
+Los textos son de herramienta de trabajo, no de folleto:
+
+- **El título de la pantalla no se explica.** Si el `h1` dice «Trabajos», no
+  lleva debajo una frase contando de qué se trata la página. Los subtítulos
+  solo sobreviven cuando dicen algo que no se deduce de la pantalla (por qué
+  importa un campo, qué consecuencia tiene una casilla).
+- **Nada de voz coloquial en las etiquetas**: «Ubicación del equipo», no «De
+  quién es y dónde está»; «Descripción del trabajo», no «Qué se le hizo».
+- **Trato de usted, no de vos**: «Seleccione un cliente…», no «Elegí un
+  cliente…».
+- **Las opciones que engloban un filtro se llaman «Todos»**, nunca la lista de
+  sus valores («Cobrados y pendientes», «Con y sin garantía»).
+- Términos del oficio antes que descripciones: «Stock», no «Quedan».
 
 ## Movimiento
 

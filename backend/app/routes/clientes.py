@@ -9,6 +9,20 @@ from app.routes._comun import asignar, cuerpo, obtener_o_404, texto
 
 bp = Blueprint("clientes", __name__, url_prefix="/api/clientes")
 
+# Casi todos los clientes son personas con una sola dirección, no empresas con
+# varios locales. Para que no tengan que aprender qué es una sucursal, cada
+# cliente nace con una y la dirección que se escribe en el formulario del
+# cliente es la de ella. Las sucursales solo salen a la vista cuando un cliente
+# de verdad tiene más de un local.
+SUCURSAL_UNICA = "Principal"
+
+
+def _sucursal_unica(cliente):
+    """La sucursal del cliente cuando solo tiene una — la que sigue el mismo
+    hilo que la dirección del cliente. Devuelve None si tiene varias, porque
+    ahí ya no hay una sola dirección que sincronizar."""
+    return cliente.sucursales[0] if len(cliente.sucursales) == 1 else None
+
 
 @bp.get("")
 def listar():
@@ -23,6 +37,7 @@ def listar():
             db.or_(
                 Cliente.nombre.ilike(patron),
                 Cliente.telefono.ilike(patron),
+                Cliente.direccion.ilike(patron),
                 Cliente.nit.ilike(patron),
             )
         )
@@ -45,8 +60,17 @@ def crear():
         estado=ESTADO_ACTIVO,
     )
     asignar(cliente, "telefono", texto(datos, "telefono", "el teléfono", maximo=40))
+    asignar(cliente, "direccion", texto(datos, "direccion", "la dirección", maximo=255))
     asignar(cliente, "nit", texto(datos, "nit", "el NIT", maximo=30))
     db.session.add(cliente)
+    db.session.flush()
+    db.session.add(
+        Sucursal(
+            cliente_id=cliente.id,
+            nombre=SUCURSAL_UNICA,
+            direccion=cliente.direccion,
+        )
+    )
     db.session.commit()
     return jsonify(cliente.to_dict()), 201
 
@@ -61,7 +85,12 @@ def editar(cliente_id):
         texto(datos, "nombre", "el nombre del cliente", obligatorio="nombre" in datos, maximo=120),
     )
     asignar(cliente, "telefono", texto(datos, "telefono", "el teléfono", maximo=40))
+    asignar(cliente, "direccion", texto(datos, "direccion", "la dirección", maximo=255))
     asignar(cliente, "nit", texto(datos, "nit", "el NIT", maximo=30))
+    if "direccion" in datos:
+        unica = _sucursal_unica(cliente)
+        if unica is not None:
+            unica.direccion = cliente.direccion
     db.session.commit()
     return jsonify(cliente.to_dict())
 

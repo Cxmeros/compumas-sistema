@@ -54,7 +54,7 @@ function pintarEquipos(filtro, equipoElegido) {
 
     select.innerHTML = '';
     select.appendChild(new Option(
-        visibles.length ? 'Elegí un equipo…' : 'Ningún equipo coincide con esa búsqueda', ''));
+        visibles.length ? 'Seleccione un equipo…' : 'Ningún equipo coincide con esa búsqueda', ''));
     for (const equipo of visibles) {
         const partes = [equipo.codigo_unico];
         if (equipo.marca_modelo) partes.push(equipo.marca_modelo);
@@ -91,6 +91,76 @@ function recalcular() {
         `Repartido ${quetzales(repartido)} de ${quetzales(ganancia)} de ganancia` +
         (excede ? ' — es más de lo que quedó' : '');
     resumen.className = 'cifra text-sm ' + (excede ? 'text-red-600' : 'text-gray-500');
+}
+
+/* Un tipo de servicio son dos datos, así que se da de alta aquí mismo. Si
+   además reinicia el conteo del mantenimiento, eso se marca en Ajustes: es
+   una decisión que conviene tomar viendo todo el catálogo junto. */
+async function nuevoServicioRapido() {
+    const servicio = await altaRapida({
+        titulo: 'Nuevo tipo de servicio',
+        ruta: '/api/tipos_servicio',
+        textoBoton: 'Guardar servicio',
+        campos: [
+            { nombre: 'nombre', etiqueta: 'Nombre del servicio', obligatorio: true,
+              placeholder: 'Cambio de pantalla',
+              ayuda: 'Si este servicio reinicia el conteo del mantenimiento ' +
+                     'programado, márquelo después en Ajustes › Tipos de servicio.' },
+        ],
+    });
+    if (!servicio) return;
+
+    $('#select-servicio').appendChild(new Option(servicio.nombre, servicio.id));
+    $('#select-servicio').value = servicio.id;
+    avisar(`Tipo de servicio «${servicio.nombre}» agregado.`);
+}
+
+/* El equipo no cabe en una ventana: lleva los campos de su categoría, y su
+   cliente puede ser nuevo también. En vez de encimar ventanas, se guarda lo
+   que ya se llevaba escrito, se va al formulario de equipo, y al guardarlo
+   se regresa aquí con el equipo nuevo ya elegido. */
+const BORRADOR = 'compumas:borrador-trabajo';
+
+function irARegistrarEquipo() {
+    const borrador = {
+        tipo_servicio_id: $('#select-servicio').value,
+        fecha: $('#campo-fecha').value,
+        descripcion: $('#campo-descripcion').value,
+        precio_cobrado: $('#campo-precio').value,
+        costo_materiales: $('#campo-materiales').value,
+        costo_terceros: $('#campo-terceros').value,
+        tercero_nombre: $('#campo-tercero-nombre').value,
+        pagado: $('#campo-pagado').checked,
+        garantia: $('#campo-garantia').checked,
+        reparto: {},
+    };
+    for (const entrada of document.querySelectorAll('[data-persona]')) {
+        if (entrada.value) borrador.reparto[entrada.dataset.persona] = entrada.value;
+    }
+    sessionStorage.setItem(BORRADOR, JSON.stringify(borrador));
+    window.location.href = '/equipos/nuevo?volver=/trabajos/nuevo';
+}
+
+function recuperarBorrador() {
+    const guardado = sessionStorage.getItem(BORRADOR);
+    sessionStorage.removeItem(BORRADOR);
+    if (!guardado) return;
+
+    const borrador = JSON.parse(guardado);
+    $('#select-servicio').value = borrador.tipo_servicio_id || '';
+    $('#campo-fecha').value = borrador.fecha || hoyISO();
+    $('#campo-descripcion').value = borrador.descripcion || '';
+    $('#campo-precio').value = borrador.precio_cobrado || '';
+    $('#campo-materiales').value = borrador.costo_materiales || '';
+    $('#campo-terceros').value = borrador.costo_terceros || '';
+    $('#campo-tercero-nombre').value = borrador.tercero_nombre || '';
+    $('#campo-pagado').checked = Boolean(borrador.pagado);
+    $('#campo-garantia').checked = Boolean(borrador.garantia);
+    for (const [personaId, monto] of Object.entries(borrador.reparto || {})) {
+        const entrada = document.querySelector(`[data-persona="${personaId}"]`);
+        if (entrada) entrada.value = monto;
+    }
+    alternarNotaGarantia();
 }
 
 async function cargarTrabajoExistente() {
@@ -221,7 +291,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         await cargarTrabajoExistente();
     } else {
         $('#campo-fecha').value = hoyISO();
-        // Si se llegó desde la ficha de un equipo, ya viene elegido.
+        // Lo que se estaba escribiendo antes de salir a registrar el equipo.
+        recuperarBorrador();
+        // Si se llegó desde la ficha de un equipo, o de vuelta de registrar
+        // uno, ya viene elegido.
         const equipoId = new URLSearchParams(window.location.search).get('equipo_id');
         if (equipoId) $('#select-equipo').value = equipoId;
         recalcular();
@@ -234,6 +307,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         $(id).addEventListener('input', recalcular);
     }
     $('#campo-garantia').addEventListener('change', alternarNotaGarantia);
+    $('#btn-nuevo-servicio').addEventListener('click', nuevoServicioRapido);
+    $('#btn-nuevo-equipo').addEventListener('click', irARegistrarEquipo);
     $('#form-trabajo').addEventListener('submit', guardarTrabajo);
 
     const botonEliminar = $('#btn-eliminar');

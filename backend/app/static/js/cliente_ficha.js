@@ -11,6 +11,7 @@ async function cargarFicha() {
     document.title = `${cliente.nombre} · Compumás`;
     $('#nombre-cliente').textContent = cliente.nombre;
     $('#dato-telefono').innerHTML = oGuion(cliente.telefono);
+    $('#dato-direccion').innerHTML = oGuion(cliente.direccion);
     $('#dato-nit').innerHTML = oGuion(cliente.nit);
     $('#dato-estado').innerHTML = estadoEquipoHtml(cliente.estado);
     $('#dato-equipos').textContent =

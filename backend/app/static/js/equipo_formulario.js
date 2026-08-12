@@ -2,6 +2,7 @@
    de la plantilla de la categoría elegida. */
 
 let sucursalesPorCliente = {};
+let clientesPorId = {};
 /* Lo ya guardado, para no perderlo al repintar los campos dinámicos. */
 let especificacionesActuales = {};
 
@@ -20,8 +21,10 @@ async function cargarClientesYSucursales() {
         (sucursalesPorCliente[sucursal.cliente_id] ||= []).push(sucursal);
     }
 
+    clientesPorId = {};
     const select = $('#select-cliente');
     for (const cliente of respClientes.datos) {
+        clientesPorId[cliente.id] = cliente;
         const opcion = document.createElement('option');
         opcion.value = cliente.id;
         opcion.textContent = cliente.nombre;
@@ -29,23 +32,90 @@ async function cargarClientesYSucursales() {
     }
 }
 
+/* Casi todos los clientes son una persona con una sola direccion. Preguntar
+   en que sucursal cuando solo hay una es un paso vacio, asi que el campo se
+   esconde y se elige solo; aparece nada mas cuando el cliente tiene varios
+   locales. */
 function pintarSucursales(clienteId, sucursalElegida) {
     const select = $('#select-sucursal');
+    const bloque = $('#bloque-sucursal');
     const sucursales = sucursalesPorCliente[clienteId] || [];
+    const varias = sucursales.length > 1;
+
     select.innerHTML = '';
-    select.disabled = !sucursales.length;
-
-    if (!sucursales.length) {
-        select.innerHTML =
-            '<option value="">Este cliente no tiene sucursales todavía</option>';
-        return;
-    }
-
-    select.appendChild(new Option('Elegí una sucursal…', ''));
+    select.appendChild(new Option('Seleccione una sucursal…', ''));
     for (const sucursal of sucursales) {
         select.appendChild(new Option(sucursal.nombre, sucursal.id));
     }
-    if (sucursalElegida) select.value = sucursalElegida;
+
+    // Un cliente sin ninguna sucursal solo puede venir de datos viejos: ahi
+    // si hay que mostrar el campo para que se pueda agregar una.
+    bloque.classList.toggle('hidden', Boolean(clienteId) && sucursales.length === 1);
+    select.required = Boolean(clienteId);
+
+    if (sucursalElegida) {
+        select.value = sucursalElegida;
+    } else if (sucursales.length === 1) {
+        select.value = sucursales[0].id;
+    }
+
+    const ayuda = $('#ayuda-cliente');
+    const cliente = clientesPorId[clienteId];
+    if (varias) {
+        ayuda.textContent = `Este cliente tiene ${sucursales.length} locales.`;
+    } else if (cliente && cliente.direccion) {
+        ayuda.textContent = `Dirección: ${cliente.direccion}`;
+    } else {
+        ayuda.textContent = '';
+    }
+}
+
+/* Alta de cliente sin salir del formulario: al volver queda seleccionado y
+   con su sucursal lista, asi que se puede seguir con el equipo. */
+async function nuevoClienteRapido() {
+    const cliente = await altaRapida({
+        titulo: 'Registrar cliente',
+        ruta: '/api/clientes',
+        textoBoton: 'Guardar cliente',
+        campos: [
+            { nombre: 'nombre', etiqueta: 'Nombre', obligatorio: true,
+              placeholder: 'Ferretería El Tornillo' },
+            { nombre: 'telefono', etiqueta: 'Teléfono', placeholder: '5555-1234' },
+            { nombre: 'direccion', etiqueta: 'Dirección',
+              placeholder: '4a calle 5-20 zona 1' },
+        ],
+    });
+    if (!cliente) return;
+
+    $('#select-cliente').innerHTML = '<option value="">Seleccione un cliente…</option>';
+    await cargarClientesYSucursales();
+    $('#select-cliente').value = cliente.id;
+    pintarSucursales(String(cliente.id), null);
+    avisar(`Cliente «${cliente.nombre}» registrado.`);
+}
+
+async function nuevaSucursalRapida() {
+    const clienteId = $('#select-cliente').value;
+    if (!clienteId) {
+        avisar('Seleccione primero el cliente al que pertenece la sucursal.', 'error');
+        return;
+    }
+    const sucursal = await altaRapida({
+        titulo: 'Agregar sucursal',
+        ruta: '/api/sucursales',
+        textoBoton: 'Guardar sucursal',
+        datosFijos: { cliente_id: Number(clienteId) },
+        campos: [
+            { nombre: 'nombre', etiqueta: 'Nombre del local', obligatorio: true,
+              placeholder: 'Sucursal zona 4' },
+            { nombre: 'direccion', etiqueta: 'Dirección' },
+        ],
+    });
+    if (!sucursal) return;
+
+    (sucursalesPorCliente[clienteId] ||= []).push(sucursal);
+    pintarSucursales(clienteId, sucursal.id);
+    avisar(`Sucursal «${sucursal.nombre}» agregada.`);
 }
 
 async function cargarCategorias() {
@@ -126,8 +196,12 @@ async function guardarEquipo(evento) {
         intervalo_mantenimiento_meses: $('#campo-intervalo').value,
     };
 
+    if (!$('#select-cliente').value) {
+        avisar('Falta seleccionar el cliente dueño del equipo.', 'error');
+        return;
+    }
     if (!datos.sucursal_id) {
-        avisar('Falta elegir la sucursal donde está el equipo.', 'error');
+        avisar('Falta seleccionar la sucursal donde está el equipo.', 'error');
         return;
     }
 
@@ -142,13 +216,28 @@ async function guardarEquipo(evento) {
         avisar(mensajeDeError(respuesta, 'No se pudo guardar el equipo.'), 'error');
         return;
     }
-    // El código recién generado se ve en la ficha, que es a donde va.
     avisarDespuesDeNavegar(
         EQUIPO_ID
             ? 'Equipo actualizado.'
             : `Equipo registrado con el código ${respuesta.datos.codigo_unico}.`
     );
+
+    // Si se llegó desde "Registrar equipo" dentro de otro formulario, se
+    // regresa ahí con el equipo nuevo ya elegido en vez de irse a su ficha.
+    const volver = paginaDeRegreso();
+    if (volver) {
+        window.location.href = `${volver}?equipo_id=${respuesta.datos.id}`;
+        return;
+    }
+    // El código recién generado se ve en la ficha, que es a donde va.
     window.location.href = `/equipos/${respuesta.datos.id}`;
+}
+
+/* Solo se aceptan rutas internas: nunca se manda al usuario fuera del
+   sistema por lo que venga escrito en la barra de direcciones. */
+function paginaDeRegreso() {
+    const volver = new URLSearchParams(window.location.search).get('volver');
+    return volver && /^\/[a-z/]*$/.test(volver) ? volver : null;
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -171,9 +260,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
+    const volver = paginaDeRegreso();
+    if (volver) $('#btn-cancelar-equipo').href = volver;
+
     $('#select-cliente').addEventListener('change', (e) => {
         pintarSucursales(e.target.value, null);
     });
+    $('#btn-nuevo-cliente').addEventListener('click', nuevoClienteRapido);
+    $('#btn-nueva-sucursal').addEventListener('click', nuevaSucursalRapida);
     $('#select-categoria').addEventListener('change', (e) => {
         // Lo ya escrito se conserva si el campo existe también en la
         // categoría nueva.

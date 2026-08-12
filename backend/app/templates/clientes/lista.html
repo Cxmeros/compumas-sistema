@@ -15,7 +15,7 @@
 <form id="form-cliente" class="tarjeta p-5 mb-6 hidden">
     <h2 class="font-semibold text-gray-900 mb-4" id="titulo-form">Nuevo cliente</h2>
     <input type="hidden" name="id">
-    <div class="grid sm:grid-cols-3 gap-4">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
             <label class="campo-etiqueta" for="campo-nombre">Nombre</label>
             <input class="campo" id="campo-nombre" name="nombre" required maxlength="120"
@@ -25,6 +25,11 @@
             <label class="campo-etiqueta" for="campo-telefono">Teléfono</label>
             <input class="campo" id="campo-telefono" name="telefono" maxlength="40"
                    placeholder="5555-1234">
+        </div>
+        <div>
+            <label class="campo-etiqueta" for="campo-direccion">Dirección</label>
+            <input class="campo" id="campo-direccion" name="direccion" maxlength="255"
+                   placeholder="4a calle 5-20 zona 1">
         </div>
         <div>
             <label class="campo-etiqueta" for="campo-nit">NIT</label>
@@ -46,7 +51,7 @@
             </span>
             <label class="sr-only" for="buscador">Buscar cliente</label>
             <input class="campo pl-10" id="buscador" type="search"
-                   placeholder="Buscar por nombre, teléfono o NIT…">
+                   placeholder="Buscar por nombre, teléfono, dirección o NIT…">
         </div>
         <label class="flex items-center gap-2 text-sm text-gray-600" for="ver-bajas">
             <input type="checkbox" id="ver-bajas" class="rounded accent-marca-600 w-4 h-4">
@@ -59,13 +64,14 @@
                 <tr>
                     <th>Nombre</th>
                     <th>Teléfono</th>
+                    <th>Dirección</th>
                     <th>NIT</th>
                     <th>Estado</th>
                     <th class="text-right">Acciones</th>
                 </tr>
             </thead>
             <tbody id="tabla-clientes">
-                <tr><td colspan="5" class="py-10 text-center text-gray-500">Cargando…</td></tr>
+                <tr><td colspan="6" class="py-10 text-center text-gray-500">Cargando…</td></tr>
             </tbody>
         </table>
     </div>

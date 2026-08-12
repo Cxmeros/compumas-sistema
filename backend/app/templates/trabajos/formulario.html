@@ -19,27 +19,37 @@
 
     <section class="tarjeta">
         <div class="px-5 py-4 border-b border-gray-200">
-            <h2 class="font-semibold text-gray-900">Qué se hizo y a qué equipo</h2>
+            <h2 class="font-semibold text-gray-900">Datos del servicio</h2>
         </div>
         <div class="p-5 grid sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
-                <label class="campo-etiqueta" for="filtro-equipo">Buscar el equipo</label>
+                <div class="fila-etiqueta">
+                    <label class="campo-etiqueta" for="filtro-equipo">Equipo</label>
+                    <button type="button" class="enlace-alta" id="btn-nuevo-equipo">
+                        + Registrar equipo
+                    </button>
+                </div>
                 <div class="relative mb-2">
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
                         {{ icono('lupa', 'w-5 h-5') }}
                     </span>
                     <input class="campo pl-10" id="filtro-equipo" type="search"
-                           placeholder="Escribí el código o la marca para acortar la lista…">
+                           placeholder="Buscar por código o marca…">
                 </div>
                 <label class="sr-only" for="select-equipo">Equipo</label>
                 <select class="campo" id="select-equipo" required>
-                    <option value="">Elegí un equipo…</option>
+                    <option value="">Seleccione un equipo…</option>
                 </select>
             </div>
             <div>
-                <label class="campo-etiqueta" for="select-servicio">Tipo de servicio</label>
+                <div class="fila-etiqueta">
+                    <label class="campo-etiqueta" for="select-servicio">Tipo de servicio</label>
+                    <button type="button" class="enlace-alta" id="btn-nuevo-servicio">
+                        + Nuevo tipo
+                    </button>
+                </div>
                 <select class="campo" id="select-servicio" required>
-                    <option value="">Elegí un servicio…</option>
+                    <option value="">Seleccione un servicio…</option>
                 </select>
             </div>
             <div>
@@ -47,7 +57,7 @@
                 <input class="campo" id="campo-fecha" type="date">
             </div>
             <div class="sm:col-span-2">
-                <label class="campo-etiqueta" for="campo-descripcion">Qué se le hizo</label>
+                <label class="campo-etiqueta" for="campo-descripcion">Descripción del trabajo</label>
                 <textarea class="campo" id="campo-descripcion" rows="3"
                           placeholder="Cambio de teclado, limpieza de ventilador…"></textarea>
             </div>
@@ -56,7 +66,7 @@
 
     <section class="tarjeta">
         <div class="px-5 py-4 border-b border-gray-200">
-            <h2 class="font-semibold text-gray-900">Cuánto se cobró y cuánto costó</h2>
+            <h2 class="font-semibold text-gray-900">Cobro y costos</h2>
         </div>
         <div class="p-5">
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -76,7 +86,7 @@
                            inputmode="decimal" placeholder="0.00">
                 </div>
                 <div>
-                    <label class="campo-etiqueta" for="campo-tercero-nombre">¿A quién se le pagó?</label>
+                    <label class="campo-etiqueta" for="campo-tercero-nombre">Tercero</label>
                     <input class="campo" id="campo-tercero-nombre" maxlength="120"
                            placeholder="Taller Luis">
                 </div>
@@ -88,12 +98,12 @@
                     <label class="flex items-center gap-2 text-sm text-gray-700" for="campo-pagado">
                         <input type="checkbox" id="campo-pagado"
                                class="rounded accent-marca-600 w-4 h-4">
-                        Ya está cobrado
+                        Trabajo cobrado
                     </label>
                     <label class="flex items-center gap-2 text-sm text-gray-700" for="campo-garantia">
                         <input type="checkbox" id="campo-garantia"
                                class="rounded accent-marca-600 w-4 h-4">
-                        Es trabajo de garantía
+                        Trabajo en garantía
                     </label>
                 </div>
                 <div class="text-right">
@@ -104,8 +114,8 @@
             </div>
             <p class="text-sm text-gray-600 mt-3 hidden" id="nota-garantia">
                 <span class="insignia-gris">Garantía</span>
-                <span class="ml-2">Queda en el historial del equipo, pero no cuenta como
-                ingreso en el reporte del mes.</span>
+                <span class="ml-2">Queda registrado en el historial del equipo, pero no se
+                contabiliza como ingreso en el reporte del mes.</span>
             </p>
         </div>
     </section>
@@ -114,8 +124,8 @@
         <div class="px-5 py-4 border-b border-gray-200">
             <h2 class="font-semibold text-gray-900">Reparto de la ganancia</h2>
             <p class="text-sm text-gray-500 mt-0.5">
-                Los montos son libres y cambian en cada trabajo. Dejá en cero a quien no
-                le toca nada.
+                Los montos se definen trabajo por trabajo. Deje en cero a quien no
+                participa.
             </p>
         </div>
         <div class="p-5">

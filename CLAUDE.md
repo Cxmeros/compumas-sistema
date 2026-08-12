@@ -93,7 +93,7 @@ compumas-sistema/
 
 | Tabla | Campos |
 |---|---|
-| `clientes` | id, nombre, telefono, nit (nullable — no todos facturan), estado (activo/dado_de_baja) |
+| `clientes` | id, nombre, telefono, direccion, nit (nullable — no todos facturan), estado (activo/dado_de_baja) |
 | `sucursales` | id, cliente_id (FK), nombre, direccion — un cliente puede tener varias |
 | `categorias_equipo` | id, nombre — catálogo editable (computadora, laptop, impresora, consola, UPS...) |
 | `plantilla_campos` | id, categoria_id (FK), nombre_campo, tipo_dato, orden — define qué campos le tocan a cada categoría |
@@ -107,6 +107,16 @@ compumas-sistema/
 ## Reglas de negocio que no debes romper
 
 - Nunca borres físicamente un `equipo` o `cliente` — usa el campo `estado`.
+- **Las sucursales casi nunca se ven.** La mayoría de clientes son personas,
+  no empresas: una sola dirección, la casa a donde se va a traer el equipo.
+  Por eso la dirección vive en `clientes` y cada cliente nace con una sucursal
+  `Principal` que la copia (`SUCURSAL_UNICA` en `routes/clientes.py`). Editar
+  la dirección del cliente sincroniza esa sucursal **solo si tiene una**; con
+  varios locales ya no hay una sola dirección que valga por todas. En el
+  formulario de equipo el `select` de sucursal se esconde y se elige solo
+  cuando el cliente tiene una; aparece cuando tiene dos o más. El `equipo`
+  sigue colgando de la sucursal, no del cliente — el caso de la empresa con
+  varias tiendas existe y no se perdió.
 - El código único de equipo (`CM-0001`, `CM-0002`...) se genera automático,
   nunca lo escribe el usuario a mano, y nunca se repite (`unique=True`).
 - `ganancia_neta` de un trabajo = `precio_cobrado - costo_terceros - costo_materiales`.
@@ -297,10 +307,21 @@ cuerpo.innerHTML = respuesta.datos.map(c => `
     </tr>`).join('');
 ```
 
+**Crear un registro relacionado sin perder el formulario.** Si al llenar un
+formulario falta el cliente, la sucursal o el tipo de servicio, se da de alta
+ahí mismo con `altaRapida()` de `comun.js`: abre un `<dialog>` con dos o tres
+campos, hace el `POST`, y devuelve lo guardado para dejarlo seleccionado. Es
+solo para registros chicos. El **equipo** no cabe (lleva los campos variables
+de su categoría, y su cliente puede ser nuevo también): desde «Registrar
+trabajo» el botón guarda lo escrito en `sessionStorage`, navega a
+`/equipos/nuevo?volver=/trabajos/nuevo`, y al guardar el equipo se regresa al
+trabajo con él ya elegido. **Nunca ventana sobre ventana.**
+
 De `comun.js`: `api()` (nunca lanza excepción), `mensajeDeError()`, `avisar()`
 y `avisarDespuesDeNavegar()` (el aviso sobrevive a la redirección),
 `escapar()`, `oGuion()`, `quetzales()`, `fechaLegible()`, `badgeCodigo()`,
-`estadoPagoHtml()`, `estadoEquipoHtml()`, `mantenimientoHtml()`, `filaVacia()`.
+`estadoPagoHtml()`, `estadoEquipoHtml()`, `mantenimientoHtml()`, `filaVacia()`,
+`altaRapida()`.
 **Siempre `escapar()` lo que venga de la base** antes de meterlo en `innerHTML`.
 
 ---

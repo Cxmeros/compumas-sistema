@@ -13,14 +13,14 @@ async function cargarClientes() {
     const respuesta = await api('GET', '/api/clientes?' + parametros.toString());
     const cuerpo = $('#tabla-clientes');
     if (!respuesta.ok) {
-        cuerpo.innerHTML = filaVacia(5, 'No se pudo cargar la lista de clientes.');
+        cuerpo.innerHTML = filaVacia(6, 'No se pudo cargar la lista de clientes.');
         return;
     }
 
     const clientes = respuesta.datos;
     if (!clientes.length) {
         cuerpo.innerHTML = filaVacia(
-            5,
+            6,
             busqueda ? 'Ningún cliente coincide con esa búsqueda.' : 'Todavía no hay clientes.'
         );
         return;
@@ -32,6 +32,7 @@ async function cargarClientes() {
                 <a href="/clientes/${c.id}" class="enlace font-medium">${escapar(c.nombre)}</a>
             </td>
             <td class="cifra text-sm">${oGuion(c.telefono)}</td>
+            <td class="text-sm text-gray-500">${oGuion(c.direccion)}</td>
             <td class="cifra text-sm text-gray-500">${oGuion(c.nit)}</td>
             <td>${estadoEquipoHtml(c.estado)}</td>
             <td class="text-right whitespace-nowrap">
@@ -63,6 +64,7 @@ function abrirFormulario(cliente) {
     formulario.elements.id.value = cliente ? cliente.id : '';
     formulario.elements.nombre.value = cliente ? cliente.nombre : '';
     formulario.elements.telefono.value = (cliente && cliente.telefono) || '';
+    formulario.elements.direccion.value = (cliente && cliente.direccion) || '';
     formulario.elements.nit.value = (cliente && cliente.nit) || '';
     $('#titulo-form').textContent = cliente ? `Editando a ${cliente.nombre}` : 'Nuevo cliente';
     formulario.elements.nombre.focus();

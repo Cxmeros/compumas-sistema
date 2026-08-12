@@ -95,9 +95,9 @@ function pintarNotas(d) {
     const caja = (texto) =>
         `<div class="tarjeta border-l-4 border-l-amber-500 p-4 text-sm text-gray-700">${texto}</div>`;
 
-    const resumen = [`${d.cantidad_trabajos} trabajo(s) facturables`];
+    const resumen = [`${d.cantidad_trabajos} trabajo(s) contabilizados en el mes`];
     if (d.cantidad_garantias) {
-        resumen.push(`${d.cantidad_garantias} en garantía, que no cuentan como ingreso`);
+        resumen.push(`${d.cantidad_garantias} en garantía, no contabilizados como ingreso`);
     }
 
     if (d.por_cobrar > 0) {
