@@ -182,8 +182,17 @@ Cada cambio de modelo repite `flask db migrate -m "..."` + `flask db upgrade`.
 - `plantilla_campos`: campos sugeridos para cada categoría. Son una
   **propuesta inicial pendiente de validar con José Carlos** — sin ellos el
   formulario dinámico de equipos saldría vacío. Solo se cargan en categorías
-  que no tienen ningún campo, así que editarlos desde la interfaz no se
-  deshace al volver a correr el seed.
+  que no tienen ningún campo, así que editarlos después no se deshace al
+  volver a correr el seed.
+
+**Pendiente:** los catálogos (categorías con su plantilla, tipos de servicio,
+personas) tienen API completa pero **todavía no tienen pantalla**. Hoy solo se
+editan llamando a la API. Falta una página de ajustes para que José Carlos
+pueda agregar un tipo de servicio o cambiar los campos de una categoría sin
+depender de Jonathan.
+
+**Instalación en la PC de José Carlos:** usar `requirements.lock.txt`
+(versiones fijas, las que se probaron) en vez de `requirements.txt`.
 
 **Endpoints necesarios** (Blueprints por módulo en `app/routes/`):
 - CRUD completo (listar, ver uno, crear, editar, dar de baja) para:
