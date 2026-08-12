@@ -19,19 +19,25 @@
      Todo lo demás (grises, verde, rojo, ámbar) usa la paleta que Tailwind
      ya trae, igual que el repo original.
 
-     PENDIENTE: estos diez valores son un azul de arranque. Cuando llegue
-     el logo de Compumás hay que recalcularlos con su azul exacto — es el
-     único lugar donde se define, así que la interfaz entera cambia sola. */
-  --color-marca-50: #eff6ff;
-  --color-marca-100: #dbeafe;
-  --color-marca-200: #bfdbfe;
-  --color-marca-300: #93c5fd;
-  --color-marca-400: #60a5fa;
-  --color-marca-500: #3b82f6;
-  --color-marca-600: #2563eb;
-  --color-marca-700: #1d4ed8;
-  --color-marca-800: #1e40af;
-  --color-marca-900: #1e3a8a;
+     La escala sale del azul del logo de Compumás: el de la palabra «Compu»
+     y el del círculo, que tiran a azul de petróleo, no al azul eléctrico que
+     trae Tailwind. El rojo de «más» queda como color del logo y no entra
+     aquí: en la interfaz el rojo significa peligro y no se gasta en adorno.
+
+     PENDIENTE: los valores están sacados a ojo del logo. Cuando el archivo
+     esté en static/img/ hay que muestrear el color exacto y corregirlos —
+     es el único lugar donde se define, así que la interfaz entera cambia
+     sola. */
+  --color-marca-50: #eff7fc;
+  --color-marca-100: #d9edf8;
+  --color-marca-200: #b6dcf1;
+  --color-marca-300: #85c3e5;
+  --color-marca-400: #4ca3d4;
+  --color-marca-500: #2685b9;
+  --color-marca-600: #186b9b;
+  --color-marca-700: #17587e;
+  --color-marca-800: #184a68;
+  --color-marca-900: #193f57;
 
   --font-sans: Roboto, ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Roboto Mono", ui-monospace, monospace;
@@ -280,6 +286,13 @@
   /* Fila de cierre de cuenta. */
   .fila-total td {
     @apply bg-gray-50 font-semibold text-gray-900;
+  }
+  /* La columna que se come el ancho sobrante. Sin ella el navegador reparte
+     el espacio libre entre todas por igual y las cifras quedan flotando lejos
+     de su encabezado, sobre todo con la tabla vacía o con pocos datos. Va
+     exactamente una por tabla, en la columna de texto más largo. */
+  .columna-ancha {
+    @apply w-full;
   }
 
   /* ==================================================================
