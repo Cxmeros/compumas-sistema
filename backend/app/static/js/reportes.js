@@ -54,7 +54,7 @@ function llenarSelector(d) {
 function pintarReparto(d) {
     const cuerpo = $('#tabla-reparto');
     $('#nota-reparto').textContent =
-        `Al taller le quedaron ${quetzales(d.sin_repartir)} después del reparto.`;
+        `Queda para el taller: ${quetzales(d.sin_repartir)}.`;
 
     if (!d.reparto.length) {
         cuerpo.innerHTML = filaVacia(2, 'Este mes no se repartió ganancia.');
@@ -95,24 +95,23 @@ function pintarNotas(d) {
     const caja = (texto) =>
         `<div class="tarjeta border-l-4 border-l-amber-500 p-4 text-sm text-gray-700">${texto}</div>`;
 
-    const resumen = [`${d.cantidad_trabajos} trabajo(s) cobrables`];
+    const resumen = [`${d.cantidad_trabajos} trabajo(s) facturables`];
     if (d.cantidad_garantias) {
         resumen.push(`${d.cantidad_garantias} en garantía, que no cuentan como ingreso`);
     }
 
     if (d.por_cobrar > 0) {
         notas.push(caja(
-            `De lo que entró este mes, <strong class="cifra">${quetzales(d.por_cobrar)}</strong> ` +
-            'todavía está pendiente de cobro. La ganancia de arriba lo cuenta como si ya ' +
-            'hubiera entrado. <a href="/trabajos?estado_pago=pendiente" class="enlace">' +
-            'Ver qué falta cobrar</a>.'));
+            `De los ingresos de este mes, <strong class="cifra">${quetzales(d.por_cobrar)}</strong> ` +
+            'todavía está pendiente de entrega. La ganancia de arriba ya lo incluye. ' +
+            '<a href="/trabajos?estado_pago=pendiente" class="enlace">' +
+            'Ver trabajos pendientes</a>.'));
     }
 
     if (d.trabajos_editados_despues_de_pago > 0) {
         notas.push(caja(
             `${d.trabajos_editados_despues_de_pago} trabajo(s) de este mes se editaron ` +
-            'después de haberse cobrado. Vale la pena revisarlos antes de dar los números ' +
-            'por cerrados.'));
+            'después de haberse cobrado. Conviene revisarlos antes de cerrar el mes.'));
     }
 
     if (d.sin_repartir < 0) {

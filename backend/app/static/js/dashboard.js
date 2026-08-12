@@ -85,7 +85,7 @@ function pintarEditados(trabajos) {
 function pintarPendientes(trabajos, total) {
     const cuerpo = $('#tabla-pendientes');
     if (!trabajos.length) {
-        cuerpo.innerHTML = filaVacia(6, 'No hay nada pendiente de cobro. Todo al día.');
+        cuerpo.innerHTML = filaVacia(6, 'No hay trabajos pendientes de entrega.');
         return;
     }
 

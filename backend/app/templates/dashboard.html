@@ -5,7 +5,6 @@
 {% block content %}
 <div class="mb-6">
     <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Inicio</h1>
-    <p class="text-gray-600 mt-1">Lo que hay que atender hoy en el taller.</p>
 </div>
 
 <!-- Tarjetas de cifra -->
@@ -80,7 +79,7 @@
         <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-200">
             <span class="icono-cuadro bg-red-100 text-red-600">{{ icono('alerta', 'w-5 h-5') }}</span>
             <div>
-                <h2 class="font-semibold text-gray-900">Cobrados que se editaron después</h2>
+                <h2 class="font-semibold text-gray-900">Trabajos cobrados con cambios posteriores</h2>
                 <p class="text-sm text-gray-500" id="conteo-editados"></p>
             </div>
         </div>
@@ -88,10 +87,10 @@
     </section>
 </div>
 
-<!-- Pendientes de cobro -->
+<!-- Pendientes de entrega -->
 <section class="tarjeta mb-6 overflow-hidden">
     <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-gray-200">
-        <h2 class="font-semibold text-gray-900">Pendientes de cobro</h2>
+        <h2 class="font-semibold text-gray-900">Pendientes de entrega</h2>
         <a href="/trabajos?estado_pago=pendiente" class="enlace text-sm">Ver todos</a>
     </div>
     <div class="overflow-x-auto">

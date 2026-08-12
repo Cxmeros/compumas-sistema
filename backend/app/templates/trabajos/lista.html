@@ -6,7 +6,6 @@
 <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
     <div>
         <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Trabajos</h1>
-        <p class="text-gray-600 mt-1">Servicios y reparaciones, con lo que dejó cada uno.</p>
     </div>
     <a href="/trabajos/nuevo" class="boton">{{ icono('mas', 'w-4 h-4') }} Registrar trabajo</a>
 </div>
@@ -16,7 +15,7 @@
         <div>
             <label class="campo-etiqueta" for="filtro-pago">Cobro</label>
             <select class="campo" id="filtro-pago">
-                <option value="">Cobrados y pendientes</option>
+                <option value="">Todos</option>
                 <option value="pendiente">Solo pendientes</option>
                 <option value="pagado">Solo cobrados</option>
             </select>
@@ -24,7 +23,7 @@
         <div>
             <label class="campo-etiqueta" for="filtro-garantia">Garantía</label>
             <select class="campo" id="filtro-garantia">
-                <option value="">Con y sin garantía</option>
+                <option value="">Todos</option>
                 <option value="1">Solo garantías</option>
                 <option value="0">Sin garantías</option>
             </select>
