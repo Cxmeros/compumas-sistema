@@ -4,12 +4,12 @@
    estaban comiendo el margen sin que nadie lo viera. Aquí quedan a la vista
    en la misma resta. */
 
-const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
-                      'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const MESES_DEL_ANIO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
+                        'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 function nombreDelMes(valor) {
     const [anio, mes] = valor.split('-').map(Number);
-    return `${MESES_LARGOS[mes - 1]} de ${anio}`;
+    return `${MESES_DEL_ANIO[mes - 1]} de ${anio}`;
 }
 
 let selectorLleno = false;
@@ -25,18 +25,11 @@ async function cargarReporte(mes) {
 
     if (!selectorLleno) llenarSelector(d);
 
-    $('#etiqueta-mes').textContent = nombreDelMes(d.mes);
-    $('#ganancia-neta').textContent = quetzales(d.ganancia_neta);
-    $('#sin-repartir').textContent = quetzales(d.sin_repartir);
-
+    document.title = `Ganancia de ${nombreDelMes(d.mes)} · Compumás`;
     $('#fila-ingresos').textContent = quetzales(d.ingresos);
-    $('#fila-terceros').textContent = d.costo_terceros ? '− ' + quetzales(d.costo_terceros) : quetzales(0);
-    $('#fila-materiales').textContent = d.costo_materiales ? '− ' + quetzales(d.costo_materiales) : quetzales(0);
-    $('#fila-ganancia').textContent = quetzales(d.ganancia_neta);
-
-    const partes = [`${d.cantidad_trabajos} trabajo(s) cobrables`];
-    if (d.cantidad_garantias) partes.push(`${d.cantidad_garantias} en garantía (no cuentan)`);
-    $('#linea-resumen').textContent = partes.join(' · ');
+    $('#fila-terceros').textContent = quetzales(d.costo_terceros);
+    $('#fila-materiales').textContent = quetzales(d.costo_materiales);
+    $('#ganancia-neta').textContent = quetzales(d.ganancia_neta);
 
     pintarReparto(d);
     pintarTerceros(d.terceros_detalle);
@@ -60,19 +53,21 @@ function llenarSelector(d) {
 
 function pintarReparto(d) {
     const cuerpo = $('#tabla-reparto');
+    $('#nota-reparto').textContent =
+        `Al taller le quedaron ${quetzales(d.sin_repartir)} después del reparto.`;
+
     if (!d.reparto.length) {
         cuerpo.innerHTML = filaVacia(2, 'Este mes no se repartió ganancia.');
         return;
     }
-    const filas = d.reparto.map(r => `
+    cuerpo.innerHTML = d.reparto.map(r => `
         <tr>
-            <td>${escapar(r.nombre)}</td>
+            <td class="font-medium text-gray-900">${escapar(r.nombre)}</td>
             <td class="cifra text-right whitespace-nowrap">${quetzales(r.monto)}</td>
-        </tr>`).join('');
-    cuerpo.innerHTML = filas + `
+        </tr>`).join('') + `
         <tr class="fila-total">
-            <td class="rotulo">Repartido</td>
-            <td class="text-right whitespace-nowrap">${quetzales(d.repartido)}</td>
+            <td>Repartido</td>
+            <td class="cifra text-right whitespace-nowrap">${quetzales(d.repartido)}</td>
         </tr>`;
 }
 
@@ -85,46 +80,49 @@ function pintarTerceros(terceros) {
     const total = terceros.reduce((s, t) => s + t.monto, 0);
     cuerpo.innerHTML = terceros.map(t => `
         <tr>
-            <td>${escapar(t.nombre)}</td>
+            <td class="font-medium text-gray-900">${escapar(t.nombre)}</td>
             <td class="cifra text-right whitespace-nowrap">${quetzales(t.monto)}</td>
         </tr>`).join('') + `
         <tr class="fila-total">
-            <td class="rotulo">Total a terceros</td>
-            <td class="text-right whitespace-nowrap">${quetzales(total)}</td>
+            <td>Total a terceros</td>
+            <td class="cifra text-right whitespace-nowrap">${quetzales(total)}</td>
         </tr>`;
 }
 
-/* Las dos cosas que pueden hacer que este número no sea el definitivo. */
+/* Lo que puede hacer que este número no sea el definitivo. */
 function pintarNotas(d) {
     const notas = [];
+    const caja = (texto) =>
+        `<div class="tarjeta border-l-4 border-l-amber-500 p-4 text-sm text-gray-700">${texto}</div>`;
+
+    const resumen = [`${d.cantidad_trabajos} trabajo(s) cobrables`];
+    if (d.cantidad_garantias) {
+        resumen.push(`${d.cantidad_garantias} en garantía, que no cuentan como ingreso`);
+    }
 
     if (d.por_cobrar > 0) {
-        notas.push(`
-            <div class="hoja hoja-filo-alerta p-4 text-sm">
-                De lo que entró este mes,
-                <strong class="cifra">${quetzales(d.por_cobrar)}</strong>
-                todavía está pendiente de cobro. La ganancia de arriba lo cuenta
-                como si ya hubiera entrado.
-                <a href="/trabajos?estado_pago=pendiente" class="enlace">Ver qué falta cobrar</a>.
-            </div>`);
+        notas.push(caja(
+            `De lo que entró este mes, <strong class="cifra">${quetzales(d.por_cobrar)}</strong> ` +
+            'todavía está pendiente de cobro. La ganancia de arriba lo cuenta como si ya ' +
+            'hubiera entrado. <a href="/trabajos?estado_pago=pendiente" class="enlace">' +
+            'Ver qué falta cobrar</a>.'));
     }
 
     if (d.trabajos_editados_despues_de_pago > 0) {
-        notas.push(`
-            <div class="hoja hoja-filo-alerta p-4 text-sm">
-                ${d.trabajos_editados_despues_de_pago} trabajo(s) de este mes se
-                editaron después de haberse cobrado. Vale la pena revisarlos antes
-                de dar los números por cerrados.
-            </div>`);
+        notas.push(caja(
+            `${d.trabajos_editados_despues_de_pago} trabajo(s) de este mes se editaron ` +
+            'después de haberse cobrado. Vale la pena revisarlos antes de dar los números ' +
+            'por cerrados.'));
     }
 
     if (d.sin_repartir < 0) {
-        notas.push(`
-            <div class="hoja hoja-filo-alerta p-4 text-sm">
-                El reparto de este mes supera la ganancia neta por
-                <strong class="cifra">${quetzales(Math.abs(d.sin_repartir))}</strong>.
-            </div>`);
+        notas.push(caja(
+            'El reparto de este mes supera la ganancia neta por ' +
+            `<strong class="cifra">${quetzales(Math.abs(d.sin_repartir))}</strong>.`));
     }
+
+    notas.push(
+        `<p class="text-sm text-gray-500">${escapar(resumen.join(' · '))}</p>`);
 
     $('#notas-mes').innerHTML = notas.join('');
 }

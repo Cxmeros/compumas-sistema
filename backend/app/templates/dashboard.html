@@ -1,29 +1,101 @@
 {% extends "base.html" %}
+{% from "_iconos.html" import icono %}
 {% block title %}Inicio · Compumás{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
-    <div>
-        <h1 class="titulo-pagina">Hoy en el taller</h1>
-        <p class="text-peltre text-sm mt-1" id="fecha-hoy"></p>
-    </div>
-    <div class="flex flex-wrap gap-2">
-        <a href="/equipos/nuevo" class="boton-suave border-white/20 text-blanco-calido
-                                        hover:bg-white/5 hover:border-white/40">Nuevo equipo</a>
-        <a href="/trabajos/nuevo" class="boton">Registrar trabajo</a>
-    </div>
+<div class="mb-6">
+    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Inicio</h1>
+    <p class="text-gray-600 mt-1">Lo que hay que atender hoy en el taller.</p>
 </div>
 
-<!-- Cola de atención: solo aparece lo que de verdad hay que atender. -->
-<div id="atencion" class="grid gap-4 mb-8"></div>
+<!-- Tarjetas de cifra -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6 mb-6">
+    <a href="/trabajos?estado_pago=pendiente" class="tarjeta-clicable p-5">
+        <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-sm font-medium text-gray-600">Por cobrar</p>
+                <p class="cifra text-2xl font-bold text-gray-900 mt-1.5" id="dato-por-cobrar">—</p>
+            </div>
+            <span class="icono-cuadro bg-amber-100 text-amber-600">{{ icono('dinero', 'w-6 h-6') }}</span>
+        </div>
+    </a>
 
-<section class="mb-8">
-    <div class="flex flex-wrap items-baseline justify-between gap-3 mb-2">
-        <h2 class="titulo-bloque text-blanco-calido">Por cobrar</h2>
-        <a href="/trabajos?estado_pago=pendiente" class="enlace-cromo text-sm">Ver en trabajos</a>
+    <a href="/reportes" class="tarjeta-clicable p-5">
+        <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-sm font-medium text-gray-600">Ganancia del mes</p>
+                <p class="cifra text-2xl font-bold text-gray-900 mt-1.5" id="dato-ganancia">—</p>
+            </div>
+            <span class="icono-cuadro bg-green-100 text-green-600">{{ icono('reportes', 'w-6 h-6') }}</span>
+        </div>
+    </a>
+
+    <a href="/trabajos" class="tarjeta-clicable p-5">
+        <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-sm font-medium text-gray-600">Trabajos del mes</p>
+                <p class="cifra text-2xl font-bold text-gray-900 mt-1.5" id="dato-trabajos">—</p>
+            </div>
+            <span class="icono-cuadro bg-marca-100 text-marca-600">{{ icono('trabajos', 'w-6 h-6') }}</span>
+        </div>
+    </a>
+
+    <a href="/equipos" class="tarjeta-clicable p-5">
+        <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-sm font-medium text-gray-600">Equipos activos</p>
+                <p class="cifra text-2xl font-bold text-gray-900 mt-1.5" id="dato-equipos">—</p>
+            </div>
+            <span class="icono-cuadro bg-purple-100 text-purple-600">{{ icono('equipos', 'w-6 h-6') }}</span>
+        </div>
+    </a>
+</div>
+
+<!-- Avisos: cada bloque se muestra solo si tiene contenido -->
+<div class="grid gap-4 sm:gap-6 mb-6">
+    <section class="tarjeta hidden" id="bloque-mantenimientos">
+        <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-200">
+            <span class="icono-cuadro bg-amber-100 text-amber-600">{{ icono('llave', 'w-5 h-5') }}</span>
+            <div>
+                <h2 class="font-semibold text-gray-900">Mantenimientos por atender</h2>
+                <p class="text-sm text-gray-500" id="conteo-mantenimientos"></p>
+            </div>
+        </div>
+        <ul class="divide-y divide-gray-200" id="lista-mantenimientos"></ul>
+    </section>
+
+    <section class="tarjeta hidden" id="bloque-inventario">
+        <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-200">
+            <span class="icono-cuadro bg-red-100 text-red-600">{{ icono('inventario', 'w-5 h-5') }}</span>
+            <div class="flex-1">
+                <h2 class="font-semibold text-gray-900">Se están acabando</h2>
+                <p class="text-sm text-gray-500" id="conteo-inventario"></p>
+            </div>
+            <a href="/inventario" class="boton-suave boton-fila">Ver inventario</a>
+        </div>
+        <ul class="divide-y divide-gray-200" id="lista-inventario"></ul>
+    </section>
+
+    <section class="tarjeta hidden" id="bloque-editados">
+        <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-200">
+            <span class="icono-cuadro bg-red-100 text-red-600">{{ icono('alerta', 'w-5 h-5') }}</span>
+            <div>
+                <h2 class="font-semibold text-gray-900">Cobrados que se editaron después</h2>
+                <p class="text-sm text-gray-500" id="conteo-editados"></p>
+            </div>
+        </div>
+        <ul class="divide-y divide-gray-200" id="lista-editados"></ul>
+    </section>
+</div>
+
+<!-- Pendientes de cobro -->
+<section class="tarjeta mb-6 overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-gray-200">
+        <h2 class="font-semibold text-gray-900">Pendientes de cobro</h2>
+        <a href="/trabajos?estado_pago=pendiente" class="enlace text-sm">Ver todos</a>
     </div>
-    <div class="hoja hoja-filo overflow-x-auto">
-        <table class="tabla-libro min-w-[46rem]">
+    <div class="overflow-x-auto">
+        <table class="tabla">
             <thead>
                 <tr>
                     <th>Fecha</th>
@@ -31,74 +103,45 @@
                     <th>Cliente</th>
                     <th>Servicio</th>
                     <th class="text-right">Precio</th>
-                    <th></th>
+                    <th class="text-right">Acción</th>
                 </tr>
             </thead>
             <tbody id="tabla-pendientes">
-                <tr><td colspan="6" class="py-8 px-3 text-center text-tinta-2">Cargando…</td></tr>
+                <tr><td colspan="6" class="py-10 text-center text-gray-500">Cargando…</td></tr>
             </tbody>
         </table>
     </div>
 </section>
 
-<div class="grid lg:grid-cols-[1.35fr_1fr] gap-6 items-start">
-    <section>
-        <h2 class="titulo-bloque text-blanco-calido mb-2">Últimos trabajos</h2>
-        <div class="hoja overflow-x-auto">
-            <table class="tabla-libro min-w-[34rem]">
-                <thead>
-                    <tr>
-                        <th>Fecha</th>
-                        <th>Equipo</th>
-                        <th>Servicio</th>
-                        <th class="text-right">Ganancia</th>
-                        <th>Estado</th>
-                    </tr>
-                </thead>
-                <tbody id="tabla-ultimos">
-                    <tr><td colspan="5" class="py-8 px-3 text-center text-tinta-2">Cargando…</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <!-- El mes en curso, resumido. El desglose completo vive en /reportes. -->
-    <section>
-        <h2 class="titulo-bloque text-blanco-calido mb-2">Este mes</h2>
-        <div class="hoja p-5">
-            <p class="rotulo">Ganancia neta hasta hoy</p>
-            <p class="cifra-titular mt-1" id="mes-ganancia">—</p>
-
-            <div class="troquel my-5"></div>
-
-            <dl class="grid grid-cols-2 gap-x-4 gap-y-3">
-                <div>
-                    <dt class="rotulo">Entró</dt>
-                    <dd class="cifra text-base mt-0.5" id="mes-ingresos">—</dd>
-                </div>
-                <div>
-                    <dt class="rotulo">A terceros</dt>
-                    <dd class="cifra text-base mt-0.5" id="mes-terceros">—</dd>
-                </div>
-                <div>
-                    <dt class="rotulo">En materiales</dt>
-                    <dd class="cifra text-base mt-0.5" id="mes-materiales">—</dd>
-                </div>
-                <div>
-                    <dt class="rotulo">Trabajos</dt>
-                    <dd class="cifra text-base mt-0.5" id="mes-trabajos">—</dd>
-                </div>
-            </dl>
-
-            <a href="/reportes" class="boton-suave w-full mt-5">Ver el desglose del mes</a>
-            <button type="button" id="btn-respaldo"
-                    class="boton-suave w-full mt-2">Hacer respaldo ahora</button>
-            <p class="campo-ayuda text-center">
-                El sistema ya respalda solo cada vez que lo abrís.
-            </p>
-        </div>
-    </section>
-</div>
+<!-- Últimos trabajos -->
+<section class="tarjeta overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-gray-200">
+        <h2 class="font-semibold text-gray-900">Últimos trabajos</h2>
+        <button type="button" id="btn-respaldo" class="boton-suave boton-fila">
+            {{ icono('respaldo', 'w-4 h-4') }} Hacer respaldo
+        </button>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Equipo</th>
+                    <th>Cliente</th>
+                    <th>Servicio</th>
+                    <th class="text-right">Ganancia</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-ultimos">
+                <tr><td colspan="6" class="py-10 text-center text-gray-500">Cargando…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+<p class="text-xs text-gray-500 mt-3">
+    El sistema hace un respaldo solo cada vez que se abre, y conserva los 10 más recientes.
+</p>
 {% endblock %}
 
 {% block scripts %}

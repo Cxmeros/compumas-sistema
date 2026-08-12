@@ -29,16 +29,16 @@ async function cargarInventario() {
     cuerpo.innerHTML = partes.map(p => `
         <tr>
             <td class="font-medium">${escapar(p.nombre)}</td>
-            <td class="text-sm text-tinta-2">${oGuion(p.categoria)}</td>
+            <td class="text-sm text-gray-500">${oGuion(p.categoria)}</td>
             <td class="text-right whitespace-nowrap">
                 ${p.esta_baja
-                    ? `<span class="sello-alerta">${p.cantidad_disponible}</span>`
+                    ? `<span class="insignia-roja">${p.cantidad_disponible}</span>`
                     : `<span class="cifra">${p.cantidad_disponible}</span>`}
             </td>
-            <td class="cifra text-right text-tinta-2">
+            <td class="cifra text-right text-gray-500">
                 ${p.cantidad_minima ? p.cantidad_minima : '—'}</td>
             <td class="cifra text-right whitespace-nowrap">${quetzales(p.costo_unitario)}</td>
-            <td class="cifra text-right whitespace-nowrap text-tinta-2">
+            <td class="cifra text-right whitespace-nowrap text-gray-500">
                 ${quetzales(p.cantidad_disponible * p.costo_unitario)}</td>
             <td class="text-right whitespace-nowrap">
                 <button type="button" class="boton-suave boton-fila"
@@ -48,7 +48,7 @@ async function cargarInventario() {
             </td>
         </tr>`).join('') + `
         <tr class="fila-total">
-            <td colspan="5" class="rotulo">${partes.length} parte(s) en existencia</td>
+            <td colspan="5" class="text-sm text-gray-500">${partes.length} parte(s) en existencia</td>
             <td class="text-right whitespace-nowrap">${quetzales(total)}</td>
             <td></td>
         </tr>`;

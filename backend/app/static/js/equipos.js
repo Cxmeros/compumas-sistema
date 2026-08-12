@@ -46,8 +46,8 @@ async function cargarEquipos() {
             </td>
             <td class="text-sm">${e.cliente_id
                 ? `<a href="/clientes/${e.cliente_id}" class="enlace">${escapar(e.cliente_nombre)}</a>`
-                : '<span class="text-tinta-2">—</span>'}</td>
-            <td class="text-sm text-tinta-2">${oGuion(e.sucursal_nombre)}</td>
+                : '<span class="text-gray-500">—</span>'}</td>
+            <td class="text-sm text-gray-500">${oGuion(e.sucursal_nombre)}</td>
             <td>${mantenimientoHtml(e.mantenimiento)}</td>
             <td>${estadoEquipoHtml(e.estado)}</td>
         </tr>`).join('');

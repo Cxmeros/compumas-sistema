@@ -1,6 +1,5 @@
 /* Utilidades que usan todas las páginas: llamadas al backend, avisos en
-   pantalla, y las piezas visuales que se repiten (el badge del código, los
-   estados, las cifras). */
+   pantalla, formato, y las piezas visuales que se repiten. */
 
 /* --- Llamadas al backend ------------------------------------------------ */
 
@@ -25,7 +24,6 @@ async function api(metodo, ruta, datos) {
     }
 }
 
-/* Saca el mensaje de error de una respuesta, con un respaldo entendible. */
 function mensajeDeError(respuesta, respaldo) {
     if (respuesta.datos && respuesta.datos.error) return respuesta.datos.error;
     return respaldo || 'No se pudo completar la acción.';
@@ -80,7 +78,7 @@ function escapar(texto) {
 /* Un guion largo cuando no hay dato. Nunca un número de ejemplo. */
 function oGuion(valor) {
     const texto = escapar(valor);
-    return texto === '' ? '<span class="text-tinta-2">—</span>' : texto;
+    return texto === '' ? '<span class="text-gray-400">—</span>' : texto;
 }
 
 function quetzales(cantidad) {
@@ -112,50 +110,52 @@ function hoyISO() {
 
 /* --- Piezas visuales que se repiten ------------------------------------- */
 
-/* El elemento firma: la etiqueta que ya está pegada al equipo físico. */
+/* El código de la etiqueta física pegada al equipo. */
 function badgeCodigo(codigo, grande = false) {
-    const clase = grande ? 'tag-equipo-lg' : 'tag-equipo';
+    const clase = grande
+        ? 'codigo-equipo text-base px-3 py-1'
+        : 'codigo-equipo';
     return `<span class="${clase}">${escapar(codigo)}</span>`;
 }
 
 function estadoPagoHtml(trabajo) {
     const marca = trabajo.editado_despues_de_pago
-        ? ' <span class="sello-alerta ml-1" title="Se le cambiaron cifras después de cobrarlo">Editado</span>'
+        ? ' <span class="insignia-roja ml-1" title="Se le cambiaron cifras después de cobrarlo">Editado</span>'
         : '';
     if (trabajo.es_garantia) {
-        return '<span class="sello-garantia">Garantía</span>' + marca;
+        return '<span class="insignia-gris">Garantía</span>' + marca;
     }
     return (trabajo.estado_pago === 'pagado'
-        ? '<span class="sello-pagado">Cobrado</span>'
-        : '<span class="sello-pendiente">Pendiente</span>') + marca;
+        ? '<span class="insignia-verde">Cobrado</span>'
+        : '<span class="insignia-ambar">Pendiente</span>') + marca;
 }
 
 function estadoEquipoHtml(estado) {
     return estado === 'dado_de_baja'
-        ? '<span class="sello-neutro">De baja</span>'
-        : '<span class="sello-pagado">Activo</span>';
+        ? '<span class="insignia-gris">De baja</span>'
+        : '<span class="insignia-verde">Activo</span>';
 }
 
-/* Sello del mantenimiento programado de un equipo. */
+/* Estado del mantenimiento programado de un equipo. */
 function mantenimientoHtml(mantenimiento) {
     if (!mantenimiento) return '';
     switch (mantenimiento.estado) {
         case 'vencido':
-            return `<span class="sello-pendiente">Vencido ${Math.abs(mantenimiento.dias)} d</span>`;
+            return `<span class="insignia-roja">Vencido hace ${Math.abs(mantenimiento.dias)} d</span>`;
         case 'proximo':
-            return `<span class="sello-pendiente">En ${mantenimiento.dias} d</span>`;
+            return `<span class="insignia-ambar">En ${mantenimiento.dias} d</span>`;
         case 'sin_registro':
-            return '<span class="sello-pendiente">Nunca se le ha hecho</span>';
+            return '<span class="insignia-roja">Nunca se le ha hecho</span>';
         case 'al_dia':
-            return `<span class="sello-pagado">Al día</span>`;
+            return '<span class="insignia-verde">Al día</span>';
         default:
-            return '<span class="text-tinta-2">—</span>';
+            return '<span class="text-gray-400">—</span>';
     }
 }
 
 /* Fila de "no hay nada todavía", con el mismo ancho que la tabla. */
 function filaVacia(columnas, mensaje) {
-    return `<tr><td colspan="${columnas}" class="py-8 px-3 text-center text-tinta-2">
+    return `<tr><td colspan="${columnas}" class="py-10 px-5 text-center text-gray-500">
                 ${escapar(mensaje)}</td></tr>`;
 }
 
@@ -165,8 +165,6 @@ function $(selector) {
     return document.querySelector(selector);
 }
 
-document.addEventListener('DOMContentLoaded', mostrarAvisosPendientes);
-
 /* Lee un formulario como objeto, usando el name de cada campo. */
 function leerFormulario(formulario) {
     const datos = {};
@@ -175,3 +173,48 @@ function leerFormulario(formulario) {
     }
     return datos;
 }
+
+/* --- Cromo compartido --------------------------------------------------- */
+
+const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
+                      'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+function fechaDeHoyLarga() {
+    const hoy = new Date();
+    return `${DIAS[hoy.getDay()]} ${hoy.getDate()} de ${MESES_LARGOS[hoy.getMonth()]}`;
+}
+
+/* El menú lateral se esconde en pantallas angostas y se abre con el botón. */
+function prepararMenuLateral() {
+    const boton = $('#btn-menu');
+    const menu = $('#menu-lateral');
+    const fondo = $('#fondo-menu');
+    if (!boton || !menu || !fondo) return;
+
+    const abrir = () => {
+        menu.classList.remove('-translate-x-full');
+        fondo.classList.remove('hidden');
+        boton.setAttribute('aria-expanded', 'true');
+    };
+    const cerrar = () => {
+        menu.classList.add('-translate-x-full');
+        fondo.classList.add('hidden');
+        boton.setAttribute('aria-expanded', 'false');
+    };
+
+    boton.addEventListener('click', () => {
+        if (boton.getAttribute('aria-expanded') === 'true') cerrar(); else abrir();
+    });
+    fondo.addEventListener('click', cerrar);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') cerrar();
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    mostrarAvisosPendientes();
+    prepararMenuLateral();
+    const fecha = $('#fecha-hoy');
+    if (fecha) fecha.textContent = fechaDeHoyLarga();
+});

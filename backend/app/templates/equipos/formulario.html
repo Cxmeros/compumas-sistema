@@ -1,22 +1,36 @@
 {% extends "base.html" %}
+{% from "_iconos.html" import icono %}
 {% block title %}{{ 'Editar equipo' if equipo_id else 'Nuevo equipo' }} · Compumás{% endblock %}
 
 {% block content %}
-<a href="/equipos" class="enlace-cromo text-sm">&larr; Volver a equipos</a>
+<a href="/equipos" class="inline-flex items-center gap-2 text-sm text-gray-600
+                          hover:text-gray-900 mb-4">
+    {{ icono('flecha-izq', 'w-4 h-4') }} Volver a equipos
+</a>
 
-<div class="flex flex-wrap items-end justify-between gap-4 mt-3 mb-5">
-    <h1 class="titulo-pagina">{{ 'Editar equipo' if equipo_id else 'Nuevo equipo' }}</h1>
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">
+            {{ 'Editar equipo' if equipo_id else 'Nuevo equipo' }}
+        </h1>
+        <p class="text-gray-600 mt-1">
+            {% if equipo_id %}
+                El código de la etiqueta no cambia nunca.
+            {% else %}
+                El código de la etiqueta se genera solo al guardar.
+            {% endif %}
+        </p>
+    </div>
     <div id="badge-equipo"></div>
 </div>
 
-<form id="form-equipo" class="flex flex-col gap-5">
+<form id="form-equipo" class="flex flex-col gap-6 max-w-4xl">
 
-    <section class="hoja hoja-filo p-5">
-        <h2 class="titulo-bloque flex items-center gap-3 mb-4">
-            <span class="grupo-numero" aria-hidden="true">1</span>
-            De quién es y dónde está
-        </h2>
-        <div class="grid sm:grid-cols-2 gap-4">
+    <section class="tarjeta">
+        <div class="px-5 py-4 border-b border-gray-200">
+            <h2 class="font-semibold text-gray-900">De quién es y dónde está</h2>
+        </div>
+        <div class="p-5 grid sm:grid-cols-2 gap-4">
             <div>
                 <label class="campo-etiqueta" for="select-cliente">Cliente</label>
                 <select class="campo" id="select-cliente" required>
@@ -42,45 +56,44 @@
         </div>
     </section>
 
-    <section class="hoja p-5">
-        <h2 class="titulo-bloque flex items-center gap-3 mb-4">
-            <span class="grupo-numero" aria-hidden="true">2</span>
-            Qué tipo de equipo es
-        </h2>
-        <div class="sm:max-w-sm">
-            <label class="campo-etiqueta" for="select-categoria">Categoría</label>
-            <select class="campo" id="select-categoria" name="categoria_id" required>
-                <option value="">Elegí una categoría…</option>
-            </select>
-            <p class="campo-ayuda">Los datos que se piden abajo cambian según la categoría.</p>
+    <section class="tarjeta">
+        <div class="px-5 py-4 border-b border-gray-200">
+            <h2 class="font-semibold text-gray-900">Qué tipo de equipo es</h2>
+            <p class="text-sm text-gray-500 mt-0.5">
+                Los datos que se piden cambian según la categoría.
+            </p>
         </div>
-
-        <div id="campos-dinamicos" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5"></div>
+        <div class="p-5">
+            <div class="sm:max-w-sm">
+                <label class="campo-etiqueta" for="select-categoria">Categoría</label>
+                <select class="campo" id="select-categoria" name="categoria_id" required>
+                    <option value="">Elegí una categoría…</option>
+                </select>
+            </div>
+            <div id="campos-dinamicos" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5"></div>
+        </div>
     </section>
 
-    <section class="hoja p-5">
-        <h2 class="titulo-bloque flex items-center gap-3 mb-4">
-            <span class="grupo-numero" aria-hidden="true">3</span>
-            Mantenimiento programado
-        </h2>
-        <div class="sm:max-w-sm">
-            <label class="campo-etiqueta" for="campo-intervalo">
-                Avisarme cada cuántos meses
-            </label>
-            <input class="campo cifra" id="campo-intervalo" type="number" min="0" max="120"
+    <section class="tarjeta">
+        <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-200">
+            <span class="icono-cuadro bg-marca-100 text-marca-600">{{ icono('llave', 'w-5 h-5') }}</span>
+            <h2 class="font-semibold text-gray-900">Mantenimiento programado</h2>
+        </div>
+        <div class="p-5 sm:max-w-sm">
+            <label class="campo-etiqueta" for="campo-intervalo">Avisarme cada cuántos meses</label>
+            <input class="campo" id="campo-intervalo" type="number" min="0" max="120"
                    step="1" placeholder="0">
             <p class="campo-ayuda">
-                El sistema cuenta desde el último mantenimiento preventivo que se le
-                haya registrado, y lo avisa en la pantalla de inicio. Dejalo en cero
-                si a este equipo no se le programa mantenimiento.
+                El sistema cuenta desde el último mantenimiento preventivo que se le haya
+                registrado, y lo avisa en la pantalla de inicio. Dejalo en cero si a este
+                equipo no se le programa mantenimiento.
             </p>
         </div>
     </section>
 
     <div class="flex flex-wrap gap-2">
         <button type="submit" class="boton" id="btn-guardar">Guardar equipo</button>
-        <a href="/equipos" class="boton-suave border-white/20 text-blanco-calido
-                                  hover:bg-white/5 hover:border-white/40">Cancelar</a>
+        <a href="/equipos" class="boton-suave">Cancelar</a>
     </div>
 </form>
 {% endblock %}

@@ -1,74 +1,77 @@
 {% extends "base.html" %}
+{% from "_iconos.html" import icono %}
 {% block title %}Equipo · Compumás{% endblock %}
 
 {% block content %}
-<a href="/equipos" class="enlace-cromo text-sm">&larr; Volver a equipos</a>
+<a href="/equipos" class="inline-flex items-center gap-2 text-sm text-gray-600
+                          hover:text-gray-900 mb-4">
+    {{ icono('flecha-izq', 'w-4 h-4') }} Volver a equipos
+</a>
 
-<!-- La ficha del equipo: encabezado con la etiqueta, troquel, y los datos
-     debajo, como la orden de servicio de papel. -->
-<article class="hoja hoja-filo mt-3 mb-8">
-    <header class="p-5 sm:p-6">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div>
-                <div id="badge-equipo"></div>
-                <h1 class="titulo-pagina mt-3" id="marca-modelo">…</h1>
-                <p class="text-tinta-2 mt-1" id="linea-ubicacion"></p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-                <a href="#" id="btn-trabajo" class="boton">Registrar trabajo</a>
-                <a href="#" id="btn-editar" class="boton-suave">Editar</a>
-                <button type="button" id="btn-estado" class="boton-riesgo">Dar de baja</button>
-            </div>
+<div class="tarjeta p-5 sm:p-6 mb-6">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="min-w-0">
+            <div id="badge-equipo"></div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-3" id="marca-modelo">…</h1>
+            <p class="text-gray-600 mt-1" id="linea-ubicacion"></p>
         </div>
-    </header>
+        <div class="flex flex-wrap gap-2">
+            <a href="#" id="btn-trabajo" class="boton">
+                {{ icono('mas', 'w-4 h-4') }} Registrar trabajo
+            </a>
+            <a href="#" id="btn-editar" class="boton-suave">Editar</a>
+            <button type="button" id="btn-estado" class="boton-riesgo">Dar de baja</button>
+        </div>
+    </div>
 
-    <div class="troquel"></div>
-
-    <dl class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4 p-5 sm:p-6">
+    <dl class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4 mt-6 pt-5 border-t border-gray-200">
         <div>
-            <dt class="rotulo">Categoría</dt>
-            <dd class="mt-1" id="dato-categoria">—</dd>
+            <dt class="text-sm text-gray-500">Categoría</dt>
+            <dd class="font-medium text-gray-900 mt-0.5" id="dato-categoria">—</dd>
         </div>
         <div>
-            <dt class="rotulo">Cliente</dt>
-            <dd class="mt-1" id="dato-cliente">—</dd>
+            <dt class="text-sm text-gray-500">Cliente</dt>
+            <dd class="font-medium text-gray-900 mt-0.5" id="dato-cliente">—</dd>
         </div>
         <div>
-            <dt class="rotulo">Sucursal</dt>
-            <dd class="mt-1" id="dato-sucursal">—</dd>
+            <dt class="text-sm text-gray-500">Sucursal</dt>
+            <dd class="font-medium text-gray-900 mt-0.5" id="dato-sucursal">—</dd>
         </div>
         <div>
-            <dt class="rotulo">Estado</dt>
-            <dd class="mt-1" id="dato-estado">—</dd>
+            <dt class="text-sm text-gray-500">Estado</dt>
+            <dd class="mt-0.5" id="dato-estado">—</dd>
         </div>
     </dl>
-</article>
+</div>
 
-<div class="grid lg:grid-cols-[1fr_20rem] gap-6 items-start mb-8">
-    <section>
-        <h2 class="titulo-bloque text-blanco-calido mb-2">Especificaciones</h2>
-        <div class="hoja p-5">
-            <dl class="grid sm:grid-cols-2 gap-x-6 gap-y-4" id="especificaciones">
-                <p class="text-tinta-2">Cargando…</p>
-            </dl>
+<div class="grid lg:grid-cols-[1fr_20rem] gap-6 items-start mb-6">
+    <section class="tarjeta">
+        <div class="px-5 py-4 border-b border-gray-200">
+            <h2 class="font-semibold text-gray-900">Especificaciones</h2>
         </div>
+        <dl class="grid sm:grid-cols-2 gap-x-6 gap-y-4 p-5" id="especificaciones">
+            <p class="text-gray-500">Cargando…</p>
+        </dl>
     </section>
 
-    <section>
-        <h2 class="titulo-bloque text-blanco-calido mb-2">Mantenimiento</h2>
-        <div class="hoja p-5" id="bloque-mantenimiento">
-            <p class="text-tinta-2 text-sm">Cargando…</p>
+    <section class="tarjeta">
+        <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-200">
+            <span class="icono-cuadro bg-marca-100 text-marca-600">{{ icono('llave', 'w-5 h-5') }}</span>
+            <h2 class="font-semibold text-gray-900">Mantenimiento</h2>
+        </div>
+        <div class="p-5" id="bloque-mantenimiento">
+            <p class="text-sm text-gray-500">Cargando…</p>
         </div>
     </section>
 </div>
 
-<section>
-    <div class="flex flex-wrap items-end justify-between gap-4 mb-2">
-        <h2 class="titulo-bloque text-blanco-calido">Historial de trabajos</h2>
-        <p class="rotulo-cromo" id="resumen-historial"></p>
+<section class="tarjeta overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-gray-200">
+        <h2 class="font-semibold text-gray-900">Historial de trabajos</h2>
+        <p class="text-sm text-gray-500" id="resumen-historial"></p>
     </div>
-    <div class="hoja overflow-x-auto">
-        <table class="tabla-libro min-w-[48rem]">
+    <div class="overflow-x-auto">
+        <table class="tabla">
             <thead>
                 <tr>
                     <th>Fecha</th>
@@ -80,7 +83,7 @@
                 </tr>
             </thead>
             <tbody id="tabla-historial">
-                <tr><td colspan="6" class="py-8 px-3 text-center text-tinta-2">Cargando…</td></tr>
+                <tr><td colspan="6" class="py-10 text-center text-gray-500">Cargando…</td></tr>
             </tbody>
         </table>
     </div>

@@ -72,7 +72,7 @@ function recalcular() {
 
     const gananciaTexto = $('#ganancia-neta');
     gananciaTexto.textContent = quetzales(ganancia);
-    gananciaTexto.classList.toggle('text-ambar-oscuro', ganancia < 0);
+    gananciaTexto.classList.toggle('text-red-600', ganancia < 0);
 
     let repartido = 0;
     for (const entrada of document.querySelectorAll('[data-persona]')) {
@@ -90,7 +90,7 @@ function recalcular() {
     resumen.textContent =
         `Repartido ${quetzales(repartido)} de ${quetzales(ganancia)} de ganancia` +
         (excede ? ' — es más de lo que quedó' : '');
-    resumen.className = 'cifra text-sm ' + (excede ? 'text-ambar-oscuro' : 'text-tinta-2');
+    resumen.className = 'cifra text-sm ' + (excede ? 'text-red-600' : 'text-gray-500');
 }
 
 async function cargarTrabajoExistente() {
@@ -115,9 +115,9 @@ async function cargarTrabajoExistente() {
     if (trabajo.editado_despues_de_pago) {
         $('#marca-editado').innerHTML = `
             <div class="flex items-center gap-3">
-                <span class="sello-alerta">Editado después de cobrado</span>
-                <button type="button" class="boton-suave boton-fila border-white/20
-                        text-blanco-calido hover:bg-white/5" id="btn-revisado">Ya lo revisé</button>
+                <span class="insignia-roja">Editado después de cobrado</span>
+                <button type="button" class="boton-suave boton-fila"
+                        id="btn-revisado">Ya lo revisé</button>
             </div>`;
         $('#btn-revisado').addEventListener('click', quitarMarca);
     }

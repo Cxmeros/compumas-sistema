@@ -23,17 +23,17 @@ function pintarSucursales(sucursales) {
     const contenedor = $('#sucursales');
     if (!sucursales.length) {
         contenedor.innerHTML =
-            '<p class="text-peltre">Este cliente todavía no tiene sucursales. ' +
+            '<p class="text-gray-500">Este cliente todavía no tiene sucursales. ' +
             'Agrega una para poder registrarle equipos.</p>';
         return;
     }
 
     contenedor.innerHTML = sucursales.map(s => `
-        <article class="hoja">
+        <article class="tarjeta overflow-hidden">
             <div class="flex flex-wrap items-start justify-between gap-3 p-4">
                 <div>
-                    <h3 class="titulo-bloque">${escapar(s.nombre)}</h3>
-                    <p class="text-sm text-tinta-2 mt-0.5">${oGuion(s.direccion)}</p>
+                    <h3 class="font-semibold text-gray-900">${escapar(s.nombre)}</h3>
+                    <p class="text-sm text-gray-500 mt-0.5">${oGuion(s.direccion)}</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" class="boton-suave boton-fila"
@@ -43,7 +43,7 @@ function pintarSucursales(sucursales) {
                 </div>
             </div>
             ${s.equipos.length ? tablaEquipos(s.equipos) : `
-                <p class="px-4 pb-4 text-sm text-tinta-2">Sin equipos registrados en esta sucursal.</p>`}
+                <p class="px-4 pb-4 text-sm text-gray-500">Sin equipos registrados en esta sucursal.</p>`}
         </article>`).join('');
 
     for (const boton of contenedor.querySelectorAll('[data-editar-sucursal]')) {
@@ -55,7 +55,7 @@ function pintarSucursales(sucursales) {
 function tablaEquipos(equipos) {
     return `
         <div class="overflow-x-auto">
-            <table class="tabla-libro min-w-[34rem]">
+            <table class="tabla min-w-[34rem]">
                 <thead>
                     <tr>
                         <th>Código</th>
@@ -71,7 +71,7 @@ function tablaEquipos(equipos) {
                             <td><a href="/equipos/${e.id}">${badgeCodigo(e.codigo_unico)}</a></td>
                             <td class="text-sm">${oGuion(e.categoria_nombre)}</td>
                             <td>${oGuion(e.marca_modelo)}</td>
-                            <td class="text-sm text-tinta-2">${oGuion(e.ubicacion)}</td>
+                            <td class="text-sm text-gray-500">${oGuion(e.ubicacion)}</td>
                             <td>${estadoEquipoHtml(e.estado)}</td>
                         </tr>`).join('')}
                 </tbody>

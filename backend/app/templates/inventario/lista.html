@@ -1,16 +1,22 @@
 {% extends "base.html" %}
+{% from "_iconos.html" import icono %}
 {% block title %}Inventario · Compumás{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4 mb-5">
-    <h1 class="titulo-pagina">Inventario</h1>
-    <button type="button" id="btn-nuevo" class="boton">Nueva parte</button>
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Inventario</h1>
+        <p class="text-gray-600 mt-1">Partes y repuestos en existencia.</p>
+    </div>
+    <button type="button" id="btn-nuevo" class="boton">
+        {{ icono('mas', 'w-4 h-4') }} Nueva parte
+    </button>
 </div>
 
-<form id="form-parte" class="hoja hoja-filo p-4 sm:p-5 mb-5 hidden">
-    <h2 class="titulo-bloque mb-4" id="titulo-form">Nueva parte</h2>
+<form id="form-parte" class="tarjeta p-5 mb-6 hidden">
+    <h2 class="font-semibold text-gray-900 mb-4" id="titulo-form">Nueva parte</h2>
     <input type="hidden" name="id">
-    <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="lg:col-span-2">
             <label class="campo-etiqueta" for="parte-nombre">Nombre</label>
             <input class="campo" id="parte-nombre" name="nombre" required maxlength="160"
@@ -22,54 +28,60 @@
                    placeholder="Memoria, disco, cable…">
         </div>
         <div>
-            <label class="campo-etiqueta" for="parte-cantidad">Cantidad</label>
-            <input class="campo cifra" id="parte-cantidad" name="cantidad_disponible"
+            <label class="campo-etiqueta" for="parte-costo">Costo unitario</label>
+            <input class="campo" id="parte-costo" name="costo_unitario"
+                   type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+        </div>
+        <div>
+            <label class="campo-etiqueta" for="parte-cantidad">Cantidad disponible</label>
+            <input class="campo" id="parte-cantidad" name="cantidad_disponible"
                    type="number" min="0" step="1" placeholder="0">
         </div>
         <div>
-            <label class="campo-etiqueta" for="parte-costo">Costo unitario</label>
-            <input class="campo cifra" id="parte-costo" name="costo_unitario"
-                   type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
-        </div>
-        <div class="sm:col-span-2">
             <label class="campo-etiqueta" for="parte-minima">Avisarme cuando queden</label>
-            <input class="campo cifra" id="parte-minima" name="cantidad_minima"
+            <input class="campo" id="parte-minima" name="cantidad_minima"
                    type="number" min="0" step="1" placeholder="0">
             <p class="campo-ayuda">
-                Al llegar a esta cantidad, la parte aparece en la pantalla de inicio.
+                Al llegar a esta cantidad aparece en la pantalla de inicio.
                 Dejalo en cero si no querés que te avise.
             </p>
         </div>
     </div>
-    <div class="flex flex-wrap gap-2 mt-4">
+    <div class="flex flex-wrap gap-2 mt-5">
         <button type="submit" class="boton">Guardar parte</button>
         <button type="button" id="btn-cancelar" class="boton-suave">Cancelar</button>
     </div>
 </form>
 
-<div class="mb-3">
-    <label class="sr-only" for="buscador">Buscar parte</label>
-    <input class="campo sm:max-w-md" id="buscador" type="search"
-           placeholder="Buscar por nombre o categoría…">
-</div>
-
-<div class="hoja overflow-x-auto">
-    <table class="tabla-libro min-w-[46rem]">
-        <thead>
-            <tr>
-                <th>Parte</th>
-                <th>Categoría</th>
-                <th class="text-right">Quedan</th>
-                <th class="text-right">Mínimo</th>
-                <th class="text-right">Costo unitario</th>
-                <th class="text-right">Valor</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody id="tabla-inventario">
-            <tr><td colspan="7" class="py-8 px-3 text-center text-tinta-2">Cargando…</td></tr>
-        </tbody>
-    </table>
+<div class="tarjeta overflow-hidden">
+    <div class="p-4 border-b border-gray-200">
+        <div class="relative sm:max-w-md">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                {{ icono('lupa', 'w-5 h-5') }}
+            </span>
+            <label class="sr-only" for="buscador">Buscar parte</label>
+            <input class="campo pl-10" id="buscador" type="search"
+                   placeholder="Buscar por nombre o categoría…">
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Parte</th>
+                    <th>Categoría</th>
+                    <th class="text-right">Quedan</th>
+                    <th class="text-right">Mínimo</th>
+                    <th class="text-right">Costo unitario</th>
+                    <th class="text-right">Valor</th>
+                    <th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-inventario">
+                <tr><td colspan="7" class="py-10 text-center text-gray-500">Cargando…</td></tr>
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}
 

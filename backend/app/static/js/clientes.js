@@ -32,7 +32,7 @@ async function cargarClientes() {
                 <a href="/clientes/${c.id}" class="enlace font-medium">${escapar(c.nombre)}</a>
             </td>
             <td class="cifra text-sm">${oGuion(c.telefono)}</td>
-            <td class="cifra text-sm text-tinta-2">${oGuion(c.nit)}</td>
+            <td class="cifra text-sm text-gray-500">${oGuion(c.nit)}</td>
             <td>${estadoEquipoHtml(c.estado)}</td>
             <td class="text-right whitespace-nowrap">
                 <button type="button" class="boton-suave boton-fila"

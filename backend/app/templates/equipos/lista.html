@@ -1,51 +1,59 @@
 {% extends "base.html" %}
+{% from "_iconos.html" import icono %}
 {% block title %}Equipos · Compumás{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4 mb-5">
-    <h1 class="titulo-pagina">Equipos</h1>
-    <a href="/equipos/nuevo" class="boton">Nuevo equipo</a>
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Equipos</h1>
+        <p class="text-gray-600 mt-1">Todo lo que ha pasado por el taller, con su etiqueta.</p>
+    </div>
+    <a href="/equipos/nuevo" class="boton">{{ icono('mas', 'w-4 h-4') }} Nuevo equipo</a>
 </div>
 
-<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
-    <div class="lg:col-span-2">
-        <label class="sr-only" for="buscador">Buscar equipo</label>
-        <input class="campo" id="buscador" type="search"
-               placeholder="Buscar por código, marca, ubicación o cliente…">
+<div class="tarjeta overflow-hidden">
+    <div class="p-4 border-b border-gray-200 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="lg:col-span-2 relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                {{ icono('lupa', 'w-5 h-5') }}
+            </span>
+            <label class="sr-only" for="buscador">Buscar equipo</label>
+            <input class="campo pl-10" id="buscador" type="search"
+                   placeholder="Buscar por código, marca, ubicación o cliente…">
+        </div>
+        <div>
+            <label class="sr-only" for="filtro-categoria">Categoría</label>
+            <select class="campo" id="filtro-categoria">
+                <option value="">Todas las categorías</option>
+            </select>
+        </div>
+        <div>
+            <label class="sr-only" for="filtro-estado">Estado</label>
+            <select class="campo" id="filtro-estado">
+                <option value="activo">Solo activos</option>
+                <option value="dado_de_baja">Solo dados de baja</option>
+                <option value="">Todos</option>
+            </select>
+        </div>
     </div>
-    <div>
-        <label class="sr-only" for="filtro-categoria">Categoría</label>
-        <select class="campo" id="filtro-categoria">
-            <option value="">Todas las categorías</option>
-        </select>
+    <div class="overflow-x-auto">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Categoría</th>
+                    <th>Marca y modelo</th>
+                    <th>Cliente</th>
+                    <th>Sucursal</th>
+                    <th>Mantenimiento</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-equipos">
+                <tr><td colspan="7" class="py-10 text-center text-gray-500">Cargando…</td></tr>
+            </tbody>
+        </table>
     </div>
-    <div>
-        <label class="sr-only" for="filtro-estado">Estado</label>
-        <select class="campo" id="filtro-estado">
-            <option value="activo">Solo activos</option>
-            <option value="dado_de_baja">Solo dados de baja</option>
-            <option value="">Todos</option>
-        </select>
-    </div>
-</div>
-
-<div class="hoja overflow-x-auto">
-    <table class="tabla-libro min-w-[52rem]">
-        <thead>
-            <tr>
-                <th>Código</th>
-                <th>Categoría</th>
-                <th>Marca y modelo</th>
-                <th>Cliente</th>
-                <th>Sucursal</th>
-                <th>Mantenimiento</th>
-                <th>Estado</th>
-            </tr>
-        </thead>
-        <tbody id="tabla-equipos">
-            <tr><td colspan="7" class="py-8 px-3 text-center text-tinta-2">Cargando…</td></tr>
-        </tbody>
-    </table>
 </div>
 {% endblock %}
 

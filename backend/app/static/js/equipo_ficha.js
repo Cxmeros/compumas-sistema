@@ -22,7 +22,7 @@ async function cargarEquipo() {
     $('#dato-categoria').innerHTML = oGuion(equipo.categoria_nombre);
     $('#dato-cliente').innerHTML = equipo.cliente_id
         ? `<a href="/clientes/${equipo.cliente_id}" class="enlace">${escapar(equipo.cliente_nombre)}</a>`
-        : '<span class="text-tinta-2">—</span>';
+        : '<span class="text-gray-500">—</span>';
     $('#dato-sucursal').innerHTML = oGuion(equipo.sucursal_nombre);
     $('#dato-estado').innerHTML = estadoEquipoHtml(equipo.estado);
 
@@ -41,7 +41,7 @@ function pintarMantenimiento(equipo) {
 
     if (m.estado === 'sin_programar') {
         bloque.innerHTML = `
-            <p class="text-sm text-tinta-2">
+            <p class="text-sm text-gray-500">
                 A este equipo no se le programa mantenimiento.
             </p>
             <a href="/equipos/${equipo.id}/editar" class="enlace text-sm inline-block mt-2">
@@ -59,7 +59,7 @@ function pintarMantenimiento(equipo) {
                 Tiene mantenimiento programado, pero todavía no se le ha registrado
                 ninguno. La cuenta arranca cuando se le anote el primero.
             </p>
-            <p class="rotulo mt-3">${escapar(cada)}</p>`;
+            <p class="text-sm text-gray-500 mt-3">${escapar(cada)}</p>`;
         return;
     }
 
@@ -67,15 +67,15 @@ function pintarMantenimiento(equipo) {
         <div>${mantenimientoHtml(m)}</div>
         <dl class="mt-4 flex flex-col gap-3">
             <div>
-                <dt class="rotulo">Último</dt>
+                <dt class="text-sm text-gray-500">Último</dt>
                 <dd class="cifra mt-0.5">${fechaLegible(m.ultimo)}</dd>
             </div>
             <div>
-                <dt class="rotulo">Le toca</dt>
+                <dt class="text-sm text-gray-500">Le toca</dt>
                 <dd class="cifra mt-0.5">${fechaLegible(m.proximo)}</dd>
             </div>
             <div>
-                <dt class="rotulo">Frecuencia</dt>
+                <dt class="text-sm text-gray-500">Frecuencia</dt>
                 <dd class="text-sm mt-0.5">${escapar(cada)}</dd>
             </div>
         </dl>`;
@@ -103,17 +103,17 @@ function pintarEspecificaciones(equipo) {
 
     if (!filas.length) {
         contenedor.innerHTML =
-            '<p class="text-tinta-2">Esta categoría no tiene campos definidos todavía.</p>';
+            '<p class="text-gray-500">Esta categoría no tiene campos definidos todavía.</p>';
         return;
     }
 
     contenedor.innerHTML = filas.map(f => `
         <div>
-            <dt class="rotulo">${escapar(f.nombre)}${f.fuera
-                ? ' <span class="text-ambar-oscuro normal-case tracking-normal">(fuera de la plantilla)</span>'
+            <dt class="text-sm text-gray-500">${escapar(f.nombre)}${f.fuera
+                ? ' <span class="text-red-600 normal-case tracking-normal">(fuera de la plantilla)</span>'
                 : ''}</dt>
             <dd class="mt-1 font-mono text-sm">${f.valor ? escapar(f.valor)
-                : '<span class="text-tinta-2">Sin anotar</span>'}</dd>
+                : '<span class="text-gray-500">Sin anotar</span>'}</dd>
         </div>`).join('');
 }
 
@@ -127,7 +127,7 @@ function pintarHistorial(trabajos) {
 
     cuerpo.innerHTML = trabajos.map(t => `
         <tr>
-            <td class="cifra text-sm text-tinta-2 whitespace-nowrap">${fechaLegible(t.fecha)}</td>
+            <td class="cifra text-sm text-gray-500 whitespace-nowrap">${fechaLegible(t.fecha)}</td>
             <td class="text-sm">${oGuion(t.tipo_servicio_nombre)}</td>
             <td class="text-sm">${oGuion(t.descripcion)}</td>
             <td class="cifra text-right whitespace-nowrap">${quetzales(t.precio_cobrado)}</td>

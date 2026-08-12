@@ -26,7 +26,7 @@ async function cargarTrabajos() {
 
     cuerpo.innerHTML = trabajos.map(t => `
         <tr>
-            <td class="cifra text-sm text-tinta-2 whitespace-nowrap">${fechaLegible(t.fecha)}</td>
+            <td class="cifra text-sm text-gray-500 whitespace-nowrap">${fechaLegible(t.fecha)}</td>
             <td><a href="/equipos/${t.equipo_id}">${badgeCodigo(t.equipo_codigo)}</a></td>
             <td class="text-sm">${oGuion(t.cliente_nombre)}</td>
             <td class="text-sm">${oGuion(t.tipo_servicio_nombre)}</td>
@@ -42,7 +42,7 @@ async function cargarTrabajos() {
             </td>
         </tr>`).join('') + `
         <tr class="fila-total">
-            <td colspan="4" class="rotulo">
+            <td colspan="4" class="text-sm text-gray-500">
                 ${trabajos.length} trabajo(s) · las garantías no suman
             </td>
             <td class="text-right whitespace-nowrap">${quetzales(cobrado)}</td>

@@ -1,14 +1,20 @@
 {% extends "base.html" %}
+{% from "_iconos.html" import icono %}
 {% block title %}Clientes · Compumás{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4 mb-5">
-    <h1 class="titulo-pagina">Clientes</h1>
-    <button type="button" id="btn-nuevo" class="boton">Nuevo cliente</button>
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Clientes</h1>
+        <p class="text-gray-600 mt-1">Los negocios y las personas a las que se les trabaja.</p>
+    </div>
+    <button type="button" id="btn-nuevo" class="boton">
+        {{ icono('mas', 'w-4 h-4') }} Nuevo cliente
+    </button>
 </div>
 
-<form id="form-cliente" class="hoja hoja-filo p-4 sm:p-5 mb-5 hidden">
-    <h2 class="titulo-bloque mb-4" id="titulo-form">Nuevo cliente</h2>
+<form id="form-cliente" class="tarjeta p-5 mb-6 hidden">
+    <h2 class="font-semibold text-gray-900 mb-4" id="titulo-form">Nuevo cliente</h2>
     <input type="hidden" name="id">
     <div class="grid sm:grid-cols-3 gap-4">
         <div>
@@ -18,48 +24,52 @@
         </div>
         <div>
             <label class="campo-etiqueta" for="campo-telefono">Teléfono</label>
-            <input class="campo cifra" id="campo-telefono" name="telefono" maxlength="40"
+            <input class="campo" id="campo-telefono" name="telefono" maxlength="40"
                    placeholder="5555-1234">
         </div>
         <div>
             <label class="campo-etiqueta" for="campo-nit">NIT</label>
-            <input class="campo cifra" id="campo-nit" name="nit" maxlength="30"
+            <input class="campo" id="campo-nit" name="nit" maxlength="30"
                    placeholder="Vacío si no factura">
         </div>
     </div>
-    <div class="flex flex-wrap gap-2 mt-4">
+    <div class="flex flex-wrap gap-2 mt-5">
         <button type="submit" class="boton">Guardar cliente</button>
         <button type="button" id="btn-cancelar" class="boton-suave">Cancelar</button>
     </div>
 </form>
 
-<div class="flex flex-wrap items-center gap-4 mb-3">
-    <div class="flex-1 min-w-[14rem]">
-        <label class="sr-only" for="buscador">Buscar cliente</label>
-        <input class="campo" id="buscador" type="search"
-               placeholder="Buscar por nombre, teléfono o NIT…">
+<div class="tarjeta overflow-hidden">
+    <div class="p-4 border-b border-gray-200 flex flex-wrap items-center gap-4">
+        <div class="relative flex-1 min-w-[14rem]">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                {{ icono('lupa', 'w-5 h-5') }}
+            </span>
+            <label class="sr-only" for="buscador">Buscar cliente</label>
+            <input class="campo pl-10" id="buscador" type="search"
+                   placeholder="Buscar por nombre, teléfono o NIT…">
+        </div>
+        <label class="flex items-center gap-2 text-sm text-gray-600" for="ver-bajas">
+            <input type="checkbox" id="ver-bajas" class="rounded accent-marca-600 w-4 h-4">
+            Ver también los dados de baja
+        </label>
     </div>
-    <label class="flex items-center gap-2 text-sm text-peltre" for="ver-bajas">
-        <input type="checkbox" id="ver-bajas" class="accent-verde-pcb">
-        Ver también los dados de baja
-    </label>
-</div>
-
-<div class="hoja overflow-x-auto">
-    <table class="tabla-libro min-w-[36rem]">
-        <thead>
-            <tr>
-                <th>Nombre</th>
-                <th>Teléfono</th>
-                <th>NIT</th>
-                <th>Estado</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody id="tabla-clientes">
-            <tr><td colspan="5" class="py-8 px-3 text-center text-tinta-2">Cargando…</td></tr>
-        </tbody>
-    </table>
+    <div class="overflow-x-auto">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Teléfono</th>
+                    <th>NIT</th>
+                    <th>Estado</th>
+                    <th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-clientes">
+                <tr><td colspan="5" class="py-10 text-center text-gray-500">Cargando…</td></tr>
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}
 

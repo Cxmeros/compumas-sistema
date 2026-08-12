@@ -71,7 +71,7 @@ async function pintarCamposDinamicos(categoriaId) {
     const campos = respuesta.datos;
     if (!campos.length) {
         contenedor.innerHTML =
-            '<p class="text-peltre sm:col-span-2 lg:col-span-3">Esta categoría no tiene ' +
+            '<p class="text-gray-500 sm:col-span-2 lg:col-span-3">Esta categoría no tiene ' +
             'campos definidos. Se puede guardar el equipo igual.</p>';
         return;
     }

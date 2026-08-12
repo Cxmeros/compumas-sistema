@@ -4,144 +4,130 @@ Sistema de diseño bloqueado de la aplicación. Toda pantalla nueva lee este
 archivo antes de escribir código. No se regenera por página: si el sistema
 tiene que crecer, se enmienda **aquí**.
 
-Los valores viven en `backend/app/static/css/input.css` (bloque `@theme`) y se
-exportan al final de este archivo.
+Los valores viven en `backend/app/static/css/input.css`.
 
-## Concepto
+## De dónde sale
 
-La interfaz es una **ficha de servicio sobre la mesa de taller**, no un panel
-de control.
+De un ERP que ya existe y que el usuario aprobó:
+**https://github.com/Cxmeros/frontend-practicas** (Angular 19 + Tailwind 3).
+Ese repositorio es la especificación visual. Cuando haya duda sobre cómo se ve
+algo, se mira ahí, no se inventa.
 
-- El **grafito** es la mesa: fondo de página, barra de navegación, pie. Es
-  herramienta, no contenido.
-- El **papel** es el dato: toda la información vive sobre hojas cálidas con
-  tinta oscura, como la orden de trabajo impresa que ya usan.
-- La **etiqueta del equipo** (`CM-0001`) es el elemento firma. Es la extensión
-  digital del sticker que ya está pegado al equipo físico.
+Lo único que cambia respecto del original es **el color de marca: naranja → azul**.
+Todo lo demás — estructura, grises, tipografía de tamaños, forma de los
+botones, tablas — se copia.
 
-Esto existe para escapar del anti-patrón que el CLAUDE.md prohíbe
-explícitamente: *"fondo casi negro + un solo acento verde"*. Una primera
-versión cayó justo ahí. Contenido sobre papel es la corrección.
+> **Historial, para que no se repita:** hubo dos intentos previos de una
+> identidad "de autor" (taller oscuro con acento verde; después contenido
+> sobre papel con troquel de ticket). Los dos fueron rechazados. Para una
+> herramienta que José Carlos abre todos los días, **lo convencional es una
+> ventaja**: no tiene que aprender nada. No volver a proponer una identidad
+> propia sin que la pida.
 
-## Genre
+## Estructura
 
-Utilitario / documental. No es un SaaS, no es una landing. Es una herramienta
-de trabajo para una sola persona que la va a usar todos los días.
+Layout de ERP, idéntico al de la referencia:
 
-## Familias de macroestructura
+- **Barra superior** blanca, `sticky`, `h-16`, con sombra suave y borde
+  inferior. Lleva el logo, la fecha, y el botón primario de "Registrar trabajo".
+- **Menú lateral** de **256 px** (`w-64`), blanco, con borde derecho. En
+  pantallas menores a `lg` se esconde y se abre con el botón de hamburguesa,
+  con fondo oscuro que lo cierra al tocarlo.
+- **Contenido** sobre `gray-50`, dentro de `max-w-7xl mx-auto p-4 sm:p-6`.
 
-- **Pantallas de atención** (`/`) · *Workbench* — arranca con lo que hay que
-  hacer hoy, no con una rejilla de cifras. Las alertas mandan sobre el resumen.
-- **Pantallas de reporte** (`/reportes`) · *Statement* — un número dominante
-  que responde una pregunta, y el desglose que lo sostiene debajo.
-- **Pantallas de listado** (`/clientes`, `/equipos`, `/trabajos`, `/inventario`)
-  · *Catalogue* — tabla-libro densa, filtros arriba, total al pie.
-- **Pantallas de ficha** (`/clientes/<id>`, `/equipos/<id>`) · *Long Document* —
-  encabezado troquelado tipo ticket, luego bloques de datos, luego historial.
-- **Formularios** (`/equipos/nuevo`, `/trabajos/nuevo`) · *Form* — grupos
-  numerados, como las secciones de una boleta de papel.
+El menú va agrupado, con rótulo gris en mayúsculas y `<hr>` entre grupos:
+**Menú principal** (Inicio) · **Operación** (Trabajos, Equipos, Clientes) ·
+**Almacén** (Inventario) · **Reportes** (Ganancia del mes).
 
-## Paleta
+Estado activo del menú: `bg-marca-50 text-marca-700` con `rounded-lg`. Fondo
+tintado suave, no barra lateral de color.
 
-Dos superficies con roles fijos. Un color **nunca** cambia de rol entre
-pantallas.
+## Color
 
-| Token | Valor | Rol |
-|---|---|---|
-| `grafito` | `#15171A` | Mesa: fondo de página, nav, pie |
-| `grafito-claro` | `#1F2328` | Cromo elevado sobre la mesa |
-| `papel` | `#EDEAE3` | Hoja: toda superficie de contenido |
-| `papel-2` | `#E2DED4` | Banda de encabezado de tabla, recuadros |
-| `papel-3` | `#CFC9BB` | Reglas y bordes sobre papel |
-| `tinta` | `#15171A` | Texto principal sobre papel |
-| `tinta-2` | `#5F5B54` | Texto secundario sobre papel |
-| `verde-pcb` | `#3E7C59` | Acento: bordes, reglas, filos |
-| `verde-oscuro` | `#2F5F44` | Acento legible: enlaces y botones sobre papel |
-| `verde-claro` | `#5FA37B` | Acento legible **sobre grafito** |
-| `ambar` | `#E8A33D` | **Relleno de sello**, nunca texto sobre papel |
-| `ambar-oscuro` | `#8A5A00` | Texto de advertencia sobre papel |
-| `peltre` | `#8B8F94` | Texto secundario sobre grafito |
+La escala de marca ocupa el lugar que en la referencia tenía la naranja. Todo
+lo demás usa la paleta que Tailwind ya trae (`gray`, `green`, `red`, `amber`,
+`purple`), igual que el repositorio original.
 
-**Reglas de contraste que no se rompen.** Todas verificadas contra WCAG AA:
+| Uso | Token |
+|---|---|
+| Fondo de la aplicación | `gray-50` |
+| Superficies | `white` |
+| Bordes y divisiones | `gray-200` |
+| Texto principal | `gray-900` |
+| Texto secundario | `gray-500` / `gray-600` |
+| Acción primaria | `marca-600`, con `marca-700` al pasar el cursor |
+| Estado activo del menú | `marca-50` de fondo, `marca-700` de texto |
+| Cobrado / activo | `green-100` de fondo, `green-800` de texto |
+| Pendiente | `amber-100` / `amber-800` |
+| Vencido / se acabó / editado | `red-100` / `red-800` |
+| Garantía / de baja | `gray-100` / `gray-700` |
 
-- `verde-pcb` sobre `papel` da 4.18:1 — **no alcanza** para texto. Para texto
-  y enlaces sobre papel se usa `verde-oscuro` (6.2:1).
-- `verde-pcb` sobre `grafito` da 3.6:1 — **no alcanza** para texto. Sobre
-  grafito se usa `verde-claro` (6.1:1).
-- `ambar` sobre `papel` da 1.76:1 — **inservible como texto**. El ámbar solo
-  existe como relleno con `tinta` encima (8.5:1). Para advertencias en texto,
-  `ambar-oscuro` (4.9:1).
-- El acento no pasa del 5 % del área de ninguna pantalla.
+**Los diez valores de `--color-marca-*` están juntos al inicio de `input.css`
+y son el único lugar donde se define el color.** Cambiarlos recolorea la
+aplicación entera.
+
+> **PENDIENTE:** el azul actual es de arranque. Falta el logo de Compumás para
+> sacar el azul exacto y recalcular la escala.
 
 ## Tipografía
 
-- **Display / cifras** · IBM Plex Mono 600. Códigos, dinero, encabezados de
-  tabla, títulos de página, el número grande del reporte.
-- **Cuerpo / formularios** · IBM Plex Sans 400/500.
-- Todo encabezado es **roman**. Nada de itálicas en títulos.
-- Las cifras siempre llevan `tabular-nums` para que las columnas cuadren.
-- Escala con salto real: el número del reporte pesa 5–6× el cuerpo. Una
-  jerarquía plana fue parte de lo que hacía ver genérica la primera versión.
+- **Roboto** 400 / 500 / 700 para todo, autoalojada en `static/fonts/`.
+- **Roboto Mono** 400 / 500 solo para los códigos `CM-0001` y las columnas de
+  dinero, para que los dígitos queden alineados en columna.
+- Títulos de página: `text-2xl sm:text-3xl font-bold text-gray-900`.
+- Títulos de tarjeta: `font-semibold text-gray-900`.
+- Encabezados de tabla: `text-xs font-semibold uppercase tracking-wider text-gray-500`.
+- Sin itálicas en títulos.
 
-## Rótulos de sección — apagados por defecto
+## Iconos
 
-El rótulo mono en mayúsculas (`ETIQUETA DEL EQUIPO`) **solo** se usa como
-nombre de campo dentro de un `<dl>` o un formulario, donde es literalmente la
-etiqueta de un dato. Nunca como antetítulo decorativo encima de un `<h1>`:
-ese patrón fue el tell más obvio de la primera versión.
+Heroicons de contorno **pegados como SVG**, sin librería y sin peticiones a
+internet — igual que la referencia. Viven en el macro de
+`templates/_iconos.html`:
 
-## Espaciado
+```jinja
+{% from "_iconos.html" import icono %}
+{{ icono('equipos') }}
+{{ icono('mas', 'w-4 h-4') }}
+```
 
-Escala de 4 pt con nombres semánticos. Ritmo **desigual a propósito**: el
-bloque de atención del inicio respira más que las tablas, y las tablas son
-densas porque son de consulta.
+Tamaño por defecto `w-5 h-5`, `stroke-width="2"`, `stroke="currentColor"` para
+que hereden el color del contenedor. Para agregar uno nuevo se añade su `d` al
+diccionario `RUTAS`; no se pega SVG suelto en las plantillas.
+
+## Componentes
+
+Definidos en `@layer components` de `input.css`. Usarlos en vez de repetir
+utilidades:
+
+- `.tarjeta` / `.tarjeta-clicable` — superficie blanca con borde y sombra suave.
+- `.icono-cuadro` — el cuadro tintado que lleva el icono en las tarjetas de cifra.
+- `.enlace-lateral` / `.enlace-lateral-activo` / `.rotulo-lateral` — el menú.
+- `.boton` (primario azul) · `.boton-suave` (borde gris) · `.boton-exito`
+  (verde) · `.boton-riesgo` (rojo de contorno) · `.boton-fila` (modificador
+  pequeño para dentro de tablas) · `.boton-icono`.
+- `.campo` / `.campo-etiqueta` / `.campo-ayuda` — formularios. Los campos
+  tienen `min-height: 42px`, igual que la referencia.
+- `.tabla` — encabezado `gray-50`, filas divididas, `hover:bg-gray-50`.
+  `.fila-total` para la fila de cierre.
+- `.insignia-azul` / `-verde` / `-ambar` / `-roja` / `-gris` — estados.
+- `.codigo-equipo` — la etiqueta `CM-0001`.
+- `.cifra` — monoespaciada con `tabular-nums`.
+- `.aviso` / `.aviso-ok` / `.aviso-alerta` — mensajes abajo a la derecha.
 
 ## Movimiento
 
-Tres primitivas, ni una más:
+Discreto, como la referencia: transiciones de color de 200 ms en botones,
+enlaces y filas de tabla; el menú lateral entra con `translate-x` en 200 ms;
+los avisos aparecen con opacidad. Nada de revelados al hacer scroll ni
+animación decorativa. Con `prefers-reduced-motion: reduce`, todas las
+transiciones caen a 1 ms.
 
-1. Presión de botón — `translateY(1px)`, 90 ms.
-2. Tinte de fila al pasar el cursor — solo `background-color`, 120 ms.
-3. Entrada del aviso — `opacity` + `translateY(6px)`, 220 ms.
+## Reglas que no se rompen
 
-Sin revelados al hacer scroll. Sin animación decorativa. Con
-`prefers-reduced-motion: reduce` todo cae a un cruce de opacidad de 120 ms, y
-el anillo de foco **nunca** se anima.
-
-## Microinteracciones
-
-- Éxito silencioso: un aviso breve abajo a la derecha, no una celebración.
-- Los avisos que importan (reparto excedido, trabajo cobrado editado) duran
-  más y sobreviven a un cambio de página.
-- Confirmación por `confirm()` solo en lo irreversible: eliminar un trabajo.
-  Las bajas lógicas también confirman, pero el texto aclara que no se borra nada.
-
-## Voz de los botones
-
-- **Primario** — relleno `verde-oscuro`, texto `papel`, esquinas 2 px. Verbo
-  en infinitivo: "Guardar equipo", "Registrar trabajo".
-- **Secundario** — sin relleno, borde `papel-3`, texto `tinta`.
-- **Riesgo** — sin relleno, borde y texto `ambar-oscuro`.
-- Nunca `rounded-full`. La forma es de papel cortado, no de pastilla.
-
-## Lo que toda pantalla comparte
-
-- El logotipo y la barra de grafito.
-- El papel como única superficie de contenido.
-- La etiqueta del equipo, idéntica en toda la aplicación.
-- Los sellos de estado y su significado de color.
-- La voz de los botones y el ritmo de los encabezados.
-
-## Lo que puede variar
-
-- La macroestructura, dentro de la familia que le toca a esa página.
-- La densidad: las fichas respiran, los listados aprietan.
-- Nada más. Ni la paleta, ni las fuentes, ni la forma de los botones.
-
-## Prohibido
-
-- Enriquecimiento decorativo: las pantallas de aplicación no llevan
-  ilustración, gradiente, ni iconografía de stock. La función carga la página.
-- Cromo redibujado: nada de barras de navegador ni marcos de teléfono falsos.
-- Cifras inventadas: si un dato no existe todavía, va un guion largo, no un
-  número de ejemplo.
+- Sin login, sin roles: la referencia esconde ítems del menú por permiso;
+  aquí siempre se ven todos.
+- Sin Node en producción. Nada de Angular, nada de librerías por CDN.
+- Todo funciona sin internet: fuentes e iconos van dentro del proyecto.
+- Cifras inventadas, nunca. Si un dato no existe todavía, va un guion largo.
+- Cada pantalla debe verse sin desbordamiento horizontal a 320 px.

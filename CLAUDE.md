@@ -78,7 +78,7 @@ compumas-sistema/
         │   ├── css/
         │   │   ├── input.css       # editable, directivas @tailwind + @font-face
         │   │   └── tailwind.css    # generado, es el que se sirve al navegador
-        │   ├── fonts/               # IBM Plex Mono/Sans en .woff2, autoalojadas
+        │   ├── fonts/               # Roboto y Roboto Mono en .woff2, autoalojadas
         │   ├── js/
         │   └── img/
         └── templates/
@@ -247,26 +247,25 @@ y las fuentes se declaran con `@theme`, y las rutas a escanear con `@source`:
 @source "../js";
 
 @theme {
-  --color-grafito: #15171a;
-  --color-verde-pcb: #3e7c59;
-  /* ... el resto de la paleta ... */
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-marca-50: #eff6ff;
+  /* ... hasta marca-900: es el único lugar donde se define el azul ... */
+  --font-sans: Roboto, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
 }
 ```
 
-El nombre de la variable genera las utilidades: `--color-verde-pcb` produce
-`bg-verde-pcb`, `text-verde-pcb`, `border-verde-pcb`.
+El nombre de la variable genera las utilidades: `--color-marca-600` produce
+`bg-marca-600`, `text-marca-600`, `border-marca-600`. Los grises, verdes,
+rojos y ámbares salen de la paleta que Tailwind ya trae; no hay que declararlos.
 
 **Ojo con `@apply` en v4:** solo acepta utilidades de Tailwind, no clases
-propias. `.estado-pagado { @apply estado ... }` falla al compilar — hay que
+propias. `.insignia-verde { @apply insignia ... }` falla al compilar — hay que
 repetir las utilidades base en cada variante.
 
-**Fuentes — offline, no CDN.** Los `.woff2` de IBM Plex Mono e IBM Plex Sans
-ya están en `app/static/fonts/` junto con su licencia OFL. Se declaran con
-`@font-face` en `input.css` **después** del `@import "tailwindcss"` (un
-`@import` de CSS tiene que ir de primero, así que el orden del v3 ya no
-aplica).
+**Fuentes — offline, no CDN.** Los `.woff2` de Roboto y Roboto Mono ya están
+en `app/static/fonts/` junto con su licencia. Se declaran con `@font-face` en
+`input.css` **después** del `@import "tailwindcss"` (un `@import` de CSS tiene
+que ir de primero, así que el orden del v3 ya no aplica).
 
 **Build** (desde `backend/`):
 ```powershell
@@ -277,53 +276,34 @@ aplica).
 .\tailwindcss.exe -i ./app/static/css/input.css -o ./app/static/css/tailwind.css --minify
 ```
 
-**`base.html`:**
-```html
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>{% block title %}Compumás{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.css') }}">
-</head>
-<body class="bg-grafito text-blanco-calido font-sans min-h-screen">
-    <nav class="border-b border-grafito-claro bg-grafito">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-6">
-            <a href="/" class="font-mono text-verde-pcb font-semibold tracking-tight">Compumás</a>
-            <div class="flex gap-4 text-sm text-peltre">
-                <a href="/clientes" class="hover:text-blanco-calido transition-colors">Clientes</a>
-                <a href="/equipos" class="hover:text-blanco-calido transition-colors">Equipos</a>
-                <a href="/trabajos" class="hover:text-blanco-calido transition-colors">Trabajos</a>
-            </div>
-        </div>
-    </nav>
-    <main class="max-w-6xl mx-auto px-4 py-6">
-        {% block content %}{% endblock %}
-    </main>
-    {% block scripts %}{% endblock %}
-</body>
-</html>
+**`base.html`** trae el cromo del ERP: barra superior, menú lateral de 256 px
+con sus grupos, y el contenedor del contenido. Léelo directamente en
+`app/templates/base.html` — **no se duplica aquí a propósito**: la copia que
+antes vivía en este documento se quedó vieja y provocó que se escribieran
+pantallas con clases que ya no existían.
+
+**Consumir el backend (Fetch API).** No uses `fetch` pelado: `static/js/comun.js`
+ya tiene lo compartido y hay que usarlo.
+
+```javascript
+const respuesta = await api('GET', '/api/clientes?estado=activo');
+if (!respuesta.ok) {
+    avisar(mensajeDeError(respuesta, 'No se pudo cargar la lista.'), 'error');
+    return;
+}
+cuerpo.innerHTML = respuesta.datos.map(c => `
+    <tr>
+        <td><a href="/clientes/${c.id}" class="enlace">${escapar(c.nombre)}</a></td>
+        <td class="cifra">${oGuion(c.telefono)}</td>
+        <td>${estadoEquipoHtml(c.estado)}</td>
+    </tr>`).join('');
 ```
 
-**Consumir el backend (Fetch API)** — ejemplo, `static/js/clientes.js`:
-```javascript
-async function cargarClientes() {
-    const respuesta = await fetch('/api/clientes');
-    const clientes = await respuesta.json();
-    const tabla = document.getElementById('tabla-clientes');
-    tabla.innerHTML = '';
-    clientes.forEach(cliente => {
-        tabla.innerHTML += `
-            <tr class="border-b border-grafito-claro hover:bg-grafito-claro/50">
-                <td class="py-2 px-3">${cliente.nombre}</td>
-                <td class="py-2 px-3 text-peltre">${cliente.telefono ?? ''}</td>
-                <td class="py-2 px-3 font-mono text-sm text-peltre">${cliente.nit ?? '—'}</td>
-                <td class="py-2 px-3"><a href="/clientes/${cliente.id}" class="text-verde-pcb hover:underline">Ver</a></td>
-            </tr>`;
-    });
-}
-document.addEventListener('DOMContentLoaded', cargarClientes);
-```
+De `comun.js`: `api()` (nunca lanza excepción), `mensajeDeError()`, `avisar()`
+y `avisarDespuesDeNavegar()` (el aviso sobrevive a la redirección),
+`escapar()`, `oGuion()`, `quetzales()`, `fechaLegible()`, `badgeCodigo()`,
+`estadoPagoHtml()`, `estadoEquipoHtml()`, `mantenimientoHtml()`, `filaVacia()`.
+**Siempre `escapar()` lo que venga de la base** antes de meterlo en `innerHTML`.
 
 ---
 
@@ -332,67 +312,32 @@ document.addEventListener('DOMContentLoaded', cargarClientes);
 > **El sistema de diseño vivo está en [`design.md`](design.md), en la raíz del
 > proyecto. Ese archivo manda.** Toda pantalla nueva lo lee antes de escribir
 > código, y si el sistema tiene que crecer se enmienda ahí, no por página.
-> Esta sección queda como el porqué; `design.md` tiene el qué.
 
-El usuario pidió explícitamente una interfaz **bonita y moderna que evite el
-"AI slop"**. Evita activamente estos tres patrones genéricos:
-1. Fondo crema/hueso + serif de alto contraste + acento terracota/naranja.
-2. Fondo casi negro + un solo acento verde-neón o rojo-vibrante.
-3. Layout "periódico": líneas finas por todos lados, cero bordes redondeados.
+**La interfaz es un ERP convencional**, copiada de un frontend que el usuario
+ya hizo y aprobó: **https://github.com/Cxmeros/frontend-practicas**. Menú
+lateral de 256 px con iconos, barra superior, contenido sobre gris claro,
+tarjetas blancas, tablas con encabezado gris. Lo único que cambia respecto del
+original es el color de marca: **naranja → azul**.
 
-**El concepto:** la interfaz como una ficha de servicio / etiqueta de taller.
-Compumás ya usa etiquetas físicas con códigos únicos (`CM-0001`) pegadas en
-cada equipo — la interfaz es una extensión digital de eso, no un dashboard
-de SaaS genérico.
+**Historial, para no repetirlo.** Hubo dos intentos previos de una identidad
+"de autor" —taller oscuro con acento verde, y después contenido sobre papel
+con troquel de ticket— y el usuario rechazó los dos. Para una herramienta que
+José Carlos abre todos los días, **lo convencional es una ventaja**: no tiene
+que aprender nada. No proponer una identidad propia a menos que la pida.
 
-**La primera versión cayó justo en el anti-patrón 2** (todo grafito con un
-acento verde) y el usuario la rechazó. La corrección, ya aplicada: el grafito
-es **la mesa de trabajo** (fondo, navegación, pie) y todo el contenido vive
-sobre **papel** — hojas cálidas con tinta oscura. Los datos van sobre papel,
-la herramienta es de grafito. No volver a poner contenido sobre grafito.
+**Iconos:** Heroicons de contorno pegados como SVG en el macro de
+`templates/_iconos.html`. Sin librería, sin CDN, sin Node.
 
-**Paleta** (usa exactamente estos tokens, ya están en el `@theme` de `input.css`):
-`grafito` fondo principal · `grafito-claro` superficies/tarjetas/filas ·
-`verde-pcb` acento primario (bordes, foco) · `ambar` estados de
-advertencia/pendiente · `blanco-calido` texto principal · `peltre` texto secundario.
+**Tipografía:** Roboto (400/500/700) para todo, y Roboto Mono (400/500) solo
+para los códigos `CM-0001` y las columnas de dinero. Autoalojadas.
 
-Hay dos derivados del verde, y existen por legibilidad, no por gusto:
-`verde-pcb-claro` (#5FA37B) para **texto y enlaces**, porque el `verde-pcb`
-original sobre `grafito` da 3.6:1 de contraste y no llega al mínimo de 4.5:1;
-y `verde-pcb-oscuro` (#2F5F44) para **fondo de botón**, para que la etiqueta
-en `blanco-calido` encima se lea. El `verde-pcb` original sigue mandando en
-bordes y en el badge, donde el contraste de texto no aplica.
+**Color:** los diez valores `--color-marca-*` al inicio de `input.css` son el
+único lugar donde se define el azul; todo lo demás usa la paleta que Tailwind
+ya trae. **Pendiente:** el azul actual es de arranque, falta el logo de
+Compumás para sacar el exacto.
 
-**Clases propias ya definidas** en `input.css` (@layer components), usalas en
-vez de repetir utilidades: `.badge-codigo` y `.badge-codigo-grande` (el
-elemento firma), `.ficha` y `.ficha-destacada` (superficies), `.etiqueta-seccion`
-(rótulo mono pequeño), `.campo` y `.campo-etiqueta` (formularios), `.boton`,
-`.boton-secundario`, `.boton-peligro`, `.enlace`, `.tabla`, `.cifra`
-(mono + tabular-nums), y `.estado-pagado` / `.estado-pendiente` /
-`.estado-garantia` / `.estado-baja`.
-
-**Tipografía:** `IBM Plex Mono` para códigos, cifras, tablas y encabezados
-(carácter técnico/datasheet). `IBM Plex Sans` para párrafos y formularios
-(misma familia tipográfica, combinan a propósito).
-
-**Elemento firma:** el badge del código único de equipo. Fuente `font-mono`,
-fondo `grafito-claro`, borde delgado `verde-pcb`, esquinas apenas
-redondeadas (`rounded-sm`, nunca `rounded-full`), como si fuera la etiqueta
-física que ya usan. Aparece en toda la interfaz donde se muestre un equipo.
-
-```html
-<span class="inline-flex items-center gap-1 font-mono text-sm px-2 py-1
-             bg-grafito-claro border border-verde-pcb/40 rounded-sm text-verde-pcb">
-  CM-0001
-</span>
-```
-
-**Restraint:** gasta el atrevimiento visual en el badge y la tipografía —
-todo lo demás (formularios, tablas, navegación) tranquilo y disciplinado.
-Nada de animaciones decorativas, gradientes gratuitos, ni iconografía de
-stock sin razón. Estados de la interfaz (pagado/pendiente, garantía,
-activo/baja) se comunican con color con propósito, no con badges random.
-Responsive incluso en ventana angosta, foco de teclado siempre visible.
+Responsive sin desbordamiento horizontal a 320 px, y foco de teclado siempre
+visible.
 
 ---
 
@@ -407,23 +352,19 @@ categoría tiene su propia lista de campos en `plantilla_campos`.
 4. Al guardar, esos valores van empaquetados en `especificaciones` del `POST /api/equipos`
 
 ```javascript
-document.getElementById('select-categoria').addEventListener('change', async (e) => {
-    const respuesta = await fetch(`/api/categorias_equipo/${e.target.value}/plantilla`);
-    const campos = await respuesta.json();
-    const contenedor = document.getElementById('campos-dinamicos');
-    contenedor.innerHTML = '';
-    campos.forEach(campo => {
-        contenedor.innerHTML += `
-            <div class="mb-4">
-                <label class="block text-sm text-peltre mb-1">${campo.nombre_campo}</label>
-                <input type="${campo.tipo_dato === 'numero' ? 'number' : 'text'}"
-                       class="w-full bg-grafito-claro border border-peltre/30 rounded-sm px-3 py-2
-                              text-blanco-calido focus:outline-none focus:border-verde-pcb"
-                       data-nombre="${campo.nombre_campo}">
-            </div>`;
-    });
-});
+const respuesta = await api('GET', `/api/categorias_equipo/${categoriaId}/plantilla`);
+contenedor.innerHTML = respuesta.datos.map(campo => `
+    <div>
+        <label class="campo-etiqueta" for="spec-${campo.id}">${escapar(campo.nombre_campo)}</label>
+        <input type="${campo.tipo_dato === 'numero' ? 'number' : 'text'}"
+               id="spec-${campo.id}" class="campo"
+               data-nombre="${escapar(campo.nombre_campo)}"
+               value="${escapar(especificacionesActuales[campo.nombre_campo] || '')}">
+    </div>`).join('');
 ```
+
+Lo ya escrito se conserva al cambiar de categoría si el campo existe también
+en la categoría nueva — está resuelto en `static/js/equipo_formulario.js`.
 
 ## Páginas necesarias
 
