@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Equipo · Compumás{% endblock %}
+
+{% block content %}
+<a href="/equipos" class="enlace text-sm">&larr; Volver a equipos</a>
+
+<header class="ficha-destacada p-4 sm:p-6 mt-3 mb-8">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <p class="etiqueta-seccion">Etiqueta del equipo</p>
+            <div class="mt-2" id="badge-equipo"></div>
+            <h1 class="font-mono text-2xl font-semibold tracking-tight mt-4"
+                id="marca-modelo">…</h1>
+            <p class="text-peltre mt-1" id="linea-ubicacion"></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="#" id="btn-trabajo" class="boton">Registrar trabajo</a>
+            <a href="#" id="btn-editar" class="boton-secundario">Editar</a>
+            <button type="button" id="btn-estado" class="boton-peligro">Dar de baja</button>
+        </div>
+    </div>
+
+    <dl class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4 mt-6 pt-5 border-t border-white/5">
+        <div>
+            <dt class="etiqueta-seccion">Categoría</dt>
+            <dd class="mt-1" id="dato-categoria">—</dd>
+        </div>
+        <div>
+            <dt class="etiqueta-seccion">Cliente</dt>
+            <dd class="mt-1" id="dato-cliente">—</dd>
+        </div>
+        <div>
+            <dt class="etiqueta-seccion">Sucursal</dt>
+            <dd class="mt-1" id="dato-sucursal">—</dd>
+        </div>
+        <div>
+            <dt class="etiqueta-seccion">Estado</dt>
+            <dd class="mt-1" id="dato-estado">—</dd>
+        </div>
+    </dl>
+</header>
+
+<section class="mb-10">
+    <h2 class="font-mono text-lg font-semibold tracking-tight mb-3">Especificaciones</h2>
+    <div class="ficha p-4 sm:p-5">
+        <dl class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4" id="especificaciones">
+            <p class="text-peltre">Cargando…</p>
+        </dl>
+    </div>
+</section>
+
+<section>
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-3">
+        <h2 class="font-mono text-lg font-semibold tracking-tight">Historial de trabajos</h2>
+        <p class="etiqueta-seccion" id="resumen-historial"></p>
+    </div>
+    <div class="ficha overflow-x-auto">
+        <table class="tabla min-w-[46rem]">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Servicio</th>
+                    <th>Descripción</th>
+                    <th class="text-right">Cobrado</th>
+                    <th class="text-right">Ganancia</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-historial">
+                <tr><td colspan="6" class="py-8 px-3 text-center text-peltre">Cargando…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>const EQUIPO_ID = {{ equipo_id }};</script>
+<script src="{{ url_for('static', filename='js/equipo_ficha.js') }}"></script>
+{% endblock %}

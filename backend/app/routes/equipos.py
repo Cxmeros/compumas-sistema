@@ -81,14 +81,20 @@ def listar():
     return jsonify([_con_nombres(e) for e in equipos])
 
 
-@bp.get("/<int:equipo_id>")
-def ver(equipo_id):
-    equipo = obtener_o_404(Equipo, equipo_id, "el equipo")
+def _con_plantilla(equipo):
+    """El equipo más los campos que le tocan por su categoría. La ficha los
+    necesita para mostrar las especificaciones en el orden de la plantilla."""
     datos = _con_nombres(equipo)
     datos["campos_plantilla"] = [
         c.to_dict() for c in (equipo.categoria.campos if equipo.categoria else [])
     ]
-    return jsonify(datos)
+    return datos
+
+
+@bp.get("/<int:equipo_id>")
+def ver(equipo_id):
+    equipo = obtener_o_404(Equipo, equipo_id, "el equipo")
+    return jsonify(_con_plantilla(equipo))
 
 
 @bp.post("")
@@ -158,7 +164,7 @@ def historial(equipo_id):
     )
     return jsonify(
         {
-            "equipo": _con_nombres(equipo),
+            "equipo": _con_plantilla(equipo),
             "trabajos": [
                 dict(
                     t.to_dict(incluir_distribucion=True),

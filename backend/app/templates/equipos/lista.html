@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Equipos · Compumás{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <p class="etiqueta-seccion">Inventario de equipos</p>
+        <h1 class="font-mono text-2xl font-semibold tracking-tight mt-1">Equipos</h1>
+    </div>
+    <a href="/equipos/nuevo" class="boton">Nuevo equipo</a>
+</div>
+
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+    <div class="lg:col-span-2">
+        <label class="sr-only" for="buscador">Buscar equipo</label>
+        <input class="campo" id="buscador" type="search"
+               placeholder="Buscar por código, marca, ubicación o cliente…">
+    </div>
+    <div>
+        <label class="sr-only" for="filtro-categoria">Categoría</label>
+        <select class="campo" id="filtro-categoria">
+            <option value="">Todas las categorías</option>
+        </select>
+    </div>
+    <div>
+        <label class="sr-only" for="filtro-estado">Estado</label>
+        <select class="campo" id="filtro-estado">
+            <option value="activo">Solo activos</option>
+            <option value="dado_de_baja">Solo dados de baja</option>
+            <option value="">Todos</option>
+        </select>
+    </div>
+</div>
+
+<div class="ficha overflow-x-auto">
+    <table class="tabla min-w-[48rem]">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Categoría</th>
+                <th>Marca y modelo</th>
+                <th>Cliente</th>
+                <th>Sucursal</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody id="tabla-equipos">
+            <tr><td colspan="6" class="py-8 px-3 text-center text-peltre">Cargando…</td></tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/equipos.js') }}"></script>
+{% endblock %}

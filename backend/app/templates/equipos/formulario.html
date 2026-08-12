@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar equipo' if equipo_id else 'Nuevo equipo' }} · Compumás{% endblock %}
+
+{% block content %}
+<a href="/equipos" class="enlace text-sm">&larr; Volver a equipos</a>
+
+<div class="flex flex-wrap items-end justify-between gap-4 mt-3 mb-6">
+    <div>
+        <p class="etiqueta-seccion">Ficha de equipo</p>
+        <h1 class="font-mono text-2xl font-semibold tracking-tight mt-1">
+            {{ 'Editar equipo' if equipo_id else 'Nuevo equipo' }}
+        </h1>
+    </div>
+    <div id="badge-equipo"></div>
+</div>
+
+<form id="form-equipo" class="flex flex-col gap-6">
+
+    <section class="ficha-destacada p-4 sm:p-5">
+        <p class="etiqueta-seccion mb-4">Dónde está y de quién es</p>
+        <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+                <label class="campo-etiqueta" for="select-cliente">
+                    Cliente <span class="text-ambar">*</span>
+                </label>
+                <select class="campo" id="select-cliente" required>
+                    <option value="">Elegí un cliente…</option>
+                </select>
+            </div>
+            <div>
+                <label class="campo-etiqueta" for="select-sucursal">
+                    Sucursal <span class="text-ambar">*</span>
+                </label>
+                <select class="campo" id="select-sucursal" name="sucursal_id" required disabled>
+                    <option value="">Primero elegí un cliente</option>
+                </select>
+            </div>
+            <div>
+                <label class="campo-etiqueta" for="campo-marca">Marca y modelo</label>
+                <input class="campo" id="campo-marca" name="marca_modelo" maxlength="160"
+                       placeholder="Dell Latitude 5490">
+            </div>
+            <div>
+                <label class="campo-etiqueta" for="campo-ubicacion">Ubicación dentro del local</label>
+                <input class="campo" id="campo-ubicacion" name="ubicacion" maxlength="160"
+                       placeholder="Recepción, bodega, caja 2…">
+            </div>
+        </div>
+    </section>
+
+    <section class="ficha p-4 sm:p-5">
+        <p class="etiqueta-seccion mb-4">Qué tipo de equipo es</p>
+        <div class="sm:max-w-sm">
+            <label class="campo-etiqueta" for="select-categoria">
+                Categoría <span class="text-ambar">*</span>
+            </label>
+            <select class="campo" id="select-categoria" name="categoria_id" required>
+                <option value="">Elegí una categoría…</option>
+            </select>
+            <p class="text-xs text-peltre mt-2">
+                Los datos que se piden abajo cambian según la categoría.
+            </p>
+        </div>
+
+        <div id="campos-dinamicos" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5"></div>
+    </section>
+
+    <div class="flex flex-wrap gap-2">
+        <button type="submit" class="boton" id="btn-guardar">Guardar equipo</button>
+        <a href="/equipos" class="boton-secundario">Cancelar</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const EQUIPO_ID = {{ equipo_id if equipo_id else 'null' }};
+</script>
+<script src="{{ url_for('static', filename='js/equipo_formulario.js') }}"></script>
+{% endblock %}

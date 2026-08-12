@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Inicio · Compumás{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <p class="etiqueta-seccion">Taller Compumás</p>
+        <h1 class="font-mono text-2xl font-semibold tracking-tight mt-1">Inicio</h1>
+    </div>
+    <div class="flex flex-wrap gap-2">
+        <button type="button" id="btn-respaldo" class="boton-secundario">Hacer respaldo</button>
+        <a href="/trabajos/nuevo" class="boton">Registrar trabajo</a>
+    </div>
+</div>
+
+<section class="ficha-destacada p-4 sm:p-5 mb-8">
+    <dl class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-5" id="resumen">
+        <div>
+            <dt class="etiqueta-seccion">Por cobrar</dt>
+            <dd class="cifra text-2xl mt-1 text-ambar" id="dato-por-cobrar">—</dd>
+        </div>
+        <div>
+            <dt class="etiqueta-seccion">Ganancia del mes</dt>
+            <dd class="cifra text-2xl mt-1 text-verde-pcb-claro" id="dato-ganancia">—</dd>
+        </div>
+        <div>
+            <dt class="etiqueta-seccion">Trabajos del mes</dt>
+            <dd class="cifra text-2xl mt-1" id="dato-trabajos-mes">—</dd>
+        </div>
+        <div>
+            <dt class="etiqueta-seccion">Equipos activos</dt>
+            <dd class="cifra text-2xl mt-1" id="dato-equipos">—</dd>
+        </div>
+    </dl>
+</section>
+
+<section class="mb-10">
+    <div class="flex items-baseline justify-between gap-4 mb-3">
+        <h2 class="font-mono text-lg font-semibold tracking-tight">Pendientes de cobro</h2>
+        <a href="/trabajos?estado_pago=pendiente" class="enlace text-sm">Ver todos</a>
+    </div>
+    <div class="ficha overflow-x-auto">
+        <table class="tabla min-w-[44rem]">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Equipo</th>
+                    <th>Cliente</th>
+                    <th>Servicio</th>
+                    <th class="text-right">Precio</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="tabla-pendientes">
+                <tr><td colspan="6" class="py-8 px-3 text-center text-peltre">Cargando…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section>
+    <h2 class="font-mono text-lg font-semibold tracking-tight mb-3">Últimos trabajos</h2>
+    <div class="ficha overflow-x-auto">
+        <table class="tabla min-w-[44rem]">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Equipo</th>
+                    <th>Cliente</th>
+                    <th>Servicio</th>
+                    <th class="text-right">Ganancia</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-ultimos">
+                <tr><td colspan="6" class="py-8 px-3 text-center text-peltre">Cargando…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

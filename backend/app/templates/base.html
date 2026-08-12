@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Compumás{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.css') }}">
+</head>
+<body class="bg-grafito text-blanco-calido font-sans min-h-screen flex flex-col">
+
+<a href="#contenido"
+   class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50
+          focus:bg-grafito-claro focus:text-blanco-calido focus:px-3 focus:py-2 focus:rounded-sm">
+    Saltar al contenido
+</a>
+
+<nav class="border-b border-white/10 bg-grafito sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <a href="/" class="font-mono text-verde-pcb-claro font-semibold tracking-tight text-lg">
+            Compumás
+        </a>
+        <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            {% set enlaces = [
+                ('inicio', '/', 'Inicio'),
+                ('clientes', '/clientes', 'Clientes'),
+                ('equipos', '/equipos', 'Equipos'),
+                ('trabajos', '/trabajos', 'Trabajos'),
+                ('inventario', '/inventario', 'Inventario'),
+            ] %}
+            {% for clave, ruta, texto in enlaces %}
+                <a href="{{ ruta }}"
+                   {% if seccion == clave %}aria-current="page"{% endif %}
+                   class="transition-colors border-b-2 pb-0.5
+                          {% if seccion == clave %}
+                              text-blanco-calido border-verde-pcb
+                          {% else %}
+                              text-peltre border-transparent hover:text-blanco-calido
+                          {% endif %}">
+                    {{ texto }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</nav>
+
+<main id="contenido" class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="border-t border-white/10 mt-8">
+    <div class="max-w-6xl mx-auto px-4 py-3 font-mono text-xs text-peltre
+                flex flex-wrap items-center justify-between gap-2">
+        <span>Compumás · sistema de gestión del taller</span>
+        <span>Los datos viven en esta computadora.</span>
+    </div>
+</footer>
+
+<!-- Aquí aparecen los mensajes de "guardado", los errores y los avisos. -->
+<div id="avisos" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)]"
+     role="status" aria-live="polite"></div>
+
+<script src="{{ url_for('static', filename='js/comun.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

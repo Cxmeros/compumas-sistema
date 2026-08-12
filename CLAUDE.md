@@ -55,7 +55,8 @@ compumas-sistema/
 └── backend/
     ├── venv/                  # entorno virtual, no se sube a git
     ├── tailwindcss.exe        # herramienta de desarrollo, no se distribuye
-    ├── tailwind.config.js
+    │                          # (v4: la config vive en input.css, no hay
+    │                          #  tailwind.config.js)
     ├── requirements.txt
     ├── run.py
     ├── .env
@@ -209,53 +210,42 @@ Correr el servidor: `flask run` → `http://127.0.0.1:5000`.
 
 ## Frontend — cómo montarlo
 
-**Tailwind sin Node** (ejecutable standalone):
+**Tailwind sin Node** (ejecutable standalone, **v4**):
 1. Descargar `tailwindcss-windows-x64.exe` desde
    https://github.com/tailwindlabs/tailwindcss/releases/latest
 2. Colocarlo en `backend/` como `tailwindcss.exe`
 3. Verificar: `.\tailwindcss.exe --help`
 
-**`tailwind.config.js`:**
-```javascript
-module.exports = {
-  content: ["./app/templates/**/*.html", "./app/static/js/**/*.js"],
-  theme: {
-    extend: {
-      colors: {
-        grafito: "#15171A",
-        "grafito-claro": "#1F2328",
-        "verde-pcb": "#3E7C59",
-        ambar: "#E8A33D",
-        "blanco-calido": "#EDEAE3",
-        peltre: "#8B8F94",
-      },
-      fontFamily: {
-        mono: ['"IBM Plex Mono"', "monospace"],
-        sans: ['"IBM Plex Sans"', "sans-serif"],
-      },
-    },
-  },
-  plugins: [],
-};
-```
-
-**Fuentes — offline, no CDN.** Descarga una vez los `.woff2` de IBM Plex Mono
-e IBM Plex Sans (regular + medium/semibold de cada una) y colócalos en
-`app/static/fonts/`. Decláralas con `@font-face` al inicio de `input.css`,
-**antes** de las directivas `@tailwind`:
+**Configuración: dentro de `input.css`, no en un archivo aparte.** En Tailwind
+v4 no existe `tailwind.config.js` — el binario standalone no lo lee. La paleta
+y las fuentes se declaran con `@theme`, y las rutas a escanear con `@source`:
 
 ```css
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("../fonts/IBMPlexMono-Regular.woff2") format("woff2");
-  font-weight: 400;
-}
-/* repetir para los demás pesos y para IBM Plex Sans */
+@import "tailwindcss";
+@source "../../templates";
+@source "../js";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@theme {
+  --color-grafito: #15171a;
+  --color-verde-pcb: #3e7c59;
+  /* ... el resto de la paleta ... */
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+}
 ```
+
+El nombre de la variable genera las utilidades: `--color-verde-pcb` produce
+`bg-verde-pcb`, `text-verde-pcb`, `border-verde-pcb`.
+
+**Ojo con `@apply` en v4:** solo acepta utilidades de Tailwind, no clases
+propias. `.estado-pagado { @apply estado ... }` falla al compilar — hay que
+repetir las utilidades base en cada variante.
+
+**Fuentes — offline, no CDN.** Los `.woff2` de IBM Plex Mono e IBM Plex Sans
+ya están en `app/static/fonts/` junto con su licencia OFL. Se declaran con
+`@font-face` en `input.css` **después** del `@import "tailwindcss"` (un
+`@import` de CSS tiene que ir de primero, así que el orden del v3 ya no
+aplica).
 
 **Build** (desde `backend/`):
 ```powershell
@@ -329,10 +319,25 @@ Compumás ya usa etiquetas físicas con códigos únicos (`CM-0001`) pegadas en
 cada equipo — la interfaz es una extensión digital de eso, no un dashboard
 de SaaS genérico.
 
-**Paleta** (usa exactamente estos tokens, ya están en `tailwind.config.js`):
+**Paleta** (usa exactamente estos tokens, ya están en el `@theme` de `input.css`):
 `grafito` fondo principal · `grafito-claro` superficies/tarjetas/filas ·
-`verde-pcb` acento primario (botones, links, foco) · `ambar` estados de
+`verde-pcb` acento primario (bordes, foco) · `ambar` estados de
 advertencia/pendiente · `blanco-calido` texto principal · `peltre` texto secundario.
+
+Hay dos derivados del verde, y existen por legibilidad, no por gusto:
+`verde-pcb-claro` (#5FA37B) para **texto y enlaces**, porque el `verde-pcb`
+original sobre `grafito` da 3.6:1 de contraste y no llega al mínimo de 4.5:1;
+y `verde-pcb-oscuro` (#2F5F44) para **fondo de botón**, para que la etiqueta
+en `blanco-calido` encima se lea. El `verde-pcb` original sigue mandando en
+bordes y en el badge, donde el contraste de texto no aplica.
+
+**Clases propias ya definidas** en `input.css` (@layer components), usalas en
+vez de repetir utilidades: `.badge-codigo` y `.badge-codigo-grande` (el
+elemento firma), `.ficha` y `.ficha-destacada` (superficies), `.etiqueta-seccion`
+(rótulo mono pequeño), `.campo` y `.campo-etiqueta` (formularios), `.boton`,
+`.boton-secundario`, `.boton-peligro`, `.enlace`, `.tabla`, `.cifra`
+(mono + tabular-nums), y `.estado-pagado` / `.estado-pendiente` /
+`.estado-garantia` / `.estado-baja`.
 
 **Tipografía:** `IBM Plex Mono` para códigos, cifras, tablas y encabezados
 (carácter técnico/datasheet). `IBM Plex Sans` para párrafos y formularios
@@ -400,6 +405,14 @@ document.getElementById('select-categoria').addEventListener('change', async (e)
 | Formulario de equipo | `/equipos/nuevo` | Formulario dinámico |
 | Lista de trabajos | `/trabajos` | Filtrable por estado de pago, por garantía |
 | Formulario de trabajo | `/trabajos/nuevo` | Equipo, tipo de servicio, precio/costos, reparto de ganancia |
+| Editar trabajo | `/trabajos/<id>/editar` | El mismo formulario, con opción de eliminar |
+| Editar equipo | `/equipos/<id>/editar` | El mismo formulario dinámico |
+| Inventario | `/inventario` | Partes y repuestos, con valor total en existencia |
+
+Cada página es una plantilla casi vacía que se llena por Fetch API desde su
+propio archivo en `static/js/`. Las utilidades compartidas (llamadas al
+backend, avisos en pantalla, formato de fechas y quetzales, el badge, los
+estados) están en `static/js/comun.js`.
 
 ---
 

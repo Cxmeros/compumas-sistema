@@ -41,6 +41,7 @@ def registrar_blueprints(app):
         equipos,
         health,
         inventario,
+        paginas,
         personas,
         respaldo,
         sucursales,
@@ -48,6 +49,7 @@ def registrar_blueprints(app):
     )
 
     for blueprint in (
+        paginas.bp,
         health.bp,
         clientes.bp,
         sucursales.bp,

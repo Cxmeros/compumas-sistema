@@ -8,7 +8,7 @@ vez de "field 'nombre' is required".
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-from flask import jsonify, request
+from flask import jsonify, render_template, request
 from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
@@ -185,7 +185,8 @@ def registrar_errores(app):
     def _no_encontrado(_exc):
         if request.path.startswith("/api"):
             return error("Esa dirección no existe en el sistema.", 404)
-        return error("Esa página no existe.", 404)
+        # Las páginas responden con una pantalla, no con JSON.
+        return render_template("404.html", seccion=None), 404
 
     @app.errorhandler(405)
     def _metodo_no_permitido(_exc):

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Clientes · Compumás{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <p class="etiqueta-seccion">Directorio</p>
+        <h1 class="font-mono text-2xl font-semibold tracking-tight mt-1">Clientes</h1>
+    </div>
+    <button type="button" id="btn-nuevo" class="boton">Nuevo cliente</button>
+</div>
+
+<form id="form-cliente" class="ficha-destacada p-4 sm:p-5 mb-6 hidden">
+    <p class="etiqueta-seccion mb-4" id="titulo-form">Nuevo cliente</p>
+    <input type="hidden" name="id">
+    <div class="grid sm:grid-cols-3 gap-4">
+        <div>
+            <label class="campo-etiqueta" for="campo-nombre">Nombre <span class="text-ambar">*</span></label>
+            <input class="campo" id="campo-nombre" name="nombre" required maxlength="120"
+                   placeholder="Ferretería El Tornillo">
+        </div>
+        <div>
+            <label class="campo-etiqueta" for="campo-telefono">Teléfono</label>
+            <input class="campo" id="campo-telefono" name="telefono" maxlength="40"
+                   placeholder="5555-1234">
+        </div>
+        <div>
+            <label class="campo-etiqueta" for="campo-nit">NIT</label>
+            <input class="campo font-mono" id="campo-nit" name="nit" maxlength="30"
+                   placeholder="Dejar vacío si no factura">
+        </div>
+    </div>
+    <div class="flex flex-wrap gap-2 mt-4">
+        <button type="submit" class="boton">Guardar</button>
+        <button type="button" id="btn-cancelar" class="boton-secundario">Cancelar</button>
+    </div>
+</form>
+
+<div class="flex flex-wrap items-center gap-3 mb-4">
+    <div class="flex-1 min-w-[14rem]">
+        <label class="sr-only" for="buscador">Buscar cliente</label>
+        <input class="campo" id="buscador" type="search"
+               placeholder="Buscar por nombre, teléfono o NIT…">
+    </div>
+    <label class="flex items-center gap-2 text-sm text-peltre" for="ver-bajas">
+        <input type="checkbox" id="ver-bajas" class="accent-verde-pcb">
+        Ver también los dados de baja
+    </label>
+</div>
+
+<div class="ficha overflow-x-auto">
+    <table class="tabla min-w-[36rem]">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>NIT</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="tabla-clientes">
+            <tr><td colspan="5" class="py-8 px-3 text-center text-peltre">Cargando…</td></tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/clientes.js') }}"></script>
+{% endblock %}
