@@ -30,6 +30,16 @@
             <label class="campo-etiqueta" for="parte-costo">Costo unitario</label>
             <input class="campo" id="parte-costo" name="costo_unitario"
                    type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+            <p class="campo-ayuda">Lo que le costó a Compumás.</p>
+        </div>
+        <div>
+            <label class="campo-etiqueta" for="parte-precio">Precio de venta</label>
+            <input class="campo" id="parte-precio" name="precio_venta"
+                   type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+            <p class="campo-ayuda">
+                Lo que se le cobra al cliente. Sale puesto solo al usar la parte en
+                un trabajo, y ahí se puede ajustar.
+            </p>
         </div>
         <div>
             <label class="campo-etiqueta" for="parte-cantidad">Stock actual</label>
@@ -72,12 +82,13 @@
                     <th class="text-right">Stock</th>
                     <th class="text-right">Stock mínimo</th>
                     <th class="text-right">Costo unitario</th>
+                    <th class="text-right">Precio de venta</th>
                     <th class="text-right">Valor</th>
                     <th class="text-right">Acciones</th>
                 </tr>
             </thead>
             <tbody id="tabla-inventario">
-                <tr><td colspan="7" class="py-10 text-center text-gray-500">Cargando…</td></tr>
+                <tr><td colspan="8" class="py-10 text-center text-gray-500">Cargando…</td></tr>
             </tbody>
         </table>
     </div>

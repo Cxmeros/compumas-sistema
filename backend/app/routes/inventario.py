@@ -62,6 +62,7 @@ def crear():
         entero(datos, "cantidad_minima", "la cantidad mínima", minimo=0),
     )
     asignar(parte, "costo_unitario", dinero(datos, "costo_unitario", "el costo unitario"))
+    asignar(parte, "precio_venta", dinero(datos, "precio_venta", "el precio de venta"))
     db.session.add(parte)
     db.session.commit()
     return jsonify(parte.to_dict()), 201
@@ -88,6 +89,7 @@ def editar(parte_id):
         entero(datos, "cantidad_minima", "la cantidad mínima", minimo=0),
     )
     asignar(parte, "costo_unitario", dinero(datos, "costo_unitario", "el costo unitario"))
+    asignar(parte, "precio_venta", dinero(datos, "precio_venta", "el precio de venta"))
     db.session.commit()
     return jsonify(parte.to_dict())
 

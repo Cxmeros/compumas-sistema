@@ -140,14 +140,14 @@ function pintarHistorial(trabajos) {
             <td class="cifra text-sm text-gray-500 whitespace-nowrap">${fechaLegible(t.fecha)}</td>
             <td class="text-sm">${oGuion(t.tipo_servicio_nombre)}</td>
             <td class="text-sm">${oGuion(t.descripcion)}${partesDelTrabajo(t)}</td>
-            <td class="cifra text-right whitespace-nowrap">${quetzales(t.precio_cobrado)}</td>
+            <td class="cifra text-right whitespace-nowrap">${quetzales(t.total_cobrado)}</td>
             <td class="cifra text-right whitespace-nowrap">${quetzales(t.ganancia_neta)}</td>
             <td>${estadoPagoHtml(t)}</td>
         </tr>`).join('');
 
     // Los trabajos en garantía no cuentan como ingreso.
     const cobrables = trabajos.filter(t => !t.es_garantia);
-    const total = cobrables.reduce((suma, t) => suma + Number(t.precio_cobrado || 0), 0);
+    const total = cobrables.reduce((suma, t) => suma + Number(t.total_cobrado || 0), 0);
     const garantias = trabajos.length - cobrables.length;
     $('#resumen-historial').textContent =
         `${trabajos.length} trabajo(s) · ${quetzales(total)} facturado` +

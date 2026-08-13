@@ -103,11 +103,11 @@ compumas-sistema/
 | `plantilla_campos` | id, categoria_id (FK), nombre_campo, tipo_dato, orden — define qué campos le tocan a cada categoría |
 | `equipos` | id, codigo_unico, sucursal_id (FK), categoria_id (FK), marca_modelo, ubicacion, estado (activo/dado_de_baja), especificaciones (JSON, según la plantilla de su categoría), intervalo_mantenimiento_meses (nullable) |
 | `tipos_servicio` | id, nombre, es_mantenimiento (bool) — catálogo editable (mantenimiento preventivo, correctivo, reparación, instalación de programas, instalación de SO, venta de equipo, instalación de cable de red...) |
-| `trabajos` | id, equipo_id (FK), tipo_servicio_id (FK), fecha, descripcion, precio_cobrado, costo_terceros, tercero_nombre (nullable), costo_materiales (**solo el material comprado suelto** — lo del inventario va en `trabajo_partes`), estado_pago (pagado/pendiente), es_garantia (bool), editado_despues_de_pago (bool) |
-| `trabajo_partes` | id, trabajo_id (FK), parte_id (FK a `inventario_partes`), cantidad, costo_unitario (**copia** del costo del día que se usó, no una lectura del inventario) |
+| `trabajos` | id, equipo_id (FK), tipo_servicio_id (FK), fecha, descripcion, precio_cobrado (**solo el servicio** — los repuestos se cobran en `trabajo_partes`), costo_terceros, tercero_nombre (nullable), costo_materiales (**solo el material comprado suelto** — lo del inventario va en `trabajo_partes`), estado_pago (pagado/pendiente), es_garantia (bool), editado_despues_de_pago (bool) |
+| `trabajo_partes` | id, trabajo_id (FK), parte_id (FK a `inventario_partes`), cantidad, costo_unitario y precio_unitario (**copias** de lo que costó y de lo que se cobró el día que se usó, no lecturas del inventario) |
 | `personas` | id, nombre — catálogo de quienes reciben parte de la ganancia (hoy: José Carlos y Jonathan; ampliable) |
 | `distribucion_ganancia` | id, trabajo_id (FK), persona_id (FK), monto |
-| `inventario_partes` | id, nombre, categoria, cantidad_disponible, cantidad_minima, costo_unitario |
+| `inventario_partes` | id, nombre, categoria, cantidad_disponible, cantidad_minima, costo_unitario (lo que le costó a Compumás), precio_venta (lo que se le cobra al cliente) |
 
 ## Reglas de negocio que no debes romper
 
@@ -124,13 +124,19 @@ compumas-sistema/
   varias tiendas existe y no se perdió.
 - El código único de equipo (`CM-0001`, `CM-0002`...) se genera automático,
   nunca lo escribe el usuario a mano, y nunca se repite (`unique=True`).
-- `ganancia_neta` de un trabajo =
-  `precio_cobrado - costo_terceros - costo_materiales - costo_partes`, donde
-  `costo_partes` es la suma de `cantidad × costo_unitario` de sus
-  `trabajo_partes`. No se guarda en la base, se calcula al vuelo.
+- **El repuesto se le vende al cliente, no es solo un gasto.** Un trabajo cobra
+  dos cosas: el servicio (`precio_cobrado`) y los repuestos que se le pusieron
+  (`cantidad × precio_unitario` de cada línea). De ahí salen tres cantidades
+  calculadas al vuelo en el modelo, ninguna guardada:
+  - `venta_partes` = lo que se cobró por los repuestos
+  - `total_cobrado` = `precio_cobrado + venta_partes` — **este es el número que
+    va en las listas, en el dashboard y en los ingresos del mes.**
+    `precio_cobrado` a secas se queda corto; no lo uses para mostrar lo cobrado.
+  - `ganancia_neta` = `total_cobrado - costo_terceros - costo_materiales -
+    costo_partes`
 - **Partes del inventario en un trabajo.** Las partes que se le ponen a un
   equipo salen del inventario y se descuentan de `cantidad_disponible` al
-  guardar. Tres reglas que no se rompen:
+  guardar. Reglas que no se rompen:
   - **Se trabaja por diferencia, nunca descontando de cero.** Editar un
     trabajo devuelve al inventario lo que se le quita, y borrarlo devuelve
     todo (`_aplicar_partes` y `_devolver_partes_al_inventario` en
@@ -141,9 +147,13 @@ compumas-sistema/
     disponible, necesita}]`, y la pantalla ofrece corregir la existencia ahí
     mismo y reintenta. El bloqueo protege el dato sin dejar a José Carlos
     atorado cuando lo que estaba mal era el inventario.
-  - **El costo unitario se copia a la línea**, no se lee del inventario al
-    mostrar. Si un repuesto sube de precio, los meses ya cerrados no pueden
+  - **El costo y el precio se copian a la línea**, no se leen del inventario al
+    mostrar. Si un repuesto cambia de precio, los meses ya cerrados no pueden
     cambiar solos.
+  - **El precio sale del catálogo pero se puede ajustar en el trabajo.** Al
+    agregar la parte se copia su `precio_venta`; si la pantalla manda un
+    `precio_unitario` propio, ese manda y el catálogo no se toca — a veces se
+    le hace precio especial a un cliente.
 - Una parte que ya se usó en algún trabajo **no se puede eliminar** del
   inventario: se llevaría el historial de qué lleva puesto ese equipo. Se
   deja la existencia en cero.
@@ -251,7 +261,7 @@ probaron.
 - `PUT /api/categorias_equipo/<id>/plantilla` → reemplaza la lista completa de campos
 - `POST /api/{clientes,equipos}/<id>/baja` y `/reactivar` → baja lógica, nunca DELETE
 - `POST /api/trabajos/<id>/pagar` y `/pendiente` → cambiar estado de cobro
-- `GET /api/reportes/mensual?mes=AAAA-MM` → ingresos, terceros, materiales, ganancia neta, reparto por persona y detalle de terceros del mes
+- `GET /api/reportes/mensual?mes=AAAA-MM` → ingresos (con el desglose de cuánto fue servicio y cuánto venta de repuestos), terceros, materiales, ganancia neta, reparto por persona y detalle de terceros del mes
 - `POST /api/respaldo` → copia la base a `respaldos/`; `GET` lista las copias
 - `POST /api/trabajos/<id>/revisado` → quita la marca de editado-después-de-cobrado
 

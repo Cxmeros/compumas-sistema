@@ -60,14 +60,19 @@ def taller(app):
         marca_modelo="Epson L3110",
     )
     servicio = TipoServicio(nombre="Reparación", es_mantenimiento=False)
+    # Costo lo que le costó a Compumás; precio lo que se le cobra al cliente.
     rodillo = InventarioParte(
         nombre="Rodillo de arrastre",
         cantidad_disponible=5,
         cantidad_minima=2,
         costo_unitario="40.00",
+        precio_venta="100.00",
     )
     cable = InventarioParte(
-        nombre="Cable de poder", cantidad_disponible=1, costo_unitario="25.00"
+        nombre="Cable de poder",
+        cantidad_disponible=1,
+        costo_unitario="25.00",
+        precio_venta="60.00",
     )
     persona = Persona(nombre="José Carlos")
     db.session.add_all([equipo, servicio, rodillo, cable, persona])

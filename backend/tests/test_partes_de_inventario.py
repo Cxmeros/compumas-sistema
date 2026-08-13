@@ -29,12 +29,40 @@ def test_usar_partes_descuenta_la_existencia(cliente_http, taller, existencia):
 
     assert respuesta.status_code == 201
     assert existencia(taller["rodillo_id"]) == 3
+    assert respuesta.get_json()["partes"][0]["parte_nombre"] == "Rodillo de arrastre"
+
+
+def test_el_repuesto_se_le_vende_al_cliente(cliente_http, taller):
+    """La parte no es solo un gasto: se cobra. Q300 de servicio más dos
+    rodillos a Q100 son Q500 al cliente, y de ahí se descuentan los Q80 que
+    costaron."""
+    respuesta = crear_trabajo(
+        cliente_http, taller, partes=[{"parte_id": taller["rodillo_id"], "cantidad": 2}]
+    )
 
     datos = respuesta.get_json()
+    assert datos["precio_cobrado"] == 300.0
+    assert datos["venta_partes"] == 200.0
+    assert datos["total_cobrado"] == 500.0
     assert datos["costo_partes"] == 80.0
-    # 300 cobrados - 80 de partes.
-    assert datos["ganancia_neta"] == 220.0
-    assert datos["partes"][0]["parte_nombre"] == "Rodillo de arrastre"
+    assert datos["ganancia_neta"] == 420.0
+
+
+def test_se_puede_hacer_precio_especial_en_un_trabajo(cliente_http, taller):
+    respuesta = crear_trabajo(
+        cliente_http,
+        taller,
+        partes=[
+            {"parte_id": taller["rodillo_id"], "cantidad": 1, "precio_unitario": "75.00"}
+        ],
+    )
+
+    datos = respuesta.get_json()
+    assert datos["partes"][0]["precio_unitario"] == 75.0
+    assert datos["total_cobrado"] == 375.0
+    # El precio del catálogo no se toca por hacerle precio a un cliente.
+    catalogo = cliente_http.get(f"/api/inventario/{taller['rodillo_id']}").get_json()
+    assert catalogo["precio_venta"] == 100.0
 
 
 def test_el_costo_del_material_suelto_se_suma_al_de_las_partes(cliente_http, taller):
@@ -49,7 +77,8 @@ def test_el_costo_del_material_suelto_se_suma_al_de_las_partes(cliente_http, tal
     assert datos["costo_materiales"] == 50.0
     assert datos["costo_partes"] == 40.0
     assert datos["costo_materiales_total"] == 90.0
-    assert datos["ganancia_neta"] == 210.0
+    # 300 de servicio + 100 del rodillo - 50 sueltos - 40 del rodillo.
+    assert datos["ganancia_neta"] == 310.0
 
 
 def test_sin_existencia_no_deja_guardar(cliente_http, taller, existencia):
@@ -120,21 +149,23 @@ def test_borrar_el_trabajo_devuelve_las_partes(cliente_http, taller, existencia)
     assert existencia(taller["rodillo_id"]) == 5
 
 
-def test_el_costo_queda_congelado_al_dia_que_se_uso(cliente_http, taller):
-    """Si el repuesto sube de precio, el trabajo viejo tiene que seguir
-    mostrando lo que costó ese día: si no, cambiarían solos los números de un
-    mes ya cerrado."""
+def test_el_costo_y_el_precio_quedan_congelados_al_dia_que_se_uso(cliente_http, taller):
+    """Si el repuesto cambia de precio, el trabajo viejo tiene que seguir
+    mostrando lo de ese día: si no, cambiarían solos los números de un mes ya
+    cerrado."""
     creado = crear_trabajo(
         cliente_http, taller, partes=[{"parte_id": taller["rodillo_id"], "cantidad": 1}]
     ).get_json()
 
     cliente_http.put(
-        f"/api/inventario/{taller['rodillo_id']}", json={"costo_unitario": "90.00"}
+        f"/api/inventario/{taller['rodillo_id']}",
+        json={"costo_unitario": "90.00", "precio_venta": "180.00"},
     )
 
     trabajo = cliente_http.get(f"/api/trabajos/{creado['id']}").get_json()
     assert trabajo["partes"][0]["costo_unitario"] == 40.0
-    assert trabajo["costo_partes"] == 40.0
+    assert trabajo["partes"][0]["precio_unitario"] == 100.0
+    assert trabajo["total_cobrado"] == 400.0
 
 
 def test_avisa_cuando_la_existencia_queda_en_el_minimo(cliente_http, taller):
@@ -182,10 +213,29 @@ def test_las_partes_cuentan_en_el_reporte_del_mes(cliente_http, taller):
 
     reporte = cliente_http.get("/api/reportes/mensual?mes=2026-08").get_json()
 
+    # Entró el servicio y la venta de los dos rodillos.
+    assert reporte["ingresos_servicios"] == 300.0
+    assert reporte["ingresos_partes"] == 200.0
+    assert reporte["ingresos"] == 500.0
     assert reporte["costo_partes"] == 80.0
     assert reporte["costo_materiales_sueltos"] == 10.0
     assert reporte["costo_materiales"] == 90.0
-    assert reporte["ganancia_neta"] == 210.0
+    # Lo que dejaron los repuestos por su lado: 200 vendidos - 80 de costo.
+    assert reporte["ganancia_partes"] == 120.0
+    assert reporte["ganancia_neta"] == 410.0
+
+
+def test_el_dashboard_cobra_tambien_los_repuestos(cliente_http, taller):
+    crear_trabajo(
+        cliente_http,
+        taller,
+        partes=[{"parte_id": taller["rodillo_id"], "cantidad": 1}],
+        estado_pago="pendiente",
+    )
+
+    tablero = cliente_http.get("/api/dashboard").get_json()
+
+    assert tablero["total_por_cobrar"] == 400.0
 
 
 def test_cambiar_las_partes_de_un_trabajo_cobrado_deja_marca(cliente_http, taller):
@@ -214,7 +264,39 @@ def test_guardar_sin_tocar_nada_no_deja_marca(cliente_http, taller):
 
     respuesta = cliente_http.put(
         f"/api/trabajos/{creado['id']}",
-        json={"partes": [{"parte_id": taller["rodillo_id"], "cantidad": 1}]},
+        json={
+            "partes": [
+                {
+                    "parte_id": taller["rodillo_id"],
+                    "cantidad": 1,
+                    "precio_unitario": "100.00",
+                }
+            ]
+        },
     )
 
     assert respuesta.get_json()["editado_despues_de_pago"] is False
+
+
+def test_cambiar_el_precio_de_un_repuesto_ya_cobrado_deja_marca(cliente_http, taller):
+    creado = crear_trabajo(
+        cliente_http,
+        taller,
+        partes=[{"parte_id": taller["rodillo_id"], "cantidad": 1}],
+        estado_pago="pagado",
+    ).get_json()
+
+    respuesta = cliente_http.put(
+        f"/api/trabajos/{creado['id']}",
+        json={
+            "partes": [
+                {
+                    "parte_id": taller["rodillo_id"],
+                    "cantidad": 1,
+                    "precio_unitario": "150.00",
+                }
+            ]
+        },
+    )
+
+    assert respuesta.get_json()["editado_despues_de_pago"] is True

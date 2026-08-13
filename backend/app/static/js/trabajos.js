@@ -21,7 +21,7 @@ async function cargarTrabajos() {
     }
 
     const cobrables = trabajos.filter(t => !t.es_garantia);
-    const cobrado = cobrables.reduce((s, t) => s + Number(t.precio_cobrado || 0), 0);
+    const cobrado = cobrables.reduce((s, t) => s + Number(t.total_cobrado || 0), 0);
     const ganancia = cobrables.reduce((s, t) => s + Number(t.ganancia_neta || 0), 0);
 
     cuerpo.innerHTML = trabajos.map(t => `
@@ -30,7 +30,7 @@ async function cargarTrabajos() {
             <td><a href="/equipos/${t.equipo_id}">${badgeCodigo(t.equipo_codigo)}</a></td>
             <td class="text-sm">${oGuion(t.cliente_nombre)}</td>
             <td class="text-sm">${oGuion(t.tipo_servicio_nombre)}</td>
-            <td class="cifra text-right whitespace-nowrap">${quetzales(t.precio_cobrado)}</td>
+            <td class="cifra text-right whitespace-nowrap">${quetzales(t.total_cobrado)}</td>
             <td class="cifra text-right whitespace-nowrap">${quetzales(t.ganancia_neta)}</td>
             <td>${estadoPagoHtml(t)}</td>
             <td class="text-right whitespace-nowrap">

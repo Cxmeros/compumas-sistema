@@ -10,14 +10,14 @@ async function cargarInventario() {
     const respuesta = await api('GET', '/api/inventario?' + parametros.toString());
     const cuerpo = $('#tabla-inventario');
     if (!respuesta.ok) {
-        cuerpo.innerHTML = filaVacia(7, 'No se pudo cargar el inventario.');
+        cuerpo.innerHTML = filaVacia(8, 'No se pudo cargar el inventario.');
         return;
     }
 
     const partes = respuesta.datos;
     if (!partes.length) {
         cuerpo.innerHTML = filaVacia(
-            7,
+            8,
             busqueda ? 'Ninguna parte coincide con esa búsqueda.' : 'El inventario está vacío.'
         );
         $('#total-inventario').textContent = '';
@@ -38,6 +38,10 @@ async function cargarInventario() {
             <td class="cifra text-right text-gray-500">
                 ${p.cantidad_minima ? p.cantidad_minima : '—'}</td>
             <td class="cifra text-right whitespace-nowrap">${quetzales(p.costo_unitario)}</td>
+            <td class="cifra text-right whitespace-nowrap">
+                ${p.precio_venta
+                    ? quetzales(p.precio_venta)
+                    : '<span class="insignia-ambar">Sin precio</span>'}</td>
             <td class="cifra text-right whitespace-nowrap text-gray-500">
                 ${quetzales(p.cantidad_disponible * p.costo_unitario)}</td>
             <td class="text-right whitespace-nowrap">
@@ -48,7 +52,7 @@ async function cargarInventario() {
             </td>
         </tr>`).join('') + `
         <tr class="fila-total">
-            <td colspan="5" class="text-sm text-gray-500">${partes.length} parte(s) registradas</td>
+            <td colspan="6" class="text-sm text-gray-500">${partes.length} parte(s) registradas</td>
             <td class="text-right whitespace-nowrap">${quetzales(total)}</td>
             <td></td>
         </tr>`;
@@ -72,6 +76,7 @@ function abrirFormulario(parte) {
     formulario.elements.cantidad_disponible.value = parte ? parte.cantidad_disponible : '';
     formulario.elements.cantidad_minima.value = parte ? parte.cantidad_minima : '';
     formulario.elements.costo_unitario.value = parte ? parte.costo_unitario : '';
+    formulario.elements.precio_venta.value = parte ? parte.precio_venta : '';
     $('#titulo-form').textContent = parte ? `Editando ${parte.nombre}` : 'Nueva parte';
     formulario.elements.nombre.focus();
 }
@@ -90,6 +95,7 @@ async function guardarParte(evento) {
     datos.cantidad_disponible = datos.cantidad_disponible || 0;
     datos.cantidad_minima = datos.cantidad_minima || 0;
     datos.costo_unitario = datos.costo_unitario || 0;
+    datos.precio_venta = datos.precio_venta || 0;
 
     const respuesta = id
         ? await api('PUT', `/api/inventario/${id}`, datos)

@@ -161,7 +161,11 @@ def resumen_mensual(anio, mes):
     )
     cobrables = [t for t in trabajos if not t.es_garantia]
 
-    ingresos = sum((t.precio_cobrado or CERO for t in cobrables), CERO)
+    # Lo cobrado al cliente es el servicio más los repuestos que se le
+    # vendieron: `precio_cobrado` por sí solo se quedaría corto.
+    ingresos = sum((t.total_cobrado for t in cobrables), CERO)
+    servicios = sum((t.precio_cobrado or CERO for t in cobrables), CERO)
+    venta_partes = sum((t.venta_partes for t in cobrables), CERO)
     terceros = sum((t.costo_terceros or CERO for t in cobrables), CERO)
     # El material se reporta junto —es lo que salió de la bolsa— pero se
     # desglosa: una parte se compró suelta para el trabajo y la otra salió de
@@ -172,7 +176,7 @@ def resumen_mensual(anio, mes):
     ganancia = ingresos - terceros - materiales
 
     por_cobrar = sum(
-        (t.precio_cobrado or CERO for t in cobrables if t.estado_pago == ESTADO_PENDIENTE),
+        (t.total_cobrado for t in cobrables if t.estado_pago == ESTADO_PENDIENTE),
         CERO,
     )
 
@@ -213,6 +217,10 @@ def resumen_mensual(anio, mes):
         "anio": anio,
         "numero_mes": mes,
         "ingresos": float(ingresos),
+        # De dónde vino lo cobrado: el servicio en sí, y el repuesto vendido.
+        "ingresos_servicios": float(servicios),
+        "ingresos_partes": float(venta_partes),
+        "ganancia_partes": float(venta_partes - partes),
         "costo_terceros": float(terceros),
         "costo_materiales": float(materiales),
         "costo_materiales_sueltos": float(sueltos),

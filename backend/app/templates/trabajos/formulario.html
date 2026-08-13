@@ -105,9 +105,10 @@
         <div class="p-5">
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
-                    <label class="campo-etiqueta" for="campo-precio">Precio cobrado</label>
+                    <label class="campo-etiqueta" for="campo-precio">Precio del servicio</label>
                     <input class="campo" id="campo-precio" type="number" step="0.01" min="0"
                            inputmode="decimal" placeholder="0.00">
+                    <p class="campo-ayuda">Sin los repuestos: esos se suman de arriba.</p>
                 </div>
                 <div>
                     <label class="campo-etiqueta" for="campo-materiales">Otros materiales</label>
@@ -128,6 +129,23 @@
                 </div>
             </div>
 
+            <dl class="mt-5 pt-5 border-t border-gray-200 flex flex-col gap-1.5
+                       sm:max-w-sm text-sm" id="desglose-cobro">
+                <div class="flex justify-between gap-4">
+                    <dt class="text-gray-600">Servicio</dt>
+                    <dd class="cifra" id="linea-servicio">Q 0.00</dd>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <dt class="text-gray-600">Repuestos</dt>
+                    <dd class="cifra" id="linea-repuestos">Q 0.00</dd>
+                </div>
+                <div class="flex justify-between gap-4 pt-1.5 border-t border-gray-200
+                            font-semibold text-gray-900">
+                    <dt>Se le cobra al cliente</dt>
+                    <dd class="cifra" id="linea-total">Q 0.00</dd>
+                </div>
+            </dl>
+
             <div class="flex flex-wrap items-center justify-between gap-5 mt-5 pt-5
                         border-t border-gray-200">
                 <div class="flex flex-wrap gap-x-6 gap-y-2">
@@ -146,7 +164,6 @@
                     <p class="text-sm text-gray-500">Ganancia neta</p>
                     <p class="cifra text-2xl font-bold text-gray-900 mt-0.5"
                        id="ganancia-neta">Q 0.00</p>
-                    <p class="text-sm text-gray-500 mt-0.5 hidden" id="nota-partes"></p>
                 </div>
             </div>
             <p class="text-sm text-gray-600 mt-3 hidden" id="nota-garantia">

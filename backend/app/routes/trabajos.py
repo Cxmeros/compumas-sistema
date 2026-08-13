@@ -95,10 +95,10 @@ def _avisos_del_reparto(trabajo):
     """El reparto no se bloquea nunca: solo se avisa. José Carlos decide."""
     avisos = []
     total = trabajo.total_repartido
-    if total > (trabajo.precio_cobrado or CERO):
+    if total > trabajo.total_cobrado:
         avisos.append(
-            f"El reparto suma Q{total} y el precio cobrado es "
-            f"Q{trabajo.precio_cobrado or CERO}. Se guardó de todos modos."
+            f"El reparto suma Q{total} y lo cobrado al cliente es "
+            f"Q{trabajo.total_cobrado}. Se guardó de todos modos."
         )
     elif total > trabajo.ganancia_neta:
         avisos.append(
@@ -118,8 +118,11 @@ def _aplicar_distribucion(trabajo, repartos):
 
 
 def _leer_partes(datos):
-    """Lee las partes de inventario usadas. Devuelve una lista de
-    (parte_id, cantidad)."""
+    """Lee las partes de inventario usadas.
+
+    Devuelve una lista de (parte_id, cantidad, precio_unitario), donde el
+    precio puede venir como FALTA: entonces manda el del catálogo.
+    """
     if "partes" not in datos:
         return FALTA
     lista = datos["partes"]
@@ -152,7 +155,9 @@ def _leer_partes(datos):
                 f"Falta decir cuántas unidades de {parte.nombre} se usaron. "
                 "Si no se usó ninguna, quítela de la lista."
             )
-        lineas.append((parte_id, cantidad))
+
+        precio = dinero(fila, "precio_unitario", "el precio de la parte")
+        lineas.append((parte_id, cantidad, precio))
     return lineas
 
 
@@ -187,10 +192,10 @@ def _aplicar_partes(trabajo, lineas):
     no se había usado tiene que reponer la existencia, no dejarla perdida.
     """
     antes = {p.parte_id: p for p in trabajo.partes}
-    ahora = dict(lineas)
+    ahora = {parte_id: (cantidad, precio) for parte_id, cantidad, precio in lineas}
 
     faltantes = []
-    for parte_id, cantidad in ahora.items():
+    for parte_id, (cantidad, _precio) in ahora.items():
         linea = antes.get(parte_id)
         pedidas = cantidad - (linea.cantidad if linea else 0)
         if pedidas <= 0:
@@ -210,23 +215,31 @@ def _aplicar_partes(trabajo, lineas):
     for parte_id in set(antes) | set(ahora):
         parte = db.session.get(InventarioParte, parte_id)
         usadas_antes = antes[parte_id].cantidad if parte_id in antes else 0
-        parte.cantidad_disponible -= ahora.get(parte_id, 0) - usadas_antes
+        pedidas_ahora = ahora[parte_id][0] if parte_id in ahora else 0
+        parte.cantidad_disponible -= pedidas_ahora - usadas_antes
 
     for parte_id, linea in antes.items():
         if parte_id not in ahora:
             trabajo.partes.remove(linea)
 
-    for parte_id, cantidad in ahora.items():
+    for parte_id, (cantidad, precio) in ahora.items():
+        parte = db.session.get(InventarioParte, parte_id)
         if parte_id in antes:
-            # La línea que ya existía conserva el costo con el que se guardó.
+            # La línea que ya existía conserva el costo con el que se guardó;
+            # el precio solo cambia si la pantalla mandó uno nuevo.
             antes[parte_id].cantidad = cantidad
+            if precio is not FALTA:
+                antes[parte_id].precio_unitario = precio
         else:
-            parte = db.session.get(InventarioParte, parte_id)
             trabajo.partes.append(
                 TrabajoParte(
                     parte_id=parte_id,
                     cantidad=cantidad,
                     costo_unitario=parte.costo_unitario or CERO,
+                    # Sin precio explícito manda el del catálogo.
+                    precio_unitario=(
+                        parte.precio_venta or CERO if precio is FALTA else precio
+                    ),
                 )
             )
 
@@ -350,8 +363,9 @@ def _foto_de_cifras(trabajo):
     return (
         {campo: getattr(trabajo, campo) for campo in CAMPOS_SENSIBLES},
         sorted((d.persona_id, d.monto) for d in trabajo.distribucion),
-        # Las partes usadas también mueven la ganancia del mes.
-        sorted((p.parte_id, p.cantidad) for p in trabajo.partes),
+        # Las partes usadas también mueven la ganancia del mes: lo que
+        # costaron y lo que se cobró por ellas.
+        sorted((p.parte_id, p.cantidad, p.precio_unitario) for p in trabajo.partes),
     )
 
 

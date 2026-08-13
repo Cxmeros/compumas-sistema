@@ -26,7 +26,7 @@ def resumen():
     # Un trabajo en garantía aparece en la lista para no perderlo de vista,
     # pero no suma al total por cobrar: no hay nada que cobrar ahí.
     total_por_cobrar = sum(
-        (t.precio_cobrado or CERO for t in pendientes if not t.es_garantia), CERO
+        (t.total_cobrado for t in pendientes if not t.es_garantia), CERO
     )
 
     ultimos = (

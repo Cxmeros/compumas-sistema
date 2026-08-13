@@ -90,8 +90,14 @@ function pintarPartesDisponibles() {
     select.value = elegida;
 }
 
-function totalPartes() {
+/* Lo que las partes le costaron a Compumás. */
+function costoPartes() {
     return partesUsadas.reduce((suma, p) => suma + p.costo_unitario * p.cantidad, 0);
+}
+
+/* Lo que se le cobra al cliente por ellas. */
+function ventaPartes() {
+    return partesUsadas.reduce((suma, p) => suma + p.precio_unitario * p.cantidad, 0);
 }
 
 function pintarPartesUsadas() {
@@ -109,9 +115,10 @@ function pintarPartesUsadas() {
                 <thead>
                     <tr>
                         <th class="columna-ancha">Parte</th>
-                        <th>Cantidad</th>
-                        <th>Costo c/u</th>
-                        <th>Subtotal</th>
+                        <th class="text-right">Cantidad</th>
+                        <th class="text-right">Costo c/u</th>
+                        <th class="text-right">Precio c/u</th>
+                        <th class="text-right">Se le cobra</th>
                         <th><span class="sr-only">Quitar</span></th>
                     </tr>
                 </thead>
@@ -119,25 +126,56 @@ function pintarPartesUsadas() {
                     ${partesUsadas.map(parte => `
                         <tr>
                             <td class="text-gray-900">${escapar(parte.nombre)}</td>
-                            <td class="cifra">${parte.cantidad}</td>
-                            <td class="cifra">${quetzales(parte.costo_unitario)}</td>
-                            <td class="cifra">${quetzales(parte.costo_unitario * parte.cantidad)}</td>
+                            <td class="cifra text-right">${parte.cantidad}</td>
+                            <td class="cifra text-right text-gray-500">
+                                ${quetzales(parte.costo_unitario)}</td>
+                            <td class="text-right">
+                                <label class="sr-only" for="precio-${parte.parte_id}">
+                                    Precio de ${escapar(parte.nombre)}</label>
+                                <input class="campo cifra text-right w-28 ml-auto"
+                                       id="precio-${parte.parte_id}" type="number"
+                                       min="0" step="0.01" inputmode="decimal"
+                                       value="${parte.precio_unitario}"
+                                       data-precio="${parte.parte_id}">
+                            </td>
+                            <td class="cifra text-right">
+                                ${quetzales(parte.precio_unitario * parte.cantidad)}</td>
                             <td class="text-right">
                                 <button type="button" class="boton-suave boton-fila"
                                         data-quitar="${parte.parte_id}">Quitar</button>
                             </td>
                         </tr>`).join('')}
                     <tr class="fila-total">
-                        <td colspan="3">Total en partes</td>
-                        <td class="cifra">${quetzales(totalPartes())}</td>
+                        <td colspan="2">Repuestos</td>
+                        <td class="cifra text-right">${quetzales(costoPartes())}</td>
+                        <td></td>
+                        <td class="cifra text-right">${quetzales(ventaPartes())}</td>
                         <td></td>
                     </tr>
                 </tbody>
             </table>
-        </div>`;
+        </div>
+        <p class="campo-ayuda">
+            El precio sale del inventario. Si a este cliente se le hizo otro precio,
+            cámbielo aquí: solo afecta a este trabajo.
+        </p>`;
 
     for (const boton of caja.querySelectorAll('[data-quitar]')) {
         boton.addEventListener('click', () => quitarParte(Number(boton.dataset.quitar)));
+    }
+    // El precio se escribe sin volver a dibujar la tabla, para no perder el
+    // cursor a media cifra; solo se actualizan los totales.
+    for (const entrada of caja.querySelectorAll('[data-precio]')) {
+        entrada.addEventListener('input', () => {
+            const parte = partesUsadas.find(
+                p => p.parte_id === Number(entrada.dataset.precio));
+            parte.precio_unitario = numero(entrada);
+            entrada.closest('tr').querySelector('td:nth-child(5)').textContent =
+                quetzales(parte.precio_unitario * parte.cantidad);
+            caja.querySelector('.fila-total td:nth-child(5)').textContent =
+                quetzales(ventaPartes());
+            recalcular();
+        });
     }
     recalcular();
 }
@@ -166,7 +204,13 @@ function agregarParte() {
             nombre: parte.nombre,
             cantidad,
             costo_unitario: parte.costo_unitario,
+            precio_unitario: parte.precio_venta,
         });
+        if (!parte.precio_venta) {
+            avisar(`${parte.nombre} no tiene precio de venta en el inventario. ` +
+                   'Escríbalo en la columna «Precio c/u» o se le va gratis al cliente.',
+                   'aviso');
+        }
     }
 
     $('#select-parte').value = '';
@@ -290,14 +334,19 @@ async function corregirExistencia(faltantes) {
 }
 
 function recalcular() {
-    const precio = numero($('#campo-precio'));
-    const terceros = numero($('#campo-terceros'));
-    const materiales = numero($('#campo-materiales')) + totalPartes();
-    const ganancia = precio - terceros - materiales;
+    const servicio = numero($('#campo-precio'));
+    const repuestos = ventaPartes();
+    const cobrado = servicio + repuestos;
 
-    const notaPartes = $('#nota-partes');
-    notaPartes.classList.toggle('hidden', totalPartes() === 0);
-    notaPartes.textContent = `Incluye ${quetzales(totalPartes())} en partes`;
+    const terceros = numero($('#campo-terceros'));
+    const materiales = numero($('#campo-materiales')) + costoPartes();
+    const ganancia = cobrado - terceros - materiales;
+
+    $('#linea-servicio').textContent = quetzales(servicio);
+    $('#linea-repuestos').textContent = quetzales(repuestos);
+    $('#linea-total').textContent = quetzales(cobrado);
+    // Sin repuestos el desglose diría tres veces el mismo número.
+    $('#desglose-cobro').classList.toggle('hidden', repuestos === 0);
 
     const gananciaTexto = $('#ganancia-neta');
     gananciaTexto.textContent = quetzales(ganancia);
@@ -315,7 +364,7 @@ function recalcular() {
         return;
     }
     // Se avisa, nunca se bloquea: la decisión es de José Carlos.
-    const excede = repartido > precio || repartido > ganancia;
+    const excede = repartido > cobrado || repartido > ganancia;
     resumen.textContent =
         `Repartido ${quetzales(repartido)} de ${quetzales(ganancia)} de ganancia` +
         (excede ? ' — es más de lo que quedó' : '');
@@ -429,12 +478,13 @@ async function cargarTrabajoExistente() {
         if (entrada) entrada.value = linea.monto;
     }
 
-    // Con el costo que tenían el día que se usaron, no el de hoy.
+    // Con el costo y el precio que tenían el día que se usaron, no los de hoy.
     partesUsadas = (trabajo.partes || []).map(p => ({
         parte_id: p.parte_id,
         nombre: p.parte_nombre,
         cantidad: p.cantidad,
         costo_unitario: p.costo_unitario,
+        precio_unitario: p.precio_unitario,
     }));
     pintarPartesUsadas();
 
@@ -480,7 +530,11 @@ async function guardarTrabajo(evento) {
         estado_pago: $('#campo-pagado').checked ? 'pagado' : 'pendiente',
         es_garantia: $('#campo-garantia').checked,
         distribucion,
-        partes: partesUsadas.map(p => ({ parte_id: p.parte_id, cantidad: p.cantidad })),
+        partes: partesUsadas.map(p => ({
+            parte_id: p.parte_id,
+            cantidad: p.cantidad,
+            precio_unitario: p.precio_unitario,
+        })),
     };
 
     const boton = $('#btn-guardar');

@@ -76,7 +76,7 @@ function pintarEditados(trabajos) {
             <span class="text-sm text-gray-900">${escapar(t.tipo_servicio_nombre || '')}</span>
             <span class="text-sm text-gray-500">${fechaLegible(t.fecha)}</span>
             <span class="ml-auto flex items-center gap-3">
-                <span class="cifra text-sm text-gray-900">${quetzales(t.precio_cobrado)}</span>
+                <span class="cifra text-sm text-gray-900">${quetzales(t.total_cobrado)}</span>
                 <a href="/trabajos/${t.id}/editar" class="boton-suave boton-fila">Revisar</a>
             </span>
         </li>`).join('');
@@ -96,7 +96,7 @@ function pintarPendientes(trabajos, total) {
             <td>${oGuion(t.cliente_nombre)}</td>
             <td>${oGuion(t.tipo_servicio_nombre)}</td>
             <td class="cifra text-right font-medium text-gray-900 whitespace-nowrap">
-                ${quetzales(t.precio_cobrado)}</td>
+                ${quetzales(t.total_cobrado)}</td>
             <td class="text-right">
                 ${t.es_garantia
                     ? '<span class="insignia-gris">Garantía</span>'

@@ -27,6 +27,12 @@ async function cargarReporte(mes) {
 
     document.title = `Ganancia de ${nombreDelMes(d.mes)} · Compumás`;
     $('#fila-ingresos').textContent = quetzales(d.ingresos);
+    // Cuánto de lo que entró fue por vender repuestos, que es otro negocio
+    // distinto al del servicio.
+    $('#detalle-ingresos').textContent = d.ingresos_partes
+        ? `${quetzales(d.ingresos_partes)} en repuestos, que dejaron ` +
+          `${quetzales(d.ganancia_partes)}`
+        : '';
     $('#fila-terceros').textContent = quetzales(d.costo_terceros);
     $('#fila-materiales').textContent = quetzales(d.costo_materiales);
     // El desglose solo aparece si dice algo nuevo: cuando todo salió del
