@@ -49,11 +49,15 @@ proyecto — no hay otros documentos externos que consultar.
 compumas-sistema/
 ├── CLAUDE.md                  # este archivo
 ├── Compumas.bat               # lanzador de doble clic para José Carlos
+├── preparar_distribucion.ps1  # arma backend/python/ para copiar a otra PC
 ├── .claude/
 │   └── skills/
 │       └── hallmark/          # skill de diseño anti-AI-slop (ver sección abajo)
 └── backend/
     ├── venv/                  # entorno virtual, no se sube a git
+    ├── python/                # Python embebido de la distribución, no va a git
+    ├── tests/                 # pytest, se corren desde backend/
+    ├── requirements-dev.txt   # lo anterior + pytest, solo para desarrollo
     ├── tailwindcss.exe        # herramienta de desarrollo, no se distribuye
     │                          # (v4: la config vive en input.css, no hay
     │                          #  tailwind.config.js)
@@ -99,7 +103,8 @@ compumas-sistema/
 | `plantilla_campos` | id, categoria_id (FK), nombre_campo, tipo_dato, orden — define qué campos le tocan a cada categoría |
 | `equipos` | id, codigo_unico, sucursal_id (FK), categoria_id (FK), marca_modelo, ubicacion, estado (activo/dado_de_baja), especificaciones (JSON, según la plantilla de su categoría), intervalo_mantenimiento_meses (nullable) |
 | `tipos_servicio` | id, nombre, es_mantenimiento (bool) — catálogo editable (mantenimiento preventivo, correctivo, reparación, instalación de programas, instalación de SO, venta de equipo, instalación de cable de red...) |
-| `trabajos` | id, equipo_id (FK), tipo_servicio_id (FK), fecha, descripcion, precio_cobrado, costo_terceros, tercero_nombre (nullable), costo_materiales, estado_pago (pagado/pendiente), es_garantia (bool), editado_despues_de_pago (bool) |
+| `trabajos` | id, equipo_id (FK), tipo_servicio_id (FK), fecha, descripcion, precio_cobrado, costo_terceros, tercero_nombre (nullable), costo_materiales (**solo el material comprado suelto** — lo del inventario va en `trabajo_partes`), estado_pago (pagado/pendiente), es_garantia (bool), editado_despues_de_pago (bool) |
+| `trabajo_partes` | id, trabajo_id (FK), parte_id (FK a `inventario_partes`), cantidad, costo_unitario (**copia** del costo del día que se usó, no una lectura del inventario) |
 | `personas` | id, nombre — catálogo de quienes reciben parte de la ganancia (hoy: José Carlos y Jonathan; ampliable) |
 | `distribucion_ganancia` | id, trabajo_id (FK), persona_id (FK), monto |
 | `inventario_partes` | id, nombre, categoria, cantidad_disponible, cantidad_minima, costo_unitario |
@@ -119,8 +124,29 @@ compumas-sistema/
   varias tiendas existe y no se perdió.
 - El código único de equipo (`CM-0001`, `CM-0002`...) se genera automático,
   nunca lo escribe el usuario a mano, y nunca se repite (`unique=True`).
-- `ganancia_neta` de un trabajo = `precio_cobrado - costo_terceros - costo_materiales`.
-  No se guarda en la base, se calcula al vuelo.
+- `ganancia_neta` de un trabajo =
+  `precio_cobrado - costo_terceros - costo_materiales - costo_partes`, donde
+  `costo_partes` es la suma de `cantidad × costo_unitario` de sus
+  `trabajo_partes`. No se guarda en la base, se calcula al vuelo.
+- **Partes del inventario en un trabajo.** Las partes que se le ponen a un
+  equipo salen del inventario y se descuentan de `cantidad_disponible` al
+  guardar. Tres reglas que no se rompen:
+  - **Se trabaja por diferencia, nunca descontando de cero.** Editar un
+    trabajo devuelve al inventario lo que se le quita, y borrarlo devuelve
+    todo (`_aplicar_partes` y `_devolver_partes_al_inventario` en
+    `routes/trabajos.py`). Sin esto, la primera corrección descuadra la bodega.
+  - **Sin existencia no se guarda** — es lo único que bloquea en vez de
+    avisar, porque un inventario que deja seguir de largo es un número
+    decorativo. La respuesta es un `409` con `faltantes: [{parte_id, nombre,
+    disponible, necesita}]`, y la pantalla ofrece corregir la existencia ahí
+    mismo y reintenta. El bloqueo protege el dato sin dejar a José Carlos
+    atorado cuando lo que estaba mal era el inventario.
+  - **El costo unitario se copia a la línea**, no se lee del inventario al
+    mostrar. Si un repuesto sube de precio, los meses ya cerrados no pueden
+    cambiar solos.
+- Una parte que ya se usó en algún trabajo **no se puede eliminar** del
+  inventario: se llevaría el historial de qué lleva puesto ese equipo. Se
+  deja la existencia en cero.
 - Si `es_garantia = True`, el trabajo no cuenta como ingreso en los reportes,
   pero sí queda en el historial del equipo.
 - La categoría de un equipo determina sus campos (`plantilla_campos`) — el
@@ -209,8 +235,10 @@ Los catálogos se editan desde **Ajustes**, en el menú lateral: José Carlos
 puede agregar un tipo de servicio o cambiar los campos de una categoría sin
 depender de Jonathan. El seed solo los siembra la primera vez.
 
-**Instalación en la PC de José Carlos:** usar `requirements.lock.txt`
-(versiones fijas, las que se probaron) en vez de `requirements.txt`.
+**Instalación en la PC de José Carlos:** no se instala nada — se copia la
+carpeta con el Python embebido adentro (ver «Empaquetado» al final). Las
+versiones que se llevan son las de `requirements.lock.txt`, las que se
+probaron.
 
 **Endpoints necesarios** (Blueprints por módulo en `app/routes/`):
 - CRUD completo (listar, ver uno, crear, editar, dar de baja) para:
@@ -228,7 +256,10 @@ depender de Jonathan. El seed solo los siembra la primera vez.
 - `POST /api/trabajos/<id>/revisado` → quita la marca de editado-después-de-cobrado
 
 **Convenciones de la API:**
-- Errores: `{"error": "mensaje en español"}` con 400, 404, 405 o 409.
+- Errores: `{"error": "mensaje en español"}` con 400, 404, 405 o 409. El 409
+  es `Conflicto` en `routes/_comun.py`: el dato está bien escrito pero choca
+  con el estado del sistema, y puede llevar datos extra junto al mensaje para
+  que la pantalla ofrezca la corrección (así funciona la falta de existencia).
 - Avisos que no bloquean (ej. reparto que excede la ganancia): el objeto
   guardado más `"avisos": [...]` en la misma respuesta.
 - `PUT` es actualización parcial: el campo que no viene en el JSON no se toca.
@@ -446,21 +477,58 @@ José Carlos sin poder trabajar.
 El respaldo va en `run.py` y no en `create_app` a propósito: así ocurre cuando
 José Carlos abre el sistema, y no en cada `flask db upgrade` ni en las pruebas.
 
-## Empaquetado final
+## Empaquetado y cómo llega a la PC de José Carlos
 
-La meta es que José Carlos abra el sistema con doble clic, sin terminal —
-probablemente un `.bat` que active el entorno virtual, levante Flask, y
-abra el navegador, o un `.exe` con PyInstaller más adelante. Por eso: usa
-siempre rutas relativas (nunca `C:\Users\...` absolutas), y no asumas que
+José Carlos abre el sistema con doble clic en `Compumas.bat`, sin terminal.
+Usa siempre rutas relativas (nunca `C:\Users\...` absolutas) y no asumas que
 el usuario correrá comandos de Python a mano.
+
+**Un `venv` no se puede copiar entre computadoras.** Guarda adentro, en
+`pyvenv.cfg`, la ruta absoluta del Python que lo creó; en otra PC esa ruta no
+existe y el sistema no arranca. Esto ya pasó una vez y hubo que editar el
+`.bat` a mano en la PC de José Carlos.
+
+Por eso la distribución **no usa `venv`**: lleva el Python embebido oficial
+dentro de `backend/python/`, con las librerías ya instaladas. Lo arma
+`preparar_distribucion.ps1` desde la raíz del proyecto:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File preparar_distribucion.ps1
+```
+
+Baja el ZIP de python.org (verificando su huella SHA256), lo descomprime,
+escribe `python312._pth` con las rutas de búsqueda —`..` para llegar a
+`backend/`, más `Lib\site-packages`— e instala `requirements.lock.txt` ahí
+adentro. Al final comprueba que la aplicación levanta con ese Python.
+
+Hecho eso, la carpeta completa se copia a una USB y se pega en cualquier PC
+Windows: sin instalar Python, sin internet, sin tocar ningún archivo.
+`Compumas.bat` usa `backend/python/` si existe y el `venv` si no, así que la
+misma carpeta sirve para desarrollar y para distribuir.
+
+`backend/python/` **no va a git** (son ~48 MB de binarios que se vuelven a
+bajar con el script). Al copiar sobre una instalación existente, **cuidado con
+`backend/instance/compumas.db`**: ahí están los datos y no se debe pisar.
 
 ## Pruebas
 
-Cuando termines un módulo CRUD, verifica que funciona de verdad: corre el
-servidor y prueba los endpoints con `curl` tú mismo (tienes acceso a
-terminal), o escribe pruebas simples con `pytest` para los flujos
-principales. No dependas de "debería funcionar" — confírmalo con una
-ejecución real.
+Hay pruebas con `pytest` en `backend/tests/`. Se corren **desde `backend/`**
+(desde la raíz no encuentra el paquete `app`):
+
+```powershell
+venv\Scripts\python.exe -m pytest tests -q
+```
+
+Usan una base en memoria, así que nunca tocan `instance/compumas.db`.
+`conftest.py` arma un taller mínimo (un cliente con su equipo, un par de
+partes en el inventario) que las pruebas reutilizan.
+
+Cuando termines un módulo, verifica que funciona de verdad: agrega pruebas
+para los flujos principales, y además corre el servidor y pruébalo con `curl`
+o en el navegador. No dependas de "debería funcionar" — confírmalo con una
+ejecución real. Si para probar en el navegador necesitas datos, acuérdate de
+que `instance/compumas.db` es la base de desarrollo: sácale una copia antes y
+restáurala al terminar, para no dejar registros de prueba adentro.
 
 ## Convenciones
 
