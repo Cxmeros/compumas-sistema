@@ -117,6 +117,16 @@ function pintarEspecificaciones(equipo) {
         </div>`).join('');
 }
 
+/* Qué repuestos se le pusieron al equipo ese día. Es media razón para tener
+   el historial: saber qué lleva puesto el equipo, no solo qué se cobró. */
+function partesDelTrabajo(trabajo) {
+    if (!trabajo.partes || !trabajo.partes.length) return '';
+    const lista = trabajo.partes
+        .map(p => `${escapar(p.parte_nombre)} ×${p.cantidad}`)
+        .join(', ');
+    return `<p class="text-xs text-gray-500 mt-1">Partes: ${lista}</p>`;
+}
+
 function pintarHistorial(trabajos) {
     const cuerpo = $('#tabla-historial');
     if (!trabajos.length) {
@@ -129,7 +139,7 @@ function pintarHistorial(trabajos) {
         <tr>
             <td class="cifra text-sm text-gray-500 whitespace-nowrap">${fechaLegible(t.fecha)}</td>
             <td class="text-sm">${oGuion(t.tipo_servicio_nombre)}</td>
-            <td class="text-sm">${oGuion(t.descripcion)}</td>
+            <td class="text-sm">${oGuion(t.descripcion)}${partesDelTrabajo(t)}</td>
             <td class="cifra text-right whitespace-nowrap">${quetzales(t.precio_cobrado)}</td>
             <td class="cifra text-right whitespace-nowrap">${quetzales(t.ganancia_neta)}</td>
             <td>${estadoPagoHtml(t)}</td>

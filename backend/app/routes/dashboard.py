@@ -56,16 +56,16 @@ def resumen():
     return jsonify(
         {
             "trabajos_pendientes": [
-                _con_nombres(t, incluir_distribucion=False) for t in pendientes
+                _con_nombres(t, incluir_detalle=False) for t in pendientes
             ],
             "total_por_cobrar": float(total_por_cobrar),
             "ultimos_trabajos": [
-                _con_nombres(t, incluir_distribucion=False) for t in ultimos
+                _con_nombres(t, incluir_detalle=False) for t in ultimos
             ],
             "mantenimientos": equipos_por_atender(hoy),
             "inventario_bajo": [p.to_dict() for p in partes_bajas],
             "trabajos_editados": [
-                _con_nombres(t, incluir_distribucion=False) for t in editados
+                _con_nombres(t, incluir_detalle=False) for t in editados
             ],
             "mes": mes,
             "resumen": {

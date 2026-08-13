@@ -5,6 +5,11 @@
 
 let todosLosEquipos = [];
 let personas = [];
+/* El inventario tal como está ahora, para saber qué existencia hay al
+   momento de agregar una parte. */
+let inventario = [];
+/* Las partes que lleva este trabajo: { parte_id, nombre, cantidad, costo_unitario }. */
+let partesUsadas = [];
 
 function numero(entrada) {
     const valor = parseFloat(entrada.value);
@@ -12,15 +17,19 @@ function numero(entrada) {
 }
 
 async function cargarListas() {
-    const [respEquipos, respServicios, respPersonas] = await Promise.all([
+    const [respEquipos, respServicios, respPersonas, respInventario] = await Promise.all([
         api('GET', '/api/equipos'),
         api('GET', '/api/tipos_servicio'),
         api('GET', '/api/personas'),
+        api('GET', '/api/inventario'),
     ]);
-    if (!respEquipos.ok || !respServicios.ok || !respPersonas.ok) {
+    if (!respEquipos.ok || !respServicios.ok || !respPersonas.ok || !respInventario.ok) {
         avisar('No se pudieron cargar los datos del formulario.', 'error');
         return;
     }
+
+    inventario = respInventario.datos;
+    pintarPartesDisponibles();
 
     todosLosEquipos = respEquipos.datos;
     pintarEquipos('');
@@ -64,11 +73,231 @@ function pintarEquipos(filtro, equipoElegido) {
     if (equipoElegido) select.value = equipoElegido;
 }
 
+/* --- Partes del inventario ---------------------------------------------- */
+
+function pintarPartesDisponibles() {
+    const select = $('#select-parte');
+    const elegida = select.value;
+    select.innerHTML = '';
+    select.appendChild(new Option(
+        inventario.length
+            ? 'Seleccione una parte…'
+            : 'El inventario está vacío todavía', ''));
+    for (const parte of inventario) {
+        select.appendChild(new Option(
+            `${parte.nombre}  ·  stock ${parte.cantidad_disponible}`, parte.id));
+    }
+    select.value = elegida;
+}
+
+function totalPartes() {
+    return partesUsadas.reduce((suma, p) => suma + p.costo_unitario * p.cantidad, 0);
+}
+
+function pintarPartesUsadas() {
+    const caja = $('#partes-usadas');
+    if (!partesUsadas.length) {
+        caja.innerHTML = `<p class="text-sm text-gray-500">
+            Este trabajo no lleva partes del inventario.</p>`;
+        recalcular();
+        return;
+    }
+
+    caja.innerHTML = `
+        <div class="overflow-x-auto border border-gray-200 rounded-lg">
+            <table class="tabla">
+                <thead>
+                    <tr>
+                        <th class="columna-ancha">Parte</th>
+                        <th>Cantidad</th>
+                        <th>Costo c/u</th>
+                        <th>Subtotal</th>
+                        <th><span class="sr-only">Quitar</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${partesUsadas.map(parte => `
+                        <tr>
+                            <td class="text-gray-900">${escapar(parte.nombre)}</td>
+                            <td class="cifra">${parte.cantidad}</td>
+                            <td class="cifra">${quetzales(parte.costo_unitario)}</td>
+                            <td class="cifra">${quetzales(parte.costo_unitario * parte.cantidad)}</td>
+                            <td class="text-right">
+                                <button type="button" class="boton-suave boton-fila"
+                                        data-quitar="${parte.parte_id}">Quitar</button>
+                            </td>
+                        </tr>`).join('')}
+                    <tr class="fila-total">
+                        <td colspan="3">Total en partes</td>
+                        <td class="cifra">${quetzales(totalPartes())}</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>`;
+
+    for (const boton of caja.querySelectorAll('[data-quitar]')) {
+        boton.addEventListener('click', () => quitarParte(Number(boton.dataset.quitar)));
+    }
+    recalcular();
+}
+
+function agregarParte() {
+    const parteId = Number($('#select-parte').value);
+    if (!parteId) {
+        avisar('Elija primero qué parte se usó.', 'error');
+        return;
+    }
+    const cantidad = Math.trunc(numero($('#campo-cantidad-parte')));
+    if (cantidad < 1) {
+        avisar('La cantidad de la parte tiene que ser de al menos una unidad.', 'error');
+        return;
+    }
+
+    const parte = inventario.find(p => p.id === parteId);
+    const yaEsta = partesUsadas.find(p => p.parte_id === parteId);
+    // La misma parte dos veces es una sola línea con más unidades: así lo
+    // pide el backend y así se lee mejor.
+    if (yaEsta) {
+        yaEsta.cantidad += cantidad;
+    } else {
+        partesUsadas.push({
+            parte_id: parteId,
+            nombre: parte.nombre,
+            cantidad,
+            costo_unitario: parte.costo_unitario,
+        });
+    }
+
+    $('#select-parte').value = '';
+    $('#campo-cantidad-parte').value = 1;
+    limpiarFaltantes();
+    pintarPartesUsadas();
+}
+
+function quitarParte(parteId) {
+    partesUsadas = partesUsadas.filter(p => p.parte_id !== parteId);
+    limpiarFaltantes();
+    pintarPartesUsadas();
+}
+
+/* --- Cuando el inventario no alcanza ------------------------------------ */
+
+function limpiarFaltantes() {
+    $('#faltantes').innerHTML = '';
+}
+
+/* El trabajo no se guarda si no hay existencia. Para no dejar a José Carlos
+   atorado cuando lo que está mal es el inventario y no el trabajo, el aviso
+   trae de una vez con qué corregirlo. */
+function mostrarFaltantes(faltantes) {
+    $('#faltantes').innerHTML = `
+        <div class="mt-4 rounded-lg border border-red-200 bg-red-50 p-4">
+            <p class="text-sm font-medium text-red-800">
+                No hay existencia suficiente para guardar el trabajo.</p>
+            <ul class="mt-2 text-sm text-red-700 list-disc list-inside">
+                ${faltantes.map(f => `<li>${escapar(f.nombre)}: quedan
+                    ${f.disponible} y hacen falta ${f.necesita}</li>`).join('')}
+            </ul>
+            <button type="button" class="boton-suave boton-fila mt-3" id="btn-corregir">
+                Corregir existencia
+            </button>
+        </div>`;
+    $('#btn-corregir').addEventListener('click', () => corregirExistencia(faltantes));
+}
+
+/* Pregunta cuántas unidades hay de verdad en la bodega, lo guarda en el
+   inventario, y reintenta el guardado. */
+async function corregirExistencia(faltantes) {
+    const ventana = document.createElement('dialog');
+    ventana.className = 'ventana';
+    ventana.innerHTML = `
+        <form method="dialog">
+            <div class="ventana-encabezado">
+                <h2 class="font-semibold text-gray-900">Corregir existencia</h2>
+                <button type="button" class="boton-icono" data-cerrar
+                        aria-label="Cerrar">✕</button>
+            </div>
+            <div class="ventana-cuerpo">
+                <p class="text-sm text-gray-600">
+                    Escriba cuántas unidades hay de verdad en la bodega. Se corrige
+                    el inventario y se vuelve a guardar el trabajo.
+                </p>
+                ${faltantes.map((f, i) => `
+                    <div>
+                        <label class="campo-etiqueta" for="existencia-${i}">
+                            ${escapar(f.nombre)}</label>
+                        <input class="campo cifra" id="existencia-${i}" type="number"
+                               min="0" step="1" inputmode="numeric"
+                               value="${f.necesita}" data-parte="${f.parte_id}">
+                        <p class="campo-ayuda">El sistema tiene anotadas
+                            ${f.disponible}.</p>
+                    </div>`).join('')}
+            </div>
+            <div class="ventana-pie">
+                <button type="button" class="boton-suave" data-cerrar>Cancelar</button>
+                <button type="submit" class="boton" data-guardar>
+                    Guardar existencia</button>
+            </div>
+        </form>`;
+    document.body.appendChild(ventana);
+
+    let cerrada = false;
+    const cerrar = () => {
+        if (cerrada) return;
+        cerrada = true;
+        ventana.close();
+        ventana.remove();
+    };
+    for (const boton of ventana.querySelectorAll('[data-cerrar]')) {
+        boton.addEventListener('click', cerrar);
+    }
+    ventana.addEventListener('cancel', (evento) => {
+        evento.preventDefault();
+        cerrar();
+    });
+
+    ventana.querySelector('form').addEventListener('submit', async (evento) => {
+        evento.preventDefault();
+        const boton = ventana.querySelector('[data-guardar]');
+        boton.disabled = true;
+
+        for (const entrada of ventana.querySelectorAll('[data-parte]')) {
+            const respuesta = await api('PUT', `/api/inventario/${entrada.dataset.parte}`,
+                                        { cantidad_disponible: entrada.value || 0 });
+            if (!respuesta.ok) {
+                avisar(mensajeDeError(respuesta, 'No se pudo corregir la existencia.'),
+                       'error');
+                boton.disabled = false;
+                return;
+            }
+        }
+        cerrar();
+
+        const listado = await api('GET', '/api/inventario');
+        if (listado.ok) {
+            inventario = listado.datos;
+            pintarPartesDisponibles();
+        }
+        limpiarFaltantes();
+        avisar('Existencia corregida.');
+        guardarTrabajo();
+    });
+
+    ventana.showModal();
+    const primero = ventana.querySelector('input');
+    if (primero) primero.focus();
+}
+
 function recalcular() {
     const precio = numero($('#campo-precio'));
     const terceros = numero($('#campo-terceros'));
-    const materiales = numero($('#campo-materiales'));
+    const materiales = numero($('#campo-materiales')) + totalPartes();
     const ganancia = precio - terceros - materiales;
+
+    const notaPartes = $('#nota-partes');
+    notaPartes.classList.toggle('hidden', totalPartes() === 0);
+    notaPartes.textContent = `Incluye ${quetzales(totalPartes())} en partes`;
 
     const gananciaTexto = $('#ganancia-neta');
     gananciaTexto.textContent = quetzales(ganancia);
@@ -132,6 +361,7 @@ function irARegistrarEquipo() {
         tercero_nombre: $('#campo-tercero-nombre').value,
         pagado: $('#campo-pagado').checked,
         garantia: $('#campo-garantia').checked,
+        partes: partesUsadas,
         reparto: {},
     };
     for (const entrada of document.querySelectorAll('[data-persona]')) {
@@ -156,6 +386,8 @@ function recuperarBorrador() {
     $('#campo-tercero-nombre').value = borrador.tercero_nombre || '';
     $('#campo-pagado').checked = Boolean(borrador.pagado);
     $('#campo-garantia').checked = Boolean(borrador.garantia);
+    partesUsadas = borrador.partes || [];
+    pintarPartesUsadas();
     for (const [personaId, monto] of Object.entries(borrador.reparto || {})) {
         const entrada = document.querySelector(`[data-persona="${personaId}"]`);
         if (entrada) entrada.value = monto;
@@ -197,6 +429,15 @@ async function cargarTrabajoExistente() {
         if (entrada) entrada.value = linea.monto;
     }
 
+    // Con el costo que tenían el día que se usaron, no el de hoy.
+    partesUsadas = (trabajo.partes || []).map(p => ({
+        parte_id: p.parte_id,
+        nombre: p.parte_nombre,
+        cantidad: p.cantidad,
+        costo_unitario: p.costo_unitario,
+    }));
+    pintarPartesUsadas();
+
     alternarNotaGarantia();
     recalcular();
 }
@@ -209,8 +450,10 @@ function alternarNotaGarantia() {
     if (pagado.disabled) pagado.checked = false;
 }
 
+/* Se llama desde el submit del formulario y también al reintentar después de
+   corregir la existencia, que no trae evento. */
 async function guardarTrabajo(evento) {
-    evento.preventDefault();
+    if (evento) evento.preventDefault();
 
     if (!$('#select-equipo').value) {
         avisar('Falta elegir a qué equipo se le hizo el trabajo.', 'error');
@@ -237,6 +480,7 @@ async function guardarTrabajo(evento) {
         estado_pago: $('#campo-pagado').checked ? 'pagado' : 'pendiente',
         es_garantia: $('#campo-garantia').checked,
         distribucion,
+        partes: partesUsadas.map(p => ({ parte_id: p.parte_id, cantidad: p.cantidad })),
     };
 
     const boton = $('#btn-guardar');
@@ -245,6 +489,14 @@ async function guardarTrabajo(evento) {
         ? await api('PUT', `/api/trabajos/${TRABAJO_ID}`, datos)
         : await api('POST', '/api/trabajos', datos);
     boton.disabled = false;
+
+    // El inventario no alcanzó: no se guardó nada y hay que resolverlo antes
+    // de seguir.
+    if (respuesta.estado === 409 && respuesta.datos && respuesta.datos.faltantes) {
+        mostrarFaltantes(respuesta.datos.faltantes);
+        avisar(respuesta.datos.error, 'error');
+        return;
+    }
 
     if (!respuesta.ok) {
         avisar(mensajeDeError(respuesta, 'No se pudo guardar el trabajo.'), 'error');
@@ -287,6 +539,8 @@ async function eliminarTrabajo() {
 document.addEventListener('DOMContentLoaded', async () => {
     await cargarListas();
 
+    pintarPartesUsadas();
+
     if (TRABAJO_ID) {
         await cargarTrabajoExistente();
     } else {
@@ -307,6 +561,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         $(id).addEventListener('input', recalcular);
     }
     $('#campo-garantia').addEventListener('change', alternarNotaGarantia);
+    $('#btn-agregar-parte').addEventListener('click', agregarParte);
+    // Enter en la cantidad agrega la parte; sin esto enviaría el formulario
+    // entero con la parte todavía sin agregar.
+    $('#campo-cantidad-parte').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            agregarParte();
+        }
+    });
     $('#btn-nuevo-servicio').addEventListener('click', nuevoServicioRapido);
     $('#btn-nuevo-equipo').addEventListener('click', irARegistrarEquipo);
     $('#form-trabajo').addEventListener('submit', guardarTrabajo);

@@ -1,7 +1,11 @@
 venv/
 __pycache__/
 *.pyc
+.pytest_cache/
 instance/
 respaldos/
 .env
 tailwindcss.exe
+# El Python embebido de la distribución: son binarios que se vuelven a bajar
+# con preparar_distribucion.ps1, no código del proyecto.
+python/

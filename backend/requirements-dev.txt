@@ -1,0 +1,4 @@
+# Herramientas que solo se usan en la máquina de Jonathan para desarrollar.
+# NO se instalan en la PC de José Carlos: allá va requirements.lock.txt.
+-r requirements.lock.txt
+pytest

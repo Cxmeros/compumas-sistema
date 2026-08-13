@@ -29,6 +29,15 @@ async function cargarReporte(mes) {
     $('#fila-ingresos').textContent = quetzales(d.ingresos);
     $('#fila-terceros').textContent = quetzales(d.costo_terceros);
     $('#fila-materiales').textContent = quetzales(d.costo_materiales);
+    // El desglose solo aparece si dice algo nuevo: cuando todo salió del
+    // inventario, repetir la cifra de arriba no aporta.
+    let detalle = '';
+    if (d.costo_partes && d.costo_materiales_sueltos) {
+        detalle = `${quetzales(d.costo_partes)} del inventario`;
+    } else if (d.costo_partes) {
+        detalle = 'Todo del inventario';
+    }
+    $('#detalle-materiales').textContent = detalle;
     $('#ganancia-neta').textContent = quetzales(d.ganancia_neta);
 
     pintarReparto(d);

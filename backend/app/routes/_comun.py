@@ -28,6 +28,20 @@ class DatoInvalido(Exception):
         self.mensaje = mensaje
 
 
+class Conflicto(Exception):
+    """Se convierte en una respuesta 409: el dato está bien escrito, pero
+    choca con el estado actual del sistema.
+
+    Los datos extra viajan junto al mensaje para que la pantalla pueda
+    ofrecer la corrección en el momento en vez de solo decir que no.
+    """
+
+    def __init__(self, mensaje, **extra):
+        super().__init__(mensaje)
+        self.mensaje = mensaje
+        self.extra = extra
+
+
 def error(mensaje, codigo=400):
     return jsonify({"error": mensaje}), codigo
 
@@ -180,6 +194,13 @@ def registrar_errores(app):
     def _dato_invalido(exc):
         codigo = 404 if exc.mensaje.startswith("No se encontró") else 400
         return error(exc.mensaje, codigo)
+
+    @app.errorhandler(Conflicto)
+    def _conflicto(exc):
+        # Se deshace lo que la petición alcanzó a tocar: si el inventario no
+        # alcanzaba, no puede quedar media existencia descontada.
+        db.session.rollback()
+        return jsonify({"error": exc.mensaje, **exc.extra}), 409
 
     @app.errorhandler(404)
     def _no_encontrado(_exc):

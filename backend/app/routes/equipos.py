@@ -192,7 +192,7 @@ def historial(equipo_id):
             "equipo": _con_plantilla(equipo),
             "trabajos": [
                 dict(
-                    t.to_dict(incluir_distribucion=True),
+                    t.to_dict(incluir_distribucion=True, incluir_partes=True),
                     tipo_servicio_nombre=t.tipo_servicio.nombre if t.tipo_servicio else None,
                 )
                 for t in trabajos

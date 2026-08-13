@@ -83,6 +83,21 @@ class Trabajo(db.Model):
         back_populates="trabajo",
         cascade="all, delete-orphan",
     )
+    partes = db.relationship(
+        "TrabajoParte",
+        back_populates="trabajo",
+        cascade="all, delete-orphan",
+    )
+
+    @property
+    def costo_partes(self):
+        """Lo que costaron las partes sacadas del inventario."""
+        return sum((p.subtotal for p in self.partes), CERO)
+
+    @property
+    def costo_materiales_total(self):
+        """Todo lo gastado en material: lo comprado suelto más el inventario."""
+        return (self.costo_materiales or CERO) + self.costo_partes
 
     @property
     def ganancia_neta(self):
@@ -90,14 +105,14 @@ class Trabajo(db.Model):
         return (
             (self.precio_cobrado or CERO)
             - (self.costo_terceros or CERO)
-            - (self.costo_materiales or CERO)
+            - self.costo_materiales_total
         )
 
     @property
     def total_repartido(self):
         return sum((d.monto or CERO for d in self.distribucion), CERO)
 
-    def to_dict(self, incluir_distribucion=False):
+    def to_dict(self, incluir_distribucion=False, incluir_partes=False):
         datos = {
             "id": self.id,
             "equipo_id": self.equipo_id,
@@ -107,7 +122,11 @@ class Trabajo(db.Model):
             "precio_cobrado": float(self.precio_cobrado or CERO),
             "costo_terceros": float(self.costo_terceros or CERO),
             "tercero_nombre": self.tercero_nombre,
+            # El campo escrito a mano: material comprado suelto, que no pasó
+            # por el inventario. Las partes del inventario van aparte.
             "costo_materiales": float(self.costo_materiales or CERO),
+            "costo_partes": float(self.costo_partes),
+            "costo_materiales_total": float(self.costo_materiales_total),
             "estado_pago": self.estado_pago,
             "es_garantia": self.es_garantia,
             "editado_despues_de_pago": self.editado_despues_de_pago,
@@ -115,6 +134,8 @@ class Trabajo(db.Model):
         }
         if incluir_distribucion:
             datos["distribucion"] = [d.to_dict() for d in self.distribucion]
+        if incluir_partes:
+            datos["partes"] = [p.to_dict() for p in self.partes]
         return datos
 
     def __repr__(self):
@@ -149,3 +170,46 @@ class DistribucionGanancia(db.Model):
 
     def __repr__(self):
         return f"<DistribucionGanancia trabajo={self.trabajo_id} monto={self.monto}>"
+
+
+class TrabajoParte(db.Model):
+    """Una parte del inventario que se usó en un trabajo.
+
+    Guardar aquí la línea sirve para dos cosas: descontar la existencia del
+    inventario, y dejar anotado en el historial del equipo qué se le puso.
+    """
+
+    __tablename__ = "trabajo_partes"
+
+    id = db.Column(db.Integer, primary_key=True)
+    trabajo_id = db.Column(db.Integer, db.ForeignKey("trabajos.id"), nullable=False)
+    parte_id = db.Column(
+        db.Integer, db.ForeignKey("inventario_partes.id"), nullable=False
+    )
+    cantidad = db.Column(db.Integer, nullable=False, default=1)
+    # Copia del costo que tenía la parte el día que se usó, no una lectura del
+    # inventario. Si mañana el rodillo sube de Q40 a Q60, el trabajo de agosto
+    # tiene que seguir mostrando Q40: si no, cambiarían solos los números de un
+    # mes que ya se dio por cerrado.
+    costo_unitario = db.Column(DINERO, nullable=False, default=CERO)
+
+    trabajo = db.relationship("Trabajo", back_populates="partes")
+    parte = db.relationship("InventarioParte")
+
+    @property
+    def subtotal(self):
+        return (self.costo_unitario or CERO) * (self.cantidad or 0)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "trabajo_id": self.trabajo_id,
+            "parte_id": self.parte_id,
+            "parte_nombre": self.parte.nombre if self.parte else None,
+            "cantidad": self.cantidad,
+            "costo_unitario": float(self.costo_unitario or CERO),
+            "subtotal": float(self.subtotal),
+        }
+
+    def __repr__(self):
+        return f"<TrabajoParte trabajo={self.trabajo_id} parte={self.parte_id}>"

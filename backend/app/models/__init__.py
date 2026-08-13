@@ -15,6 +15,7 @@ from app.models.trabajo import (
     Persona,
     TipoServicio,
     Trabajo,
+    TrabajoParte,
 )
 
 __all__ = [
@@ -28,5 +29,6 @@ __all__ = [
     "Sucursal",
     "TipoServicio",
     "Trabajo",
+    "TrabajoParte",
     "generar_codigo_unico",
 ]

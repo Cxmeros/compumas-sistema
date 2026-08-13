@@ -3,8 +3,9 @@
 from flask import Blueprint, jsonify, request
 
 from app.extensions import db
-from app.models import InventarioParte
+from app.models import InventarioParte, TrabajoParte
 from app.routes._comun import (
+    Conflicto,
     asignar,
     cuerpo,
     dinero,
@@ -94,6 +95,18 @@ def editar(parte_id):
 @bp.delete("/<int:parte_id>")
 def eliminar(parte_id):
     parte = obtener_o_404(InventarioParte, parte_id, "la parte")
+
+    # Una parte que ya se usó en un trabajo no se borra: se llevaría consigo
+    # el historial de qué se le puso a ese equipo. Se deja en cero y ya.
+    usada_en = TrabajoParte.query.filter_by(parte_id=parte.id).count()
+    if usada_en:
+        trabajos = "un trabajo" if usada_en == 1 else f"{usada_en} trabajos"
+        raise Conflicto(
+            f"{parte.nombre} no se puede eliminar porque ya se usó en "
+            f"{trabajos} y quedaría incompleto el historial de esos equipos. "
+            "Si ya no la maneja, deje la existencia en cero."
+        )
+
     db.session.delete(parte)
     db.session.commit()
     return jsonify({"mensaje": "Parte eliminada del inventario."})

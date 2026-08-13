@@ -66,6 +66,40 @@
 
     <section class="tarjeta">
         <div class="px-5 py-4 border-b border-gray-200">
+            <h2 class="font-semibold text-gray-900">Partes usadas del inventario</h2>
+            <p class="text-sm text-gray-500 mt-0.5">
+                Lo que se agregue aquí se descuenta de la existencia y queda anotado
+                en el historial del equipo.
+            </p>
+        </div>
+        <div class="p-5">
+            <div class="flex flex-wrap items-end gap-3">
+                <div class="grow basis-64">
+                    <div class="fila-etiqueta">
+                        <label class="campo-etiqueta" for="select-parte">Parte</label>
+                        <a href="/inventario" class="enlace-alta">Ir al inventario</a>
+                    </div>
+                    <select class="campo" id="select-parte">
+                        <option value="">Seleccione una parte…</option>
+                    </select>
+                </div>
+                <div class="w-28">
+                    <label class="campo-etiqueta" for="campo-cantidad-parte">Cantidad</label>
+                    <input class="campo cifra" id="campo-cantidad-parte" type="number"
+                           min="1" step="1" value="1" inputmode="numeric">
+                </div>
+                <button type="button" class="boton-suave" id="btn-agregar-parte">
+                    Agregar
+                </button>
+            </div>
+
+            <div id="faltantes"></div>
+            <div id="partes-usadas" class="mt-4"></div>
+        </div>
+    </section>
+
+    <section class="tarjeta">
+        <div class="px-5 py-4 border-b border-gray-200">
             <h2 class="font-semibold text-gray-900">Cobro y costos</h2>
         </div>
         <div class="p-5">
@@ -76,9 +110,11 @@
                            inputmode="decimal" placeholder="0.00">
                 </div>
                 <div>
-                    <label class="campo-etiqueta" for="campo-materiales">Costo de materiales</label>
+                    <label class="campo-etiqueta" for="campo-materiales">Otros materiales</label>
                     <input class="campo" id="campo-materiales" type="number" step="0.01" min="0"
                            inputmode="decimal" placeholder="0.00">
+                    <p class="campo-ayuda">Lo comprado suelto para este trabajo. Las
+                    partes del inventario ya van contadas arriba.</p>
                 </div>
                 <div>
                     <label class="campo-etiqueta" for="campo-terceros">Costo de terceros</label>
@@ -110,6 +146,7 @@
                     <p class="text-sm text-gray-500">Ganancia neta</p>
                     <p class="cifra text-2xl font-bold text-gray-900 mt-0.5"
                        id="ganancia-neta">Q 0.00</p>
+                    <p class="text-sm text-gray-500 mt-0.5 hidden" id="nota-partes"></p>
                 </div>
             </div>
             <p class="text-sm text-gray-600 mt-3 hidden" id="nota-garantia">
