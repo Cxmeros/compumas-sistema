@@ -89,5 +89,9 @@ Write-Host "  1. Copie la carpeta Compumas-Sistema completa (sin backend\venv, n
 Write-Host "  2. Peguela en la otra computadora."
 Write-Host "  3. Doble clic en Compumas.bat."
 Write-Host ""
-Write-Host "Si esa PC ya tenia el sistema, guarde antes su backend\instance\compumas.db:"
-Write-Host "ahi estan los datos y no se debe pisar con el de aqui."
+Write-Host "Si esa PC YA TENIA el sistema con datos, al pegar la carpeta encima" -ForegroundColor Yellow
+Write-Host "conserve estas dos, que son de esa PC y no de aqui:" -ForegroundColor Yellow
+Write-Host "    backend\instance\compumas.db   (los clientes, equipos y trabajos)"
+Write-Host "    backend\respaldos\             (sus copias)"
+Write-Host "Lo demas se reemplaza. La base se pone al dia sola al abrir el sistema:"
+Write-Host "no hay que volver a meter datos ni correr ningun comando."

@@ -1,4 +1,5 @@
 import logging
+import os
 from logging.config import fileConfig
 
 from flask import current_app
@@ -13,6 +14,14 @@ config = context.config
 # This line sets up loggers basically.
 fileConfig(config.config_file_name)
 logger = logging.getLogger('alembic.env')
+
+# Cuando el sistema se abre con doble clic, la base se pone al día sola (ver
+# `actualizar_base` en run.py) y la ventana negra es lo único que José Carlos
+# ve. El detalle técnico de Alembic ahí no le dice nada y tapa los mensajes
+# que sí importan, así que se calla. Corriendo `flask db upgrade` a mano —el
+# caso de Jonathan— la variable no está y se narra todo como siempre.
+if os.getenv("COMPUMAS_MIGRACION_CALLADA") == "1":
+    logging.getLogger("alembic").setLevel(logging.WARNING)
 
 
 def get_engine():
