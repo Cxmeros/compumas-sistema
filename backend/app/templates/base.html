@@ -10,7 +10,21 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.css') }}">
 </head>
 {% from "_iconos.html" import icono %}
-<body class="min-h-screen flex flex-col bg-gray-50 text-gray-900">
+{# El rótulo que va junto al logo en la barra. Las pantallas que no son una
+   sección del menú (formularios, fichas) lo sobreescriben con su propio
+   título. #}
+{% set TITULOS_BARRA = {
+    'inicio': 'Inicio',
+    'clientes': 'Clientes',
+    'equipos': 'Equipos',
+    'trabajos': 'Trabajos',
+    'inventario': 'Inventario',
+    'reportes': 'Ganancia del mes',
+    'ajustes_categorias': 'Categorías de equipo',
+    'ajustes_servicios': 'Tipos de servicio',
+    'ajustes_personas': 'Personas',
+} %}
+<body class="min-h-screen flex flex-col bg-lienzo text-gray-900">
 
 <a href="#contenido"
    class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50
@@ -20,9 +34,9 @@
 </a>
 
 <!-- Barra superior -->
-<header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
-    <div class="px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3 min-w-0">
+<header class="bg-white border-b-2 border-borde-fuerte sticky top-0 z-40 flex-none">
+    <div class="px-4 sm:px-5 h-[66px] flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
             <button type="button" id="btn-menu"
                     class="boton-icono lg:hidden" aria-label="Abrir el menú"
                     aria-expanded="false" aria-controls="menu-lateral">
@@ -30,18 +44,51 @@
             </button>
 
             {# El logotipo ya trae el nombre escrito, así que no se repite al
-               lado. El alt hace de nombre para quien no ve la imagen. #}
-            <a href="/" class="flex items-center min-w-0">
+               lado. El alt hace de nombre para quien no ve la imagen.
+
+               En pantallas angostas el logotipo completo se come el ancho que
+               necesitan el buscador y el botón de registrar trabajo, así que
+               se colapsa a la marca sola —el círculo, sin el nombre—, que es
+               la misma pieza que va en el favicon. #}
+            <a href="/" class="flex items-center min-w-0"
+               aria-label="Compumás — Región Oriente, ir al inicio">
+                <img src="{{ url_for('static', filename='img/logo-marca.png') }}"
+                     alt="" class="lg:hidden w-10 h-10 object-contain">
                 <img src="{{ url_for('static', filename='img/logo.png') }}"
-                     alt="Compumás — Región Oriente"
-                     class="h-10 sm:h-11 w-auto max-w-[190px] sm:max-w-none object-contain">
+                     alt="" class="hidden lg:block h-[46px] w-auto object-contain">
             </a>
+
+            <span class="hidden md:block w-px h-[26px] bg-gray-200" aria-hidden="true"></span>
+            <span class="hidden md:block text-sm font-semibold text-gray-700 truncate">
+                {% block titulo_barra %}{{ TITULOS_BARRA.get(seccion, 'Compumás') }}{% endblock %}
+            </span>
         </div>
 
         <div class="flex items-center gap-3">
-            <p class="hidden sm:block text-sm text-gray-500" id="fecha-hoy"></p>
+            {# Un solo cuadro de búsqueda para todo el sistema: en el taller se
+               llega buscando «la de la farmacia» o el código pegado al equipo,
+               no navegando el menú. #}
+            <button type="button" id="btn-buscar"
+                    class="hidden md:flex items-center gap-2.5 h-10 px-3 min-w-[270px]
+                           bg-gray-50 border-[1.5px] border-gray-300 rounded-[9px]
+                           text-left transition-colors hover:border-marca-400
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-500">
+                <span class="text-gray-500">{{ icono('lupa', 'w-[17px] h-[17px]') }}</span>
+                <span class="flex-1 text-[13.5px] text-gray-500 whitespace-nowrap">
+                    Buscar cliente, equipo o trabajo
+                </span>
+                <kbd class="font-mono text-[10.5px] font-semibold text-gray-500 bg-white
+                            border border-gray-300 rounded px-1.5 py-0.5">Ctrl K</kbd>
+            </button>
+            <button type="button" id="btn-buscar-chico"
+                    class="boton-icono md:hidden" aria-label="Buscar">
+                {{ icono('lupa', 'w-5 h-5') }}
+            </button>
+
+            <p class="hidden xl:block text-[13.5px] font-medium text-gray-600 whitespace-nowrap"
+               id="fecha-hoy"></p>
             <a href="/trabajos/nuevo" class="boton">
-                {{ icono('mas', 'w-4 h-4') }}
+                {{ icono('mas', 'w-[17px] h-[17px]') }}
                 <span class="hidden sm:inline">Registrar trabajo</span>
             </a>
         </div>
@@ -54,52 +101,71 @@
 
     <!-- Menú lateral -->
     <aside id="menu-lateral"
-           class="w-64 bg-white border-r border-gray-200 shadow-lg lg:shadow-none
-                  flex-none fixed lg:static inset-y-0 left-0 z-40 pt-16 lg:pt-0
+           class="w-[250px] bg-white border-r-2 border-borde-fuerte shadow-lg lg:shadow-none
+                  flex-none fixed lg:sticky inset-y-0 left-0 lg:top-[66px]
+                  lg:h-[calc(100vh-66px)] z-40 pt-[66px] lg:pt-0
                   -translate-x-full lg:translate-x-0 transition-transform duration-200
-                  overflow-y-auto">
-        <nav class="p-3" aria-label="Menú principal">
+                  overflow-y-auto flex flex-col">
+        <nav class="px-3 pt-3.5 pb-2 flex flex-col gap-[3px]" aria-label="Menú principal">
             {% set grupos = [
                 ('Menú principal', [
-                    ('inicio', '/', 'Inicio', 'inicio'),
+                    ('inicio', '/', 'Inicio', 'inicio', ''),
                 ]),
                 ('Operación', [
-                    ('trabajos', '/trabajos', 'Trabajos', 'trabajos'),
-                    ('equipos', '/equipos', 'Equipos', 'equipos'),
-                    ('clientes', '/clientes', 'Clientes', 'clientes'),
+                    ('trabajos', '/trabajos', 'Trabajos', 'trabajos', 'cuenta-trabajos'),
+                    ('equipos', '/equipos', 'Equipos', 'equipos', ''),
+                    ('clientes', '/clientes', 'Clientes', 'clientes', ''),
                 ]),
                 ('Almacén', [
-                    ('inventario', '/inventario', 'Inventario', 'inventario'),
+                    ('inventario', '/inventario', 'Inventario', 'inventario',
+                     'cuenta-inventario'),
                 ]),
                 ('Reportes', [
-                    ('reportes', '/reportes', 'Ganancia del mes', 'dinero'),
+                    ('reportes', '/reportes', 'Ganancia del mes', 'dinero', ''),
                 ]),
                 ('Ajustes', [
                     ('ajustes_categorias', '/ajustes/categorias',
-                     'Categorías de equipo', 'etiqueta'),
+                     'Categorías de equipo', 'etiqueta', ''),
                     ('ajustes_servicios', '/ajustes/servicios',
-                     'Tipos de servicio', 'lista'),
+                     'Tipos de servicio', 'lista', ''),
                     ('ajustes_personas', '/ajustes/personas',
-                     'Personas', 'clientes'),
+                     'Personas', 'clientes', ''),
                 ]),
             ] %}
             {% for titulo, elementos in grupos %}
-                {% if not loop.first %}<hr class="my-3 border-gray-200">{% endif %}
                 <h2 class="rotulo-lateral">{{ titulo }}</h2>
-                {% for clave, ruta, texto, nombre_icono in elementos %}
+                {% for clave, ruta, texto, nombre_icono, cuenta in elementos %}
                     <a href="{{ ruta }}"
                        {% if seccion == clave %}aria-current="page"{% endif %}
                        class="{{ 'enlace-lateral-activo' if seccion == clave else 'enlace-lateral' }}">
-                        {{ icono(nombre_icono) }}
-                        <span>{{ texto }}</span>
+                        {{ icono(nombre_icono, 'w-[19px] h-[19px]') }}
+                        <span class="flex-1 truncate">{{ texto }}</span>
+                        {% if cuenta %}
+                            <span class="cuenta-lateral hidden" id="{{ cuenta }}"></span>
+                        {% endif %}
                     </a>
                 {% endfor %}
             {% endfor %}
         </nav>
+
+        <div class="flex-1"></div>
+
+        {# El respaldo corre solo al abrir el sistema. Decirlo aquí es lo que
+           hace que se note que corrió: si un día deja de correr, el aviso
+           cambia de color en vez de quedarse callado. #}
+        <div class="mx-3 mb-5 mt-3 p-3 border-[1.5px] border-borde rounded-[10px] bg-gray-50"
+             id="estado-respaldo">
+            <p class="flex items-center gap-2 text-[12.5px] font-semibold text-gray-700">
+                <span class="w-2 h-2 rounded-full bg-gray-400 flex-none"
+                      id="punto-respaldo"></span>
+                <span id="texto-respaldo">Respaldo</span>
+            </p>
+            <p class="text-[11.5px] text-gray-500 mt-1 pl-4" id="detalle-respaldo">—</p>
+        </div>
     </aside>
 
     <main id="contenido" class="flex-1 min-w-0">
-        <div class="max-w-7xl mx-auto p-4 sm:p-6">
+        <div class="max-w-[1180px] mx-auto px-4 sm:px-[30px] pt-5 sm:pt-6 pb-16">
             {% block content %}{% endblock %}
         </div>
     </main>

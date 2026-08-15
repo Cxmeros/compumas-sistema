@@ -3,20 +3,21 @@
 {% block title %}Tipos de servicio · Compumás{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+<div class="flex flex-wrap items-end justify-between gap-4 mb-[18px]">
     <div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Tipos de servicio</h1>
-        <p class="text-gray-600 mt-1">
+        <h1 class="text-[28px] font-bold tracking-[-.02em] text-gray-900">Tipos de servicio</h1>
+        <p class="mt-1.5 text-sm font-medium text-gray-600">
             Lo que se puede elegir al registrar un trabajo.
         </p>
     </div>
     <button type="button" id="btn-nuevo" class="boton">
-        {{ icono('mas', 'w-4 h-4') }} Nuevo tipo de servicio
+        {{ icono('mas', 'w-[17px] h-[17px]') }} Nuevo tipo de servicio
     </button>
 </div>
 
-<form id="form-servicio" class="tarjeta p-5 mb-6 hidden">
-    <h2 class="font-semibold text-gray-900 mb-4" id="titulo-form">Nuevo tipo de servicio</h2>
+<form id="form-servicio" class="tarjeta p-5 mb-[18px] hidden">
+    <h2 class="text-[15.5px] font-bold text-gray-900 mb-4" id="titulo-form">
+        Nuevo tipo de servicio</h2>
     <input type="hidden" name="id">
     <div class="sm:max-w-md">
         <label class="campo-etiqueta" for="campo-nombre">Nombre</label>
@@ -46,8 +47,8 @@
             <thead>
                 <tr>
                     <th class="columna-ancha">Servicio</th>
-                    <th>Cuenta como mantenimiento</th>
-                    <th class="text-right">Trabajos registrados</th>
+                    <th>Mantenimiento</th>
+                    <th class="text-right">Trabajos</th>
                     <th class="text-right">Acciones</th>
                 </tr>
             </thead>

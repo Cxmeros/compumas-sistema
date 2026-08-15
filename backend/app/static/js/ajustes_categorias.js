@@ -29,22 +29,23 @@ function pintarCategorias() {
     }
 
     lista.innerHTML = categorias.map(c => `
-        <li class="${c.id === categoriaElegida ? 'bg-marca-50' : ''}">
-            <div class="flex items-center gap-2 px-3 py-2">
+        <li class="flex items-center gap-2 px-3 py-2.5 border-b border-gray-100 last:border-b-0
+                   ${c.id === categoriaElegida ? 'bg-marca-100 riel-marca' : ''}">
                 <button type="button" data-elegir="${c.id}"
                         aria-label="Ver los campos de ${escapar(c.nombre)}"
                         aria-current="${c.id === categoriaElegida ? 'true' : 'false'}"
-                        class="flex-1 text-left px-2 py-1.5 rounded-lg hover:bg-gray-50
+                        class="flex-1 min-w-0 text-left px-2 py-1 rounded-lg
                                focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-500">
-                    <span class="font-medium ${c.id === categoriaElegida
-                        ? 'text-marca-700' : 'text-gray-900'}">${escapar(c.nombre)}</span>
-                    <span class="block text-xs text-gray-500 mt-0.5">
+                    <span class="block truncate ${c.id === categoriaElegida
+                        ? 'font-bold text-marca-700' : 'font-medium text-gray-900'}">
+                        ${escapar(c.nombre)}</span>
+                    <span class="block text-xs font-medium text-gray-500 mt-0.5">
                         ${c.cantidad_campos} campo(s) · ${c.cantidad_equipos} equipo(s)
                     </span>
                 </button>
                 <button type="button" class="boton-suave boton-fila"
                         data-editar="${c.id}">Renombrar</button>
-                <button type="button" class="boton-icono text-red-500 hover:bg-red-50"
+                <button type="button" class="boton-icono text-red-800 hover:bg-red-50"
                         data-borrar="${c.id}" aria-label="Eliminar ${escapar(c.nombre)}"
                         ${c.cantidad_equipos ? 'disabled title="La usan equipos registrados"' : ''}>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -52,7 +53,6 @@ function pintarCategorias() {
                               d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                     </svg>
                 </button>
-            </div>
         </li>`).join('');
 
     for (const boton of lista.querySelectorAll('[data-elegir]')) {
@@ -108,22 +108,28 @@ function pintarCampos(campos) {
 }
 
 function filaCampo(campo, indice) {
+    // Las etiquetas van escondidas: con una fila por campo, repetir «Nombre
+    // del campo» y «Tipo» en cada una llena la pantalla de rótulos y no
+    // agrega nada. El lector de pantalla sí las lee.
     return `
-        <div class="flex flex-wrap items-end gap-2" data-fila="${indice}">
+        <div class="flex flex-wrap items-center gap-2" data-fila="${indice}">
             <div class="flex-1 min-w-[10rem]">
-                <label class="campo-etiqueta" for="campo-nombre-${indice}">Nombre del campo</label>
-                <input class="campo" id="campo-nombre-${indice}" data-nombre maxlength="80"
+                <label class="sr-only" for="campo-nombre-${indice}">
+                    Nombre del campo ${indice + 1}</label>
+                <input class="campo min-h-0 h-10 py-0" id="campo-nombre-${indice}"
+                       data-nombre maxlength="80"
                        value="${escapar(campo.nombre_campo)}"
                        placeholder="Procesador, número de serie…">
             </div>
-            <div class="w-40">
-                <label class="campo-etiqueta" for="campo-tipo-${indice}">Tipo</label>
-                <select class="campo" id="campo-tipo-${indice}" data-tipo>
+            <div class="w-[135px]">
+                <label class="sr-only" for="campo-tipo-${indice}">
+                    Tipo del campo ${indice + 1}</label>
+                <select class="campo min-h-0 h-10 py-0" id="campo-tipo-${indice}" data-tipo>
                     <option value="texto" ${campo.tipo_dato === 'texto' ? 'selected' : ''}>Texto</option>
                     <option value="numero" ${campo.tipo_dato === 'numero' ? 'selected' : ''}>Número</option>
                 </select>
             </div>
-            <div class="flex gap-1 pb-0.5">
+            <div class="flex gap-1">
                 <button type="button" class="boton-icono" data-subir aria-label="Subir el campo">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -134,7 +140,7 @@ function filaCampo(campo, indice) {
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M19 9l-7 7-7-7"></path></svg>
                 </button>
-                <button type="button" class="boton-icono text-red-500 hover:bg-red-50"
+                <button type="button" class="boton-icono text-red-800 hover:bg-red-50"
                         data-quitar aria-label="Quitar el campo">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

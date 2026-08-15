@@ -15,16 +15,25 @@ async function cargarEquipo() {
     document.title = `${equipo.codigo_unico} · Compumás`;
     $('#badge-equipo').innerHTML = badgeCodigo(equipo.codigo_unico, true);
     $('#marca-modelo').textContent = equipo.marca_modelo || 'Sin marca ni modelo anotados';
-    $('#linea-ubicacion').textContent = equipo.ubicacion
-        ? `Ubicado en ${equipo.ubicacion}`
-        : '';
 
-    $('#dato-categoria').innerHTML = oGuion(equipo.categoria_nombre);
-    $('#dato-cliente').innerHTML = equipo.cliente_id
-        ? `<a href="/clientes/${equipo.cliente_id}" class="enlace">${escapar(equipo.cliente_nombre)}</a>`
-        : '<span class="text-gray-500">—</span>';
-    $('#dato-sucursal').innerHTML = oGuion(equipo.sucursal_nombre);
-    $('#dato-estado').innerHTML = estadoEquipoHtml(equipo.estado);
+    // Categoría, cliente y ubicación en una línea: es como se nombra el equipo
+    // al hablar de él, y así no ocupa una tabla de datos aparte.
+    const donde = [
+        equipo.categoria_nombre,
+        equipo.cliente_nombre,
+        equipo.sucursal_nombre !== 'Principal' ? equipo.sucursal_nombre : null,
+        equipo.ubicacion,
+    ].filter(Boolean);
+    $('#linea-ubicacion').innerHTML = equipo.cliente_id
+        ? donde.map(p => p === equipo.cliente_nombre
+            ? `<a href="/clientes/${equipo.cliente_id}" class="enlace">${escapar(p)}</a>`
+            : escapar(p)).join(' · ')
+        : escapar(donde.join(' · '));
+
+    $('#dato-mantenimiento').innerHTML = mantenimientoHtml(equipo.mantenimiento);
+    $('#dato-estado').innerHTML = equipo.estado === 'dado_de_baja'
+        ? insignia('De baja', 'gris')
+        : '';
 
     $('#btn-editar').href = `/equipos/${equipo.id}/editar`;
     $('#btn-trabajo').href = `/trabajos/nuevo?equipo_id=${equipo.id}`;
@@ -41,45 +50,33 @@ function pintarMantenimiento(equipo) {
 
     if (m.estado === 'sin_programar') {
         bloque.innerHTML = `
-            <p class="text-sm text-gray-500">
+            <p class="text-[12.5px] font-medium text-gray-500">
                 A este equipo no se le programa mantenimiento.
-            </p>
-            <a href="/equipos/${equipo.id}/editar" class="enlace text-sm inline-block mt-2">
-                Programarle uno
-            </a>`;
+                <a href="/equipos/${equipo.id}/editar" class="enlace">Programarle uno</a>.
+            </p>`;
         return;
     }
 
-    const cada = `Cada ${equipo.intervalo_mantenimiento_meses} mes(es)`;
+    const cada = `cada ${equipo.intervalo_mantenimiento_meses} mes(es)`;
 
     if (m.estado === 'sin_registro') {
         bloque.innerHTML = `
-            <div>${mantenimientoHtml(m)}</div>
-            <p class="text-sm mt-3">
-                Tiene mantenimiento programado, pero todavía no se le ha registrado
-                ninguno. La cuenta arranca cuando se le anote el primero.
-            </p>
-            <p class="text-sm text-gray-500 mt-3">${escapar(cada)}</p>`;
+            <p class="text-[12.5px] font-medium text-gray-500">
+                Mantenimiento ${escapar(cada)}. La cuenta arranca cuando se le anote
+                el primero.
+            </p>`;
         return;
     }
 
     bloque.innerHTML = `
-        <div>${mantenimientoHtml(m)}</div>
-        <dl class="mt-4 flex flex-col gap-3">
-            <div>
-                <dt class="text-sm text-gray-500">Último</dt>
-                <dd class="cifra mt-0.5">${fechaLegible(m.ultimo)}</dd>
-            </div>
-            <div>
-                <dt class="text-sm text-gray-500">Le toca</dt>
-                <dd class="cifra mt-0.5">${fechaLegible(m.proximo)}</dd>
-            </div>
-            <div>
-                <dt class="text-sm text-gray-500">Frecuencia</dt>
-                <dd class="text-sm mt-0.5">${escapar(cada)}</dd>
-            </div>
-        </dl>`;
+        <p class="text-[12.5px] font-medium text-gray-500">
+            Mantenimiento ${escapar(cada)} · último ${fechaLegible(m.ultimo)} ·
+            le toca <span class="font-semibold text-gray-700">${fechaLegible(m.proximo)}</span>
+        </p>`;
 }
+
+const FILA_DATO = 'flex items-center justify-between gap-3 px-[18px] py-3 ' +
+                  'border-b border-gray-100 last:border-b-0';
 
 function pintarEspecificaciones(equipo) {
     const contenedor = $('#especificaciones');
@@ -102,18 +99,20 @@ function pintarEspecificaciones(equipo) {
     }
 
     if (!filas.length) {
-        contenedor.innerHTML =
-            '<p class="text-gray-500">Esta categoría no tiene campos definidos todavía.</p>';
+        contenedor.innerHTML = `<p class="px-[18px] py-8 text-center text-sm text-gray-500">
+            Esta categoría no tiene campos definidos todavía.</p>`;
         return;
     }
 
     contenedor.innerHTML = filas.map(f => `
-        <div>
-            <dt class="text-sm text-gray-500">${escapar(f.nombre)}${f.fuera
-                ? ' <span class="text-red-600 normal-case tracking-normal">(fuera de la plantilla)</span>'
-                : ''}</dt>
-            <dd class="mt-1 font-mono text-sm">${f.valor ? escapar(f.valor)
-                : '<span class="text-gray-500">Sin anotar</span>'}</dd>
+        <div class="${FILA_DATO}">
+            <span class="text-[13px] font-medium text-gray-600">
+                ${escapar(f.nombre)}${f.fuera
+                    ? ' <span class="text-red-800">(fuera de la plantilla)</span>'
+                    : ''}</span>
+            <span class="text-sm font-semibold text-right ${
+                f.valor ? 'font-mono text-gray-900' : 'text-gray-400'}">
+                ${f.valor ? escapar(f.valor) : 'Sin anotar'}</span>
         </div>`).join('');
 }
 
@@ -121,36 +120,52 @@ function pintarEspecificaciones(equipo) {
    el historial: saber qué lleva puesto el equipo, no solo qué se cobró. */
 function partesDelTrabajo(trabajo) {
     if (!trabajo.partes || !trabajo.partes.length) return '';
-    const lista = trabajo.partes
+    return ' · ' + trabajo.partes
         .map(p => `${escapar(p.parte_nombre)} ×${p.cantidad}`)
         .join(', ');
-    return `<p class="text-xs text-gray-500 mt-1">Partes: ${lista}</p>`;
 }
 
+/* El historial va como línea de tiempo y no como tabla: se lee de arriba
+   abajo, que es como se cuenta lo que le ha pasado al equipo. */
 function pintarHistorial(trabajos) {
-    const cuerpo = $('#tabla-historial');
+    const caja = $('#lista-historial');
     if (!trabajos.length) {
-        cuerpo.innerHTML = filaVacia(6, 'A este equipo todavía no se le ha hecho ningún trabajo.');
+        caja.innerHTML = `<p class="px-[18px] py-8 text-center text-sm text-gray-500">
+            A este equipo todavía no se le ha hecho ningún trabajo.</p>`;
         $('#resumen-historial').textContent = '';
         return;
     }
 
-    cuerpo.innerHTML = trabajos.map(t => `
-        <tr>
-            <td class="cifra text-sm text-gray-500 whitespace-nowrap">${fechaLegible(t.fecha)}</td>
-            <td class="text-sm">${oGuion(t.tipo_servicio_nombre)}</td>
-            <td class="text-sm">${oGuion(t.descripcion)}${partesDelTrabajo(t)}</td>
-            <td class="cifra text-right whitespace-nowrap">${quetzales(t.total_cobrado)}</td>
-            <td class="cifra text-right whitespace-nowrap">${quetzales(t.ganancia_neta)}</td>
-            <td>${estadoPagoHtml(t)}</td>
-        </tr>`).join('');
+    caja.innerHTML = trabajos.map(t => {
+        const punto = t.es_garantia
+            ? 'bg-gray-400'
+            : (t.estado_pago === 'pagado' ? 'bg-green-600' : 'bg-amber-600');
+        const detalle = t.descripcion || '';
+        return `
+        <a href="/trabajos/${t.id}/editar"
+           class="flex gap-3 px-[18px] py-3 border-b border-gray-100 last:border-b-0
+                  hover:bg-gray-50 transition-colors">
+            <span class="w-2.5 h-2.5 rounded-full flex-none mt-1.5 ${punto}"></span>
+            <span class="flex-1 min-w-0">
+                <span class="flex items-center justify-between gap-3">
+                    <span class="text-sm font-semibold text-gray-900 truncate">
+                        ${escapar(t.tipo_servicio_nombre || 'Trabajo')}</span>
+                    <span class="cifra text-[13.5px] font-semibold">
+                        ${quetzales(t.total_cobrado)}</span>
+                </span>
+                <span class="block text-[12.5px] font-medium text-gray-500 mt-1 truncate">
+                    ${fechaLegible(t.fecha)}${detalle ? ' · ' + escapar(detalle) : ''}${partesDelTrabajo(t)}
+                </span>
+            </span>
+        </a>`;
+    }).join('');
 
     // Los trabajos en garantía no cuentan como ingreso.
     const cobrables = trabajos.filter(t => !t.es_garantia);
     const total = cobrables.reduce((suma, t) => suma + Number(t.total_cobrado || 0), 0);
     const garantias = trabajos.length - cobrables.length;
     $('#resumen-historial').textContent =
-        `${trabajos.length} trabajo(s) · ${quetzales(total)} facturado` +
+        `${trabajos.length} trabajo(s) · ${quetzales(total)}` +
         (garantias ? ` · ${garantias} en garantía` : '');
 }
 

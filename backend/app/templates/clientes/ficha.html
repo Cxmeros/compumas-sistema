@@ -1,53 +1,43 @@
 {% extends "base.html" %}
 {% from "_iconos.html" import icono %}
 {% block title %}Cliente · Compumás{% endblock %}
+{% block titulo_barra %}Ficha de cliente{% endblock %}
 
 {% block content %}
-<a href="/clientes" class="inline-flex items-center gap-2 text-sm text-gray-600
-                           hover:text-gray-900 mb-4">
+<a href="/clientes" class="inline-flex items-center gap-2 text-[13.5px] font-semibold
+                           text-gray-600 hover:text-gray-900 mb-3">
     {{ icono('flecha-izq', 'w-4 h-4') }} Volver a clientes
 </a>
 
-<div class="tarjeta p-5 sm:p-6 mb-6">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
-            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900" id="nombre-cliente">…</h1>
-            <div class="mt-2" id="dato-estado"></div>
-        </div>
+<div class="flex flex-wrap items-center gap-3.5 mb-5">
+    <div id="avatar-cliente"></div>
+    <div class="flex-1 min-w-[14rem]">
+        <h1 class="text-[26px] font-bold tracking-[-.02em] text-gray-900"
+            id="nombre-cliente">…</h1>
+        <p class="mt-1 text-sm font-medium text-gray-600" id="linea-contacto"></p>
     </div>
-
-    <dl class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4 mt-6 pt-5
-               border-t border-gray-200">
-        <div>
-            <dt class="text-sm text-gray-500">Teléfono</dt>
-            <dd class="font-medium text-gray-900 mt-0.5" id="dato-telefono">—</dd>
-        </div>
-        <div>
-            <dt class="text-sm text-gray-500">Dirección</dt>
-            <dd class="font-medium text-gray-900 mt-0.5" id="dato-direccion">—</dd>
-        </div>
-        <div>
-            <dt class="text-sm text-gray-500">NIT</dt>
-            <dd class="font-medium text-gray-900 mt-0.5" id="dato-nit">—</dd>
-        </div>
-        <div>
-            <dt class="text-sm text-gray-500">Equipos registrados</dt>
-            <dd class="cifra font-medium text-gray-900 mt-0.5" id="dato-equipos">—</dd>
-        </div>
-    </dl>
+    <div id="dato-estado"></div>
+    <div class="flex flex-wrap gap-2">
+        <a href="#" id="btn-nuevo-equipo" class="boton-suave">Nuevo equipo</a>
+        <a href="/trabajos/nuevo" class="boton">Registrar trabajo</a>
+    </div>
 </div>
 
-<div class="flex flex-wrap items-end justify-between gap-4 mb-4">
-    <h2 class="text-xl font-bold text-gray-900">Sucursales y equipos</h2>
-    <button type="button" id="btn-nueva-sucursal" class="boton-suave">
+<div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5 mb-[18px]"
+     id="cuentas-cliente"></div>
+
+<div class="flex flex-wrap items-end justify-between gap-4 mb-3.5">
+    <h2 class="text-xl font-bold text-gray-900">Equipos del cliente</h2>
+    <button type="button" id="btn-nueva-sucursal" class="boton-suave boton-fila">
         {{ icono('mas', 'w-4 h-4') }} Nueva sucursal
     </button>
 </div>
 
-<form id="form-sucursal" class="tarjeta p-5 mb-6 hidden">
-    <h3 class="font-semibold text-gray-900 mb-4" id="titulo-sucursal">Nueva sucursal</h3>
+<form id="form-sucursal" class="tarjeta p-5 mb-[18px] hidden">
+    <h3 class="text-[15.5px] font-bold text-gray-900 mb-4" id="titulo-sucursal">
+        Nueva sucursal</h3>
     <input type="hidden" name="id">
-    <div class="grid sm:grid-cols-2 gap-4">
+    <div class="grid sm:grid-cols-2 gap-3.5">
         <div>
             <label class="campo-etiqueta" for="sucursal-nombre">Nombre</label>
             <input class="campo" id="sucursal-nombre" name="nombre" required maxlength="120"
@@ -64,7 +54,7 @@
     </div>
 </form>
 
-<div id="sucursales" class="flex flex-col gap-6">
+<div id="sucursales" class="flex flex-col gap-[18px]">
     <p class="text-gray-500">Cargando…</p>
 </div>
 {% endblock %}

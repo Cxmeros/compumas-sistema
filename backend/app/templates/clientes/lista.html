@@ -3,19 +3,20 @@
 {% block title %}Clientes · Compumás{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+<div class="flex flex-wrap items-end justify-between gap-4 mb-[18px]">
     <div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Clientes</h1>
+        <h1 class="text-[28px] font-bold tracking-[-.02em] text-gray-900">Clientes</h1>
+        <p class="mt-1.5 text-sm font-medium text-gray-600" id="resumen-lista">&nbsp;</p>
     </div>
     <button type="button" id="btn-nuevo" class="boton">
-        {{ icono('mas', 'w-4 h-4') }} Nuevo cliente
+        {{ icono('mas', 'w-[17px] h-[17px]') }} Nuevo cliente
     </button>
 </div>
 
-<form id="form-cliente" class="tarjeta p-5 mb-6 hidden">
-    <h2 class="font-semibold text-gray-900 mb-4" id="titulo-form">Nuevo cliente</h2>
+<form id="form-cliente" class="tarjeta p-5 mb-[18px] hidden">
+    <h2 class="text-[15.5px] font-bold text-gray-900 mb-4" id="titulo-form">Nuevo cliente</h2>
     <input type="hidden" name="id">
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div>
             <label class="campo-etiqueta" for="campo-nombre">Nombre</label>
             <input class="campo" id="campo-nombre" name="nombre" required maxlength="120"
@@ -43,35 +44,41 @@
     </div>
 </form>
 
-<div class="tarjeta overflow-hidden">
-    <div class="p-4 border-b border-gray-200 flex flex-wrap items-center gap-4">
-        <div class="relative flex-1 min-w-[14rem]">
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
-                {{ icono('lupa', 'w-5 h-5') }}
-            </span>
-            <label class="sr-only" for="buscador">Buscar cliente</label>
-            <input class="campo pl-10" id="buscador" type="search"
-                   placeholder="Buscar por nombre, teléfono, dirección o NIT…">
-        </div>
-        <label class="flex items-center gap-2 text-sm text-gray-600" for="ver-bajas">
-            <input type="checkbox" id="ver-bajas" class="rounded accent-marca-600 w-4 h-4">
-            Ver también los dados de baja
-        </label>
+<div class="flex flex-wrap items-center gap-2.5 mb-3">
+    <div class="relative flex-1 min-w-[16rem]">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">
+            {{ icono('lupa', 'w-[18px] h-[18px]') }}
+        </span>
+        <label class="sr-only" for="buscador">Buscar cliente</label>
+        <input class="campo pl-11" id="buscador" type="search"
+               placeholder="Nombre, teléfono, dirección o NIT — ej. «Farmacia» o «5512»">
     </div>
+    <div class="flex flex-wrap gap-2.5" role="group" aria-label="Filtrar clientes">
+        <button type="button" class="pastilla-activa" data-filtro="">Todos</button>
+        <button type="button" class="pastilla" data-filtro="saldo">Con saldo</button>
+        <button type="button" class="pastilla" data-filtro="bajas">Dados de baja</button>
+    </div>
+</div>
+
+{# Las letras salen de los clientes que hay: las que nadie usa se ven apagadas
+   y no se pueden apretar, para no mandar a una lista vacía. #}
+<div class="flex flex-wrap gap-1.5 mb-3.5" id="letras" aria-label="Filtrar por inicial"></div>
+
+<div class="tarjeta overflow-hidden">
     <div class="overflow-x-auto">
-        <table class="tabla">
+        <table class="tabla min-w-[680px]">
             <thead>
                 <tr>
-                    <th>Nombre</th>
-                    <th>Teléfono</th>
-                    <th class="columna-ancha">Dirección</th>
-                    <th>NIT</th>
-                    <th>Estado</th>
+                    <th class="columna-ancha">Cliente</th>
+                    <th>Contacto</th>
+                    <th class="text-right">Equipos</th>
+                    <th>Última visita</th>
+                    <th class="text-right">Por cobrar</th>
                     <th class="text-right">Acciones</th>
                 </tr>
             </thead>
             <tbody id="tabla-clientes">
-                <tr><td colspan="6" class="py-10 text-center text-gray-500">Cargando…</td></tr>
+                <tr><td colspan="6" class="py-12 text-center text-gray-500">Cargando…</td></tr>
             </tbody>
         </table>
     </div>

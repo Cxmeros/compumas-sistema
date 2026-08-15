@@ -3,20 +3,20 @@
 {% block title %}Personas · Compumás{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+<div class="flex flex-wrap items-end justify-between gap-4 mb-[18px]">
     <div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Personas</h1>
-        <p class="text-gray-600 mt-1">
-            Quiénes pueden recibir parte de la ganancia de un trabajo.
+        <h1 class="text-[28px] font-bold tracking-[-.02em] text-gray-900">Personas</h1>
+        <p class="mt-1.5 text-sm font-medium text-gray-600">
+            Quiénes pueden aparecer en el reparto de la ganancia.
         </p>
     </div>
     <button type="button" id="btn-nuevo" class="boton">
-        {{ icono('mas', 'w-4 h-4') }} Nueva persona
+        {{ icono('mas', 'w-[17px] h-[17px]') }} Nueva persona
     </button>
 </div>
 
-<form id="form-persona" class="tarjeta p-5 mb-6 hidden">
-    <h2 class="font-semibold text-gray-900 mb-4" id="titulo-form">Nueva persona</h2>
+<form id="form-persona" class="tarjeta p-5 mb-[18px] hidden">
+    <h2 class="text-[15.5px] font-bold text-gray-900 mb-4" id="titulo-form">Nueva persona</h2>
     <input type="hidden" name="id">
     <div class="sm:max-w-md">
         <label class="campo-etiqueta" for="campo-nombre">Nombre</label>
@@ -33,28 +33,14 @@
     </div>
 </form>
 
-<div class="tarjeta overflow-hidden">
-    <div class="overflow-x-auto">
-        <table class="tabla">
-            <thead>
-                <tr>
-                    <th class="columna-ancha">Persona</th>
-                    <th class="text-right">Trabajos con reparto</th>
-                    <th class="text-right">Total recibido</th>
-                    <th class="text-right">Acciones</th>
-                </tr>
-            </thead>
-            <tbody id="tabla-personas">
-                <tr><td colspan="4" class="py-10 text-center text-gray-500">Cargando…</td></tr>
-            </tbody>
-        </table>
-    </div>
+<div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-3.5" id="lista-personas">
+    <p class="text-gray-500">Cargando…</p>
 </div>
 
-<p class="text-sm text-gray-500 mt-3">
+<p class="text-sm text-gray-500 mt-4">
     A alguien que ya participó en un reparto no se le puede eliminar: cambiaría
-    cuentas que ya se dieron por cerradas. El total de arriba es histórico, de
-    todos los meses.
+    cuentas que ya se dieron por cerradas. Los totales son históricos, de todos
+    los meses.
 </p>
 {% endblock %}
 

@@ -17,12 +17,12 @@ async function cargarServicios() {
     }
 
     cuerpo.innerHTML = servicios.map(s => `
-        <tr>
-            <td class="font-medium text-gray-900">${escapar(s.nombre)}</td>
+        <tr class="${s.es_mantenimiento ? 'riel-marca' : ''}">
+            <td class="text-sm font-semibold text-gray-900">${escapar(s.nombre)}</td>
             <td>${s.es_mantenimiento
-                    ? '<span class="insignia-azul">Sí, reinicia el reloj</span>'
-                    : '<span class="text-gray-400">No</span>'}</td>
-            <td class="cifra text-right">${s.cantidad_trabajos}</td>
+                    ? insignia('Sí, reinicia el reloj', 'azul')
+                    : insignia('No', 'gris', false)}</td>
+            <td class="cifra text-right font-semibold">${s.cantidad_trabajos}</td>
             <td class="text-right whitespace-nowrap">
                 <button type="button" class="boton-suave boton-fila"
                         data-editar="${s.id}">Editar</button>

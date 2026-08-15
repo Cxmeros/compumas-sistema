@@ -118,19 +118,126 @@ async function nuevaSucursalRapida() {
     avisar(`Sucursal «${sucursal.nombre}» agregada.`);
 }
 
+/* --- Categoría, en pastillas -------------------------------------------- */
+
+/* La categoría manda qué campos se piden abajo. Se eligen a la vista y no
+   dentro de una lista desplegable para que se entienda de dónde salieron los
+   campos que aparecen. El valor vive en un campo escondido para que el resto
+   del formulario lo lea igual que antes. */
+let categorias = [];
+
 async function cargarCategorias() {
     const respuesta = await api('GET', '/api/categorias_equipo');
     if (!respuesta.ok) return;
-    const select = $('#select-categoria');
-    for (const categoria of respuesta.datos) {
-        select.appendChild(new Option(categoria.nombre, categoria.id));
+    categorias = respuesta.datos;
+    pintarChipsCategoria();
+}
+
+function pintarChipsCategoria() {
+    const elegida = $('#select-categoria').value;
+    $('#chips-categoria').innerHTML = categorias.map(c => `
+        <button type="button" data-categoria="${c.id}"
+                aria-pressed="${String(c.id) === elegida}"
+                class="${String(c.id) === elegida ? 'pastilla-activa' : 'pastilla'}
+                       !rounded-[9px] !h-[38px]">
+            ${escapar(c.nombre)}</button>`).join('') ||
+        '<p class="text-sm text-gray-500">Todavía no hay categorías. Se agregan en ' +
+        'Ajustes › Categorías de equipo.</p>';
+
+    for (const boton of $('#chips-categoria').querySelectorAll('[data-categoria]')) {
+        boton.addEventListener('click', () => {
+            const campo = $('#select-categoria');
+            campo.value = boton.dataset.categoria;
+            pintarChipsCategoria();
+            // El campo escondido no dispara «change» solo.
+            campo.dispatchEvent(new Event('change'));
+        });
     }
+}
+
+/* --- Frecuencia del mantenimiento, en pastillas -------------------------- */
+
+const FRECUENCIAS = [
+    { texto: 'Sin mantenimiento', meses: 0 },
+    { texto: '3 meses', meses: 3 },
+    { texto: '6 meses', meses: 6 },
+    { texto: '12 meses', meses: 12 },
+];
+
+function pintarChipsFrecuencia() {
+    const actual = Number($('#campo-intervalo').value || 0);
+    const esPreset = FRECUENCIAS.some(f => f.meses === actual);
+
+    $('#chips-frecuencia').innerHTML = FRECUENCIAS.map(f => `
+        <button type="button" data-meses="${f.meses}"
+                aria-pressed="${f.meses === actual && esPreset}"
+                class="${f.meses === actual && esPreset ? 'pastilla-activa' : 'pastilla'}
+                       !rounded-[9px] !h-[38px]">${f.texto}</button>`).join('') + `
+        <button type="button" data-meses="otro" aria-pressed="${!esPreset}"
+                class="${!esPreset ? 'pastilla-activa' : 'pastilla'}
+                       !rounded-[9px] !h-[38px]">Otro</button>`;
+
+    $('#bloque-otro-intervalo').classList.toggle('hidden', esPreset);
+
+    for (const boton of $('#chips-frecuencia').querySelectorAll('[data-meses]')) {
+        boton.addEventListener('click', () => {
+            if (boton.dataset.meses === 'otro') {
+                // Se deja el campo a la vista con lo que haya, para escribirlo.
+                $('#bloque-otro-intervalo').classList.remove('hidden');
+                for (const otro of $('#chips-frecuencia').querySelectorAll('[data-meses]')) {
+                    otro.className = otro === boton
+                        ? 'pastilla-activa !rounded-[9px] !h-[38px]'
+                        : 'pastilla !rounded-[9px] !h-[38px]';
+                }
+                $('#campo-intervalo').focus();
+                return;
+            }
+            $('#campo-intervalo').value = boton.dataset.meses;
+            pintarChipsFrecuencia();
+            pintarResumen();
+        });
+    }
+}
+
+/* --- Panel de resumen ---------------------------------------------------- */
+
+function pintarResumen() {
+    const cliente = clientesPorId[$('#select-cliente').value];
+    const categoria = categorias.find(c => String(c.id) === $('#select-categoria').value);
+    const meses = Number($('#campo-intervalo').value || 0);
+    const campos = document.querySelectorAll('#campos-dinamicos [data-nombre]').length;
+
+    const filas = [
+        ['Cliente', cliente ? cliente.nombre : 'Sin elegir', !cliente],
+        ['Categoría', categoria ? categoria.nombre : 'Sin elegir', !categoria],
+        ['Campos de la categoría', String(campos), false],
+        ['Mantenimiento', meses ? `cada ${meses} mes(es)` : 'sin programar', !meses],
+    ];
+    $('#resumen-equipo').innerHTML = filas.map(([rotulo, valor, apagado]) => `
+        <div class="flex items-center justify-between gap-3 text-[13px] font-medium
+                    text-gray-600">
+            <span>${escapar(rotulo)}</span>
+            <span class="font-semibold text-right ${apagado ? 'text-gray-400' : 'text-gray-900'}">
+                ${escapar(valor)}</span>
+        </div>`).join('');
 }
 
 async function pintarCamposDinamicos(categoriaId) {
     const contenedor = $('#campos-dinamicos');
+    const titulo = $('#titulo-especificaciones');
     contenedor.innerHTML = '';
-    if (!categoriaId) return;
+
+    const categoria = categorias.find(c => String(c.id) === String(categoriaId));
+    titulo.textContent = categoria
+        ? `Campos de ${categoria.nombre}`
+        : 'Elija primero la categoría';
+
+    if (!categoriaId) {
+        contenedor.innerHTML = `<p class="text-sm font-medium text-gray-500">
+            Los campos que se piden dependen de la categoría.</p>`;
+        pintarResumen();
+        return;
+    }
 
     const respuesta = await api('GET', `/api/categorias_equipo/${categoriaId}/plantilla`);
     if (!respuesta.ok) {
@@ -141,8 +248,9 @@ async function pintarCamposDinamicos(categoriaId) {
     const campos = respuesta.datos;
     if (!campos.length) {
         contenedor.innerHTML =
-            '<p class="text-gray-500 sm:col-span-2 lg:col-span-3">Esta categoría no tiene ' +
+            '<p class="text-sm font-medium text-gray-500">Esta categoría no tiene ' +
             'campos definidos. Se puede guardar el equipo igual.</p>';
+        pintarResumen();
         return;
     }
 
@@ -155,6 +263,7 @@ async function pintarCamposDinamicos(categoriaId) {
                    data-nombre="${escapar(campo.nombre_campo)}"
                    value="${escapar(especificacionesActuales[campo.nombre_campo] || '')}">
         </div>`).join('');
+    pintarResumen();
 }
 
 function leerEspecificaciones() {
@@ -180,8 +289,10 @@ async function cargarEquipoExistente() {
     pintarSucursales(equipo.cliente_id, equipo.sucursal_id);
     $('#campo-marca').value = equipo.marca_modelo || '';
     $('#campo-ubicacion').value = equipo.ubicacion || '';
-    $('#campo-intervalo').value = equipo.intervalo_mantenimiento_meses || '';
+    $('#campo-intervalo').value = equipo.intervalo_mantenimiento_meses || 0;
     $('#select-categoria').value = equipo.categoria_id;
+    pintarChipsCategoria();
+    pintarChipsFrecuencia();
     await pintarCamposDinamicos(equipo.categoria_id);
 }
 
@@ -202,6 +313,12 @@ async function guardarEquipo(evento) {
     }
     if (!datos.sucursal_id) {
         avisar('Falta seleccionar la sucursal donde está el equipo.', 'error');
+        return;
+    }
+    // La categoría vive en un campo escondido, así que el navegador no la
+    // reclama solo como haría con un select vacío.
+    if (!datos.categoria_id) {
+        avisar('Falta elegir la categoría del equipo.', 'error');
         return;
     }
 
@@ -265,6 +382,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     $('#select-cliente').addEventListener('change', (e) => {
         pintarSucursales(e.target.value, null);
+        pintarResumen();
     });
     $('#btn-nuevo-cliente').addEventListener('click', nuevoClienteRapido);
     $('#btn-nueva-sucursal').addEventListener('click', nuevaSucursalRapida);
@@ -274,5 +392,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         especificacionesActuales = { ...especificacionesActuales, ...leerEspecificaciones() };
         pintarCamposDinamicos(e.target.value);
     });
+    $('#campo-intervalo').addEventListener('input', pintarResumen);
     $('#form-equipo').addEventListener('submit', guardarEquipo);
+
+    if (!EQUIPO_ID) {
+        pintarChipsFrecuencia();
+        pintarCamposDinamicos('');
+    }
+    pintarResumen();
 });

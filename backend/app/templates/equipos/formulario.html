@@ -1,37 +1,34 @@
 {% extends "base.html" %}
 {% from "_iconos.html" import icono %}
 {% block title %}{{ 'Editar equipo' if equipo_id else 'Nuevo equipo' }} · Compumás{% endblock %}
+{% block titulo_barra %}{{ 'Editar equipo' if equipo_id else 'Nuevo equipo' }}{% endblock %}
 
 {% block content %}
-<a href="/equipos" class="inline-flex items-center gap-2 text-sm text-gray-600
-                          hover:text-gray-900 mb-4">
+<a href="/equipos" class="inline-flex items-center gap-2 text-[13.5px] font-semibold
+                          text-gray-600 hover:text-gray-900 mb-2.5">
     {{ icono('flecha-izq', 'w-4 h-4') }} Volver a equipos
 </a>
 
-<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
-    <div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">
-            {{ 'Editar equipo' if equipo_id else 'Nuevo equipo' }}
-        </h1>
-        <p class="text-gray-600 mt-1">
-            {% if equipo_id %}
-                El código de identificación no se modifica.
-            {% else %}
-                El código de identificación se asigna automáticamente al guardar.
-            {% endif %}
-        </p>
-    </div>
-    <div id="badge-equipo"></div>
-</div>
+<h1 class="text-[28px] font-bold tracking-[-.02em] text-gray-900">
+    {{ 'Editar equipo' if equipo_id else 'Nuevo equipo' }}
+</h1>
+<p class="mt-1.5 mb-5 text-sm font-medium text-gray-600">
+    {% if equipo_id %}
+        El código de identificación no se modifica: es la etiqueta pegada al equipo.
+    {% else %}
+        El código de identificación se asigna automáticamente al guardar.
+    {% endif %}
+</p>
 
-<form id="form-equipo" class="flex flex-col gap-6 max-w-4xl">
+<form id="form-equipo" class="grid lg:grid-cols-[minmax(0,1fr)_20rem] gap-5 items-start">
+    <div class="flex flex-col gap-4 min-w-0">
 
-    <section class="tarjeta">
-        <div class="px-5 py-4 border-b border-gray-200">
-            <h2 class="font-semibold text-gray-900">Ubicación del equipo</h2>
-        </div>
-        <div class="p-5 grid sm:grid-cols-2 gap-4">
-            <div>
+        <section class="tarjeta">
+            <div class="tarjeta-titulo">
+                <span class="paso">1</span>
+                <h2>Ubicación del equipo</h2>
+            </div>
+            <div class="p-[18px]">
                 <div class="fila-etiqueta">
                     <label class="campo-etiqueta" for="select-cliente">Cliente</label>
                     <button type="button" class="enlace-alta" id="btn-nuevo-cliente">
@@ -42,72 +39,98 @@
                     <option value="">Seleccione un cliente…</option>
                 </select>
                 <p class="campo-ayuda" id="ayuda-cliente"></p>
-            </div>
-            <!-- La sucursal solo se pide cuando el cliente tiene más de un
-                 local. Un cliente normal tiene una sola y se elige sola. -->
-            <div id="bloque-sucursal" class="hidden">
-                <div class="fila-etiqueta">
-                    <label class="campo-etiqueta" for="select-sucursal">Sucursal</label>
-                    <button type="button" class="enlace-alta" id="btn-nueva-sucursal">
-                        + Agregar sucursal
-                    </button>
+
+                <!-- La sucursal solo se pide cuando el cliente tiene más de un
+                     local. Un cliente normal tiene una sola y se elige sola. -->
+                <div id="bloque-sucursal" class="hidden mt-4">
+                    <div class="fila-etiqueta">
+                        <label class="campo-etiqueta" for="select-sucursal">Sucursal</label>
+                        <button type="button" class="enlace-alta" id="btn-nueva-sucursal">
+                            + Agregar sucursal
+                        </button>
+                    </div>
+                    <select class="campo" id="select-sucursal" name="sucursal_id" required>
+                        <option value="">Seleccione una sucursal…</option>
+                    </select>
                 </div>
-                <select class="campo" id="select-sucursal" name="sucursal_id" required>
-                    <option value="">Seleccione una sucursal…</option>
-                </select>
-            </div>
-            <div>
-                <label class="campo-etiqueta" for="campo-marca">Marca y modelo</label>
-                <input class="campo" id="campo-marca" name="marca_modelo" maxlength="160"
-                       placeholder="Dell Latitude 5490">
-            </div>
-            <div>
-                <label class="campo-etiqueta" for="campo-ubicacion">Ubicación dentro del local</label>
-                <input class="campo" id="campo-ubicacion" name="ubicacion" maxlength="160"
-                       placeholder="Recepción, bodega, caja 2…">
-            </div>
-        </div>
-    </section>
 
-    <section class="tarjeta">
-        <div class="px-5 py-4 border-b border-gray-200">
-            <h2 class="font-semibold text-gray-900">Categoría y especificaciones</h2>
-            <p class="text-sm text-gray-500 mt-0.5">
-                Los campos varían según la categoría seleccionada.
-            </p>
-        </div>
-        <div class="p-5">
-            <div class="sm:max-w-sm">
-                <label class="campo-etiqueta" for="select-categoria">Categoría</label>
-                <select class="campo" id="select-categoria" name="categoria_id" required>
-                    <option value="">Seleccione una categoría…</option>
-                </select>
+                <div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5 mt-4">
+                    <div>
+                        <label class="campo-etiqueta" for="campo-marca">Marca y modelo</label>
+                        <input class="campo" id="campo-marca" name="marca_modelo" maxlength="160"
+                               placeholder="Ej. Dell Latitude 5490">
+                    </div>
+                    <div>
+                        <label class="campo-etiqueta" for="campo-ubicacion">
+                            Ubicación dentro del local</label>
+                        <input class="campo" id="campo-ubicacion" name="ubicacion" maxlength="160"
+                               placeholder="Ej. Recepción · Caja 2 · Bodega">
+                    </div>
+                </div>
             </div>
-            <div id="campos-dinamicos" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5"></div>
-        </div>
-    </section>
+        </section>
 
-    <section class="tarjeta">
-        <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-200">
-            <span class="icono-cuadro bg-marca-100 text-marca-600">{{ icono('llave', 'w-5 h-5') }}</span>
-            <h2 class="font-semibold text-gray-900">Mantenimiento programado</h2>
-        </div>
-        <div class="p-5 sm:max-w-sm">
-            <label class="campo-etiqueta" for="campo-intervalo">Frecuencia en meses</label>
-            <input class="campo" id="campo-intervalo" type="number" min="0" max="120"
-                   step="1" placeholder="0">
-            <p class="campo-ayuda">
-                Se calcula a partir del último mantenimiento registrado y se reporta en
-                la pantalla de inicio. Cero indica que el equipo no lleva mantenimiento
-                programado.
-            </p>
-        </div>
-    </section>
+        <section class="tarjeta">
+            <div class="tarjeta-titulo">
+                <span class="paso">2</span>
+                <h2>Categoría y especificaciones</h2>
+            </div>
+            <div class="p-[18px]">
+                <p class="campo-etiqueta">Categoría</p>
+                {# La categoría manda qué campos se piden abajo, así que se
+                   eligen a la vista y no dentro de una lista desplegable. #}
+                <div class="flex flex-wrap gap-2 mb-4" id="chips-categoria"
+                     role="group" aria-label="Categoría del equipo"></div>
+                <input type="hidden" id="select-categoria" name="categoria_id">
 
-    <div class="flex flex-wrap gap-2">
-        <button type="submit" class="boton" id="btn-guardar">Guardar equipo</button>
-        <a href="/equipos" class="boton-suave" id="btn-cancelar-equipo">Cancelar</a>
+                <div class="border-[1.5px] border-gray-200 rounded-[10px] bg-gray-50 p-4"
+                     id="panel-especificaciones">
+                    <p class="text-[12.5px] font-semibold text-gray-600 mb-3.5"
+                       id="titulo-especificaciones">Campos de la categoría</p>
+                    <div id="campos-dinamicos"
+                         class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tarjeta">
+            <div class="tarjeta-titulo">
+                <span class="paso">3</span>
+                <h2>Mantenimiento programado</h2>
+            </div>
+            <div class="p-[18px]">
+                <p class="campo-etiqueta">Frecuencia</p>
+                <div class="flex flex-wrap gap-2 mb-2.5" id="chips-frecuencia"
+                     role="group" aria-label="Frecuencia del mantenimiento"></div>
+                <div class="hidden sm:max-w-[200px] mb-2.5" id="bloque-otro-intervalo">
+                    <label class="campo-etiqueta" for="campo-intervalo">Cada cuántos meses</label>
+                    <input class="campo cifra" id="campo-intervalo" type="number" min="0"
+                           max="120" step="1" placeholder="0">
+                </div>
+                <p class="text-[12.5px] font-medium text-gray-500">
+                    Se cuenta desde el último mantenimiento registrado y se avisa en la
+                    pantalla de inicio.
+                </p>
+            </div>
+        </section>
     </div>
+
+    <aside class="panel-resumen min-w-0">
+        <div class="p-4 border-b-[1.5px] border-gray-200">
+            <p class="text-[11px] font-bold uppercase tracking-[.06em] text-[#5d7080]">
+                {{ 'Código del equipo' if equipo_id else 'Código de identificación' }}</p>
+            <div class="mt-2" id="badge-equipo">
+                <p class="text-sm font-medium text-gray-500">Se asigna al guardar.</p>
+            </div>
+        </div>
+        <div class="p-4 flex flex-col gap-2.5" id="resumen-equipo"></div>
+        <div class="p-4 border-t-[1.5px] border-gray-200 bg-gray-50 flex flex-col gap-2.5">
+            <button type="submit" class="boton h-[42px]" id="btn-guardar">
+                {{ 'Guardar cambios' if equipo_id else 'Guardar equipo' }}
+            </button>
+            <a href="/equipos" class="boton-suave h-[42px]" id="btn-cancelar-equipo">Cancelar</a>
+        </div>
+    </aside>
 </form>
 {% endblock %}
 

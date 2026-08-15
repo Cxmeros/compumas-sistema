@@ -26,26 +26,12 @@ async function cargarReporte(mes) {
     if (!selectorLleno) llenarSelector(d);
 
     document.title = `Ganancia de ${nombreDelMes(d.mes)} · Compumás`;
-    $('#fila-ingresos').textContent = quetzales(d.ingresos);
-    // Cuánto de lo que entró fue por vender repuestos, que es otro negocio
-    // distinto al del servicio.
-    $('#detalle-ingresos').textContent = d.ingresos_partes
-        ? `${quetzales(d.ingresos_partes)} en repuestos, que dejaron ` +
-          `${quetzales(d.ganancia_partes)}`
-        : '';
-    $('#fila-terceros').textContent = quetzales(d.costo_terceros);
-    $('#fila-materiales').textContent = quetzales(d.costo_materiales);
-    // El desglose solo aparece si dice algo nuevo: cuando todo salió del
-    // inventario, repetir la cifra de arriba no aporta.
-    let detalle = '';
-    if (d.costo_partes && d.costo_materiales_sueltos) {
-        detalle = `${quetzales(d.costo_partes)} del inventario`;
-    } else if (d.costo_partes) {
-        detalle = 'Todo del inventario';
-    }
-    $('#detalle-materiales').textContent = detalle;
-    $('#ganancia-neta').textContent = quetzales(d.ganancia_neta);
+    $('#resumen-mes').textContent =
+        `${d.cantidad_trabajos} trabajo(s) contabilizados en ${nombreDelMes(d.mes)}` +
+        (d.cantidad_garantias ? ` · ${d.cantidad_garantias} en garantía` : '');
 
+    pintarCuentas(d);
+    pintarADondeFue(d);
     pintarReparto(d);
     pintarTerceros(d.terceros_detalle);
     pintarNotas(d);
@@ -66,10 +52,84 @@ function llenarSelector(d) {
     selectorLleno = true;
 }
 
+/* Las cuatro cifras del mes, en el orden de la resta: lo que entró, lo que se
+   fue, y lo que quedó. */
+function pintarCuentas(d) {
+    // Cuánto de lo que entró fue por vender repuestos, que es otro negocio
+    // distinto al del servicio.
+    let pieIngresos = `${quetzales(d.ingresos_servicios)} de servicio`;
+    if (d.ingresos_partes) {
+        pieIngresos += ` · ${quetzales(d.ingresos_partes)} en repuestos`;
+    }
+
+    let pieMateriales = '';
+    if (d.costo_partes && d.costo_materiales_sueltos) {
+        pieMateriales = `${quetzales(d.costo_partes)} del inventario`;
+    } else if (d.costo_partes) {
+        pieMateriales = 'todo del inventario';
+    } else if (d.costo_materiales_sueltos) {
+        pieMateriales = 'todo comprado suelto';
+    }
+
+    const cuentas = [
+        { rotulo: 'Ingresos', valor: quetzales(d.ingresos), acento: 'acento-marca',
+          tono: 'text-gray-900', pie: pieIngresos },
+        { rotulo: 'Pagos a terceros', valor: quetzales(d.costo_terceros),
+          acento: 'acento-ambar', tono: 'text-gray-900',
+          pie: d.terceros_detalle.length
+              ? `${d.terceros_detalle.length} tercero(s)`
+              : 'nada este mes' },
+        { rotulo: 'Materiales', valor: quetzales(d.costo_materiales), acento: 'acento-gris',
+          tono: 'text-gray-900', pie: pieMateriales },
+        { rotulo: 'Ganancia neta', valor: quetzales(d.ganancia_neta), acento: 'acento-verde',
+          tono: d.ganancia_neta < 0 ? 'text-red-800' : 'text-green-700',
+          pie: `${quetzales(d.sin_repartir)} queda para el taller` },
+    ];
+
+    $('#cuentas-mes').innerHTML = cuentas.map(c => `
+        <div class="tarjeta ${c.acento} p-4">
+            <p class="text-[12.5px] font-semibold text-gray-600">${escapar(c.rotulo)}</p>
+            <p class="cifra-grande mt-2 text-[27px] ${c.tono}">${escapar(c.valor)}</p>
+            <p class="text-xs font-medium text-gray-500 mt-1.5">${escapar(c.pie || '')}&nbsp;</p>
+        </div>`).join('');
+}
+
+/* La barra dice de un vistazo qué se comió el ingreso del mes: es la pregunta
+   que originó el sistema, y una tabla de cifras no la contesta tan rápido. */
+function pintarADondeFue(d) {
+    const bloque = $('#bloque-reparto-ingreso');
+    if (d.ingresos <= 0) {
+        bloque.classList.add('hidden');
+        return;
+    }
+    bloque.classList.remove('hidden');
+    $('#total-ingresos').textContent = `Ingresos ${quetzales(d.ingresos)}`;
+
+    const partes = [
+        { rotulo: 'Ganancia neta', monto: Math.max(d.ganancia_neta, 0), color: 'bg-green-600',
+          punto: 'bg-green-600' },
+        { rotulo: 'Materiales', monto: d.costo_materiales, color: 'bg-gray-500',
+          punto: 'bg-gray-500' },
+        { rotulo: 'Terceros', monto: d.costo_terceros, color: 'bg-amber-600',
+          punto: 'bg-amber-600' },
+    ].filter(p => p.monto > 0);
+
+    const total = partes.reduce((s, p) => s + p.monto, 0) || 1;
+    $('#barra-ingreso').innerHTML = partes.map(p =>
+        `<div class="${p.color}" style="width:${(p.monto / total * 100).toFixed(1)}%"></div>`
+    ).join('');
+
+    $('#leyenda-ingreso').innerHTML = partes.map(p => `
+        <span class="flex items-center gap-2 text-[13px] font-medium text-gray-700">
+            <span class="w-2.5 h-2.5 rounded-[3px] ${p.punto}"></span>
+            ${escapar(p.rotulo)}
+            <span class="cifra font-semibold text-gray-900">${quetzales(p.monto)}</span>
+        </span>`).join('');
+}
+
 function pintarReparto(d) {
     const cuerpo = $('#tabla-reparto');
-    $('#nota-reparto').textContent =
-        `Queda para el taller: ${quetzales(d.sin_repartir)}.`;
+    $('#nota-reparto').textContent = `taller ${quetzales(d.sin_repartir)}`;
 
     if (!d.reparto.length) {
         cuerpo.innerHTML = filaVacia(2, 'Este mes no se repartió ganancia.');
@@ -77,12 +137,18 @@ function pintarReparto(d) {
     }
     cuerpo.innerHTML = d.reparto.map(r => `
         <tr>
-            <td class="font-medium text-gray-900">${escapar(r.nombre)}</td>
-            <td class="cifra text-right whitespace-nowrap">${quetzales(r.monto)}</td>
+            <td>
+                <span class="flex items-center gap-3">
+                    ${avatarIniciales(r.nombre, 'w-8 h-8 text-xs')}
+                    <span class="text-sm font-semibold text-gray-900">
+                        ${escapar(r.nombre)}</span>
+                </span>
+            </td>
+            <td class="cifra text-right font-semibold">${quetzales(r.monto)}</td>
         </tr>`).join('') + `
         <tr class="fila-total">
             <td>Repartido</td>
-            <td class="cifra text-right whitespace-nowrap">${quetzales(d.repartido)}</td>
+            <td class="cifra text-right">${quetzales(d.repartido)}</td>
         </tr>`;
 }
 
@@ -95,25 +161,19 @@ function pintarTerceros(terceros) {
     const total = terceros.reduce((s, t) => s + t.monto, 0);
     cuerpo.innerHTML = terceros.map(t => `
         <tr>
-            <td class="font-medium text-gray-900">${escapar(t.nombre)}</td>
-            <td class="cifra text-right whitespace-nowrap">${quetzales(t.monto)}</td>
+            <td class="text-sm font-semibold text-gray-900">${escapar(t.nombre)}</td>
+            <td class="cifra text-right font-semibold">${quetzales(t.monto)}</td>
         </tr>`).join('') + `
         <tr class="fila-total">
             <td>Total a terceros</td>
-            <td class="cifra text-right whitespace-nowrap">${quetzales(total)}</td>
+            <td class="cifra text-right">${quetzales(total)}</td>
         </tr>`;
 }
 
 /* Lo que puede hacer que este número no sea el definitivo. */
 function pintarNotas(d) {
     const notas = [];
-    const caja = (texto) =>
-        `<div class="tarjeta border-l-4 border-l-amber-500 p-4 text-sm text-gray-700">${texto}</div>`;
-
-    const resumen = [`${d.cantidad_trabajos} trabajo(s) contabilizados en el mes`];
-    if (d.cantidad_garantias) {
-        resumen.push(`${d.cantidad_garantias} en garantía, no contabilizados como ingreso`);
-    }
+    const caja = (texto) => `<div class="nota">${texto}</div>`;
 
     if (d.por_cobrar > 0) {
         notas.push(caja(
@@ -134,9 +194,6 @@ function pintarNotas(d) {
             'El reparto de este mes supera la ganancia neta por ' +
             `<strong class="cifra">${quetzales(Math.abs(d.sin_repartir))}</strong>.`));
     }
-
-    notas.push(
-        `<p class="text-sm text-gray-500">${escapar(resumen.join(' · '))}</p>`);
 
     $('#notas-mes').innerHTML = notas.join('');
 }

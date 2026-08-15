@@ -82,7 +82,7 @@ compumas-sistema/
         │   ├── css/
         │   │   ├── input.css       # editable, directivas @tailwind + @font-face
         │   │   └── tailwind.css    # generado, es el que se sirve al navegador
-        │   ├── fonts/               # Roboto y Roboto Mono en .woff2, autoalojadas
+        │   ├── fonts/               # IBM Plex Sans y Mono en .woff2, autoalojadas
         │   ├── js/
         │   └── img/
         └── templates/
@@ -90,6 +90,9 @@ compumas-sistema/
             ├── dashboard.html
             ├── clientes/
             ├── equipos/
+            ├── inventario/
+            ├── ajustes/
+            ├── reportes/
             └── trabajos/
 ```
 
@@ -254,7 +257,14 @@ probaron.
 - CRUD completo (listar, ver uno, crear, editar, dar de baja) para:
   `clientes`, `sucursales`, `equipos`, `trabajos`, `personas`, `inventario_partes`
 - `GET /health` → `{"status": "ok"}` (ruta de prueba, primer paso a construir)
-- `GET /api/dashboard` → trabajos pendientes de cobro, últimos trabajos
+- `GET /api/dashboard` → trabajos pendientes de cobro, últimos trabajos, y el
+  resumen del mes en curso junto al del mes anterior (para poder decir si se
+  va mejor o peor, en vez de una cifra suelta)
+- `GET /api/resumen` → lo poco que el menú lateral necesita en **todas** las
+  pantallas: cuántos trabajos faltan por cobrar, cuántas partes están bajo el
+  mínimo, y cuándo fue el último respaldo. Va aparte de `/api/dashboard`
+  porque eso arma dos reportes mensuales completos y esto se pide en cada
+  página que se abre.
 - `GET /api/equipos/<id>/historial` → trabajos de ese equipo, por fecha
 - `GET /api/clientes/<id>/equipos` → equipos de un cliente (vía sus sucursales)
 - `GET /api/categorias_equipo/<id>/plantilla` → campos de esa categoría (para el formulario dinámico)
@@ -264,6 +274,20 @@ probaron.
 - `GET /api/reportes/mensual?mes=AAAA-MM` → ingresos (con el desglose de cuánto fue servicio y cuánto venta de repuestos), terceros, materiales, ganancia neta, reparto por persona y detalle de terceros del mes
 - `POST /api/respaldo` → copia la base a `respaldos/`; `GET` lista las copias
 - `POST /api/trabajos/<id>/revisado` → quita la marca de editado-después-de-cobrado
+
+**Búsqueda por texto (`?q=`)** en `clientes`, `equipos`, `inventario` y
+`trabajos`. La de trabajos alimenta el buscador general de la barra (`Ctrl K`)
+y busca por código del equipo, marca, cliente, descripción, tercero y tipo de
+servicio. Ojo al tocarla: el equipo y su cliente se enganchan una sola vez
+aunque hagan falta para `q` y para `cliente_id` a la vez — repetir el `join`
+duplica las filas del resultado.
+
+**La lista de clientes trae cuentas calculadas** además de los campos del
+cliente: `cantidad_equipos`, `ultima_visita` y `por_cobrar`. Es lo que se anda
+buscando al abrirla —a quién hay que ir a cobrar— y verlo obligaba a entrar
+cliente por cliente. `por_cobrar` se suma en Python y no en SQL porque
+`total_cobrado` es el servicio más los repuestos vendidos, y eso se calcula en
+el modelo.
 
 **Convenciones de la API:**
 - Errores: `{"error": "mensaje en español"}` con 400, 404, 405 o 409. El 409
@@ -296,25 +320,35 @@ y las fuentes se declaran con `@theme`, y las rutas a escanear con `@source`:
 @source "../js";
 
 @theme {
-  --color-marca-50: #eff6ff;
+  --color-marca-50: #f4fafc;
   /* ... hasta marca-900: es el único lugar donde se define el azul ... */
-  --font-sans: Roboto, ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Roboto Mono", ui-monospace, monospace;
+  --color-gray-50: #f7fafb;   /* los grises de Tailwind, redefinidos: */
+  /* ... hasta gray-900: no son neutros, tiran a azul ... */
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 ```
 
 El nombre de la variable genera las utilidades: `--color-marca-600` produce
-`bg-marca-600`, `text-marca-600`, `border-marca-600`. Los grises, verdes,
-rojos y ámbares salen de la paleta que Tailwind ya trae; no hay que declararlos.
+`bg-marca-600`, `text-marca-600`, `border-marca-600`.
+
+**Las escalas `gray`, `green`, `amber` y `red` de Tailwind están redefinidas**
+con los valores del diseño aprobado, así que una clase como `text-gray-500` ya
+sale del sistema y recolorear no obliga a reescribir cada plantilla. Los
+bordes y los fondos que no caen en esas escalas tienen su propio token:
+`borde`, `borde-fuerte`, `divisor`, `lienzo` y `cabecera`.
 
 **Ojo con `@apply` en v4:** solo acepta utilidades de Tailwind, no clases
 propias. `.insignia-verde { @apply insignia ... }` falla al compilar — hay que
 repetir las utilidades base en cada variante.
 
-**Fuentes — offline, no CDN.** Los `.woff2` de Roboto y Roboto Mono ya están
-en `app/static/fonts/` junto con su licencia. Se declaran con `@font-face` en
-`input.css` **después** del `@import "tailwindcss"` (un `@import` de CSS tiene
-que ir de primero, así que el orden del v3 ya no aplica).
+**Fuentes — offline, no CDN.** Los `.woff2` de IBM Plex Sans y IBM Plex Mono
+ya están en `app/static/fonts/` junto con su licencia (OFL). Se declaran con
+`@font-face` en `input.css` **después** del `@import "tailwindcss"` (un
+`@import` de CSS tiene que ir de primero, así que el orden del v3 ya no
+aplica). IBM Plex Sans es una **fuente variable**: un solo archivo cubre de
+400 a 700 y por eso su `@font-face` declara `font-weight: 100 700` en vez de
+un archivo por peso.
 
 **Build** (desde `backend/`):
 ```powershell
@@ -325,7 +359,7 @@ que ir de primero, así que el orden del v3 ya no aplica).
 .\tailwindcss.exe -i ./app/static/css/input.css -o ./app/static/css/tailwind.css --minify
 ```
 
-**`base.html`** trae el cromo del ERP: barra superior, menú lateral de 256 px
+**`base.html`** trae el cromo del ERP: barra superior, menú lateral de 250 px
 con sus grupos, y el contenedor del contenido. Léelo directamente en
 `app/templates/base.html` — **no se duplica aquí a propósito**: la copia que
 antes vivía en este documento se quedó vieja y provocó que se escribieran
@@ -360,9 +394,12 @@ trabajo con él ya elegido. **Nunca ventana sobre ventana.**
 
 De `comun.js`: `api()` (nunca lanza excepción), `mensajeDeError()`, `avisar()`
 y `avisarDespuesDeNavegar()` (el aviso sobrevive a la redirección),
-`escapar()`, `oGuion()`, `quetzales()`, `fechaLegible()`, `badgeCodigo()`,
-`estadoPagoHtml()`, `estadoEquipoHtml()`, `mantenimientoHtml()`, `filaVacia()`,
-`altaRapida()`.
+`escapar()`, `oGuion()`, `quetzales()`, `fechaLegible()`, `diasDesde()`,
+`haceCuanto()`, `badgeCodigo()`, `insignia()`, `iniciales()`,
+`avatarIniciales()`, `estadoPagoHtml()`, `estadoEquipoHtml()`,
+`mantenimientoHtml()`, `filaVacia()`, `altaRapida()`, y el cromo compartido
+(`cargarResumenDelCromo()` para las cuentas del menú y el aviso del respaldo,
+`prepararBuscador()` para el buscador general de `Ctrl K`).
 **Siempre `escapar()` lo que venga de la base** antes de meterlo en `innerHTML`.
 
 ---
@@ -374,10 +411,14 @@ y `avisarDespuesDeNavegar()` (el aviso sobrevive a la redirección),
 > código, y si el sistema tiene que crecer se enmienda ahí, no por página.
 
 **La interfaz es un ERP convencional**, copiada de un frontend que el usuario
-ya hizo y aprobó: **https://github.com/Cxmeros/frontend-practicas**. Menú
-lateral de 256 px con iconos, barra superior, contenido sobre gris claro,
-tarjetas blancas, tablas con encabezado gris. Lo único que cambia respecto del
-original es el color de marca: **naranja → azul**.
+ya hizo y aprobó: **https://github.com/Cxmeros/frontend-practicas** (menú
+lateral con iconos, barra superior, contenido sobre un fondo claro, tarjetas
+blancas, tablas con encabezado tintado; naranja → azul), con el **pulido
+visual aprobado en el proyecto de diseño «Mejora UI para ERP»** encima: menú
+de 250 px con cuentas por sección, barra de 66 px con buscador general,
+bordes de 1.5 px, tipografía IBM Plex, insignias de pastilla con punto de
+color, y formularios largos partidos en pasos numerados con un panel de
+cuentas al lado. Las pantallas y la navegación no cambiaron.
 
 **Historial, para no repetirlo.** Hubo dos intentos previos de una identidad
 "de autor" —taller oscuro con acento verde, y después contenido sobre papel
@@ -388,19 +429,26 @@ que aprender nada. No proponer una identidad propia a menos que la pida.
 **Iconos:** Heroicons de contorno pegados como SVG en el macro de
 `templates/_iconos.html`. Sin librería, sin CDN, sin Node.
 
-**Tipografía:** Roboto (400/500/700) para todo, y Roboto Mono (400/500) solo
-para los códigos `CM-0001` y las columnas de dinero. Autoalojadas.
+**Tipografía:** IBM Plex Sans (variable, 400–700) para todo, e IBM Plex Mono
+(500/600) para los códigos `CM-0001`, las columnas de dinero y las fechas
+cortas. Autoalojadas.
 
 **Color:** los diez valores `--color-marca-*` al inicio de `input.css` son el
-único lugar donde se define el azul; todo lo demás usa la paleta que Tailwind
-ya trae. `marca-600` es **#006885**, muestreado del logo (el azul de petróleo
-del círculo y de la palabra «Compu»); los demás pasos conservan ese matiz. El
-rojo de «más» no entra en la interfaz: ahí el rojo significa peligro.
+único lugar donde se define el azul. `marca-600` es **#00607a**, el azul de
+petróleo del logo. Los grises, verdes, ámbares y rojos de Tailwind están
+redefinidos en ese mismo bloque con los valores del diseño aprobado. El rojo
+de «más» no entra en la interfaz: ahí el rojo significa peligro.
 
 **Logotipo:** el original que mandó José Carlos es `static/img/Logo.jpg`; de
-él salen `logo.png` (la marca recortada, la que va en la barra superior) y
-`favicon.ico` / `favicon.png` (solo el círculo — el logotipo completo a 16 px
-sería una mancha). Si el logo cambia, se vuelven a recortar del original.
+él salen `logo.png` (la marca recortada, la que va en la barra superior en
+escritorio), `logo-marca.png` (**solo el círculo**, el que se usa cuando la
+barra se angosta y el logotipo se colapsa) y `favicon.ico` / `favicon.png`
+(el logotipo completo a 16 px sería una mancha). Si el logo cambia, se
+vuelven a recortar del original con Pillow, que está en `requirements-dev.txt`
+y no se distribuye. `logo-marca.png` no es un recorte a secas: en el original
+la palabra «Compumás» se encima al círculo, así que se rehace el interior
+derecho —que en el logo es blanco— y se conserva la mitad de la foto, el
+anillo gris y el círculo azul.
 
 Responsive sin desbordamiento horizontal a 320 px, y foco de teclado siempre
 visible.
@@ -448,6 +496,7 @@ en la categoría nueva — está resuelto en `static/js/equipo_formulario.js`.
 | Editar trabajo | `/trabajos/<id>/editar` | El mismo formulario, con opción de eliminar |
 | Editar equipo | `/equipos/<id>/editar` | El mismo formulario dinámico |
 | Inventario | `/inventario` | Partes y repuestos, con valor total en existencia |
+| Alta y edición de parte | `/inventario/nueva`, `/inventario/<id>/editar` | La parte por pasos, con la ganancia por unidad al lado |
 | Categorías de equipo | `/ajustes/categorias` | Catálogo de categorías **y el editor de su plantilla de campos** — lo que define el formulario dinámico |
 | Tipos de servicio | `/ajustes/servicios` | Catálogo editable, con la marca de cuáles reinician el mantenimiento |
 | Personas | `/ajustes/personas` | Quiénes reciben reparto, con su histórico |
@@ -514,11 +563,30 @@ adentro. Al final comprueba que la aplicación levanta con ese Python.
 Hecho eso, la carpeta completa se copia a una USB y se pega en cualquier PC
 Windows: sin instalar Python, sin internet, sin tocar ningún archivo.
 `Compumas.bat` usa `backend/python/` si existe y el `venv` si no, así que la
-misma carpeta sirve para desarrollar y para distribuir.
+misma carpeta sirve para desarrollar y para distribuir. Da igual si en la copia
+se cuela `backend/venv/` con sus rutas de otra PC: el `.bat` ni lo mira
+mientras exista `backend/python/`.
 
 `backend/python/` **no va a git** (son ~48 MB de binarios que se vuelven a
-bajar con el script). Al copiar sobre una instalación existente, **cuidado con
-`backend/instance/compumas.db`**: ahí están los datos y no se debe pisar.
+bajar con el script). Ojo con eso: una carpeta recién clonada de GitHub **no**
+lo trae, y hay que correr `preparar_distribucion.ps1` antes de llevarla.
+
+### Actualizar el sistema en una PC que ya tiene datos
+
+Se copia la carpeta encima **sin pisar dos cosas**:
+
+- `backend/instance/compumas.db` — ahí están los clientes, equipos y trabajos.
+- `backend/respaldos/` — las copias de esa PC.
+
+Lo demás se reemplaza. **No hay que volver a meter los datos ni correr ningún
+comando:** al abrir con doble clic, `run.py` respalda primero y después llama a
+`actualizar_base()`, que aplica las migraciones que le falten a esa base y deja
+lo que ya tenía adentro. Si la base ya está al día no hace nada y no dice nada;
+si tuvo que actualizarla lo avisa en una línea. Si falla, el sistema **no
+arranca**: con la base a medias cada pantalla daría un error distinto, así que
+mejor que se note de una.
+
+Por eso el orden en `run.py` es respaldo → actualización → servidor, y no otro.
 
 ## Pruebas
 

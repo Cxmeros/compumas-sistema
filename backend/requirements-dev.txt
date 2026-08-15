@@ -2,3 +2,6 @@
 # NO se instalan en la PC de José Carlos: allá va requirements.lock.txt.
 -r requirements.lock.txt
 pytest
+# Para recortar los archivos del logo (logo.png, logo-marca.png, favicon)
+# cuando cambie el original. El sistema no la usa en ningún momento.
+pillow

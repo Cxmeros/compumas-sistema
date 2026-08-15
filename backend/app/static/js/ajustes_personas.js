@@ -4,34 +4,56 @@ let personas = [];
 
 async function cargarPersonas() {
     const respuesta = await api('GET', '/api/personas');
-    const cuerpo = $('#tabla-personas');
+    const cuerpo = $('#lista-personas');
     if (!respuesta.ok) {
-        cuerpo.innerHTML = filaVacia(4, 'No se pudieron cargar las personas.');
+        cuerpo.innerHTML = '<p class="text-gray-500">No se pudieron cargar las personas.</p>';
         return;
     }
 
     personas = respuesta.datos;
     if (!personas.length) {
-        cuerpo.innerHTML = filaVacia(4, 'Todavía no hay personas registradas.');
+        cuerpo.innerHTML = '<p class="text-gray-500">Todavía no hay personas registradas.</p>';
         return;
     }
 
+    // Una tarjeta por persona en vez de una fila: son dos o tres, y lo que se
+    // mira es cuánto lleva recibida cada una, no comparar columnas.
     cuerpo.innerHTML = personas.map(p => `
-        <tr>
-            <td class="font-medium text-gray-900">${escapar(p.nombre)}</td>
-            <td class="cifra text-right">${p.cantidad_repartos}</td>
-            <td class="cifra text-right whitespace-nowrap">${quetzales(p.total_recibido)}</td>
-            <td class="text-right whitespace-nowrap">
+        <article class="tarjeta p-4">
+            <div class="flex items-center gap-3">
+                ${avatarIniciales(p.nombre, 'w-[42px] h-[42px] text-[15px] rounded-[11px]')}
+                <div class="flex-1 min-w-0">
+                    <p class="text-[15px] font-bold text-gray-900 truncate">
+                        ${escapar(p.nombre)}</p>
+                    <p class="text-[12.5px] font-medium text-gray-500 mt-0.5">
+                        ${p.cantidad_repartos
+                            ? 'Participa en el reparto'
+                            : 'Todavía sin repartos'}</p>
+                </div>
+            </div>
+            <div class="flex gap-6 mt-3.5 pt-3 border-t-[1.5px] border-gray-200">
+                <div>
+                    <p class="text-[11.5px] font-semibold text-gray-500">Recibido en total</p>
+                    <p class="cifra text-[17px] font-semibold mt-0.5">
+                        ${quetzales(p.total_recibido)}</p>
+                </div>
+                <div>
+                    <p class="text-[11.5px] font-semibold text-gray-500">Trabajos</p>
+                    <p class="cifra text-[17px] font-semibold mt-0.5">
+                        ${p.cantidad_repartos}</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-3.5">
                 <button type="button" class="boton-suave boton-fila"
                         data-editar="${p.id}">Renombrar</button>
-                <button type="button" class="boton-riesgo boton-fila ml-1"
+                <button type="button" class="boton-riesgo boton-fila"
                         data-borrar="${p.id}"
                         ${p.cantidad_repartos
                             ? 'disabled title="Ya participa en repartos registrados"' : ''}>
                     Eliminar
                 </button>
-            </td>
-        </tr>`).join('');
+            </div>
+        </article>`).join('');
 
     for (const boton of cuerpo.querySelectorAll('[data-editar]')) {
         const persona = personas.find(p => p.id === Number(boton.dataset.editar));
@@ -39,7 +61,7 @@ async function cargarPersonas() {
     }
     for (const boton of cuerpo.querySelectorAll('[data-borrar]')) {
         const persona = personas.find(p => p.id === Number(boton.dataset.borrar));
-        boton.addEventListener('click', () => borrarPersona(persona));
+        if (!boton.disabled) boton.addEventListener('click', () => borrarPersona(persona));
     }
 }
 

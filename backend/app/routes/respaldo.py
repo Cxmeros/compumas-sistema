@@ -104,6 +104,29 @@ def respaldar_al_arrancar(app):
     return destino
 
 
+def ultimo_respaldo(app):
+    """La copia más reciente y cuántas hay guardadas, para el aviso del menú
+    lateral. Devuelve None si todavía no se ha hecho ninguna."""
+    try:
+        carpeta = _carpeta_respaldos(app)
+        archivos = sorted(
+            carpeta.glob("compumas_*.db"), key=lambda a: a.stat().st_mtime, reverse=True
+        )
+    except OSError:
+        return None
+    if not archivos:
+        return None
+    ultimo = archivos[0]
+    return {
+        "archivo": ultimo.name,
+        "fecha": datetime.fromtimestamp(ultimo.stat().st_mtime).isoformat(
+            timespec="minutes"
+        ),
+        "cantidad": len(archivos),
+        "maximo": MAXIMO_RESPALDOS,
+    }
+
+
 @bp.post("")
 def crear_respaldo():
     resultado = copiar_base(current_app)

@@ -73,6 +73,18 @@ def inventario():
     return render_template("inventario/lista.html", seccion="inventario")
 
 
+@bp.get("/inventario/nueva")
+def parte_nueva():
+    return render_template("inventario/formulario.html", seccion="inventario", parte_id=None)
+
+
+@bp.get("/inventario/<int:parte_id>/editar")
+def parte_editar(parte_id):
+    return render_template(
+        "inventario/formulario.html", seccion="inventario", parte_id=parte_id
+    )
+
+
 @bp.get("/reportes")
 def reportes():
     return render_template("reportes/mensual.html", seccion="reportes")

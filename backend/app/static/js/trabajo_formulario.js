@@ -42,13 +42,39 @@ async function cargarListas() {
     $('#reparto').innerHTML = personas.map(p => `
         <div>
             <label class="campo-etiqueta" for="reparto-${p.id}">${escapar(p.nombre)}</label>
-            <input class="campo cifra" id="reparto-${p.id}" type="number" step="0.01" min="0"
-                   inputmode="decimal" placeholder="0.00" data-persona="${p.id}">
+            <div class="campo-quetzales">
+                <span>Q</span>
+                <input id="reparto-${p.id}" type="number" step="0.01" min="0"
+                       inputmode="decimal" placeholder="0.00" data-persona="${p.id}">
+            </div>
         </div>`).join('');
 
     for (const entrada of document.querySelectorAll('[data-persona]')) {
         entrada.addEventListener('input', recalcular);
     }
+}
+
+/* De qué equipo se trata, en una línea, para confirmar antes de guardar que
+   el trabajo se le está anotando al equipo correcto. */
+function pintarEquipoElegido() {
+    const caja = $('#equipo-elegido');
+    const equipo = todosLosEquipos.find(e => String(e.id) === $('#select-equipo').value);
+    if (!equipo) {
+        caja.innerHTML = '';
+        return;
+    }
+    const ubicacion = [equipo.cliente_nombre, equipo.ubicacion].filter(Boolean).join(' · ');
+    caja.innerHTML = `
+        <div class="flex items-center gap-3 px-3.5 py-2.5 rounded-[9px] border-[1.5px]
+                    border-marca-300 bg-marca-50">
+            ${badgeCodigo(equipo.codigo_unico)}
+            <span class="min-w-0 flex-1">
+                <span class="block text-sm font-semibold text-gray-900 truncate">
+                    ${escapar(equipo.marca_modelo || 'Sin marca anotada')}</span>
+                <span class="block text-[12.5px] font-medium text-gray-600 truncate">
+                    ${escapar(ubicacion || 'Sin cliente')}</span>
+            </span>
+        </div>`;
 }
 
 function pintarEquipos(filtro, equipoElegido) {
@@ -103,15 +129,17 @@ function ventaPartes() {
 function pintarPartesUsadas() {
     const caja = $('#partes-usadas');
     if (!partesUsadas.length) {
-        caja.innerHTML = `<p class="text-sm text-gray-500">
+        caja.innerHTML = `<p class="text-sm font-medium text-gray-500 px-3.5 py-4
+                                    border-[1.5px] border-dashed border-gray-300
+                                    rounded-[9px] text-center">
             Este trabajo no lleva partes del inventario.</p>`;
         recalcular();
         return;
     }
 
     caja.innerHTML = `
-        <div class="overflow-x-auto border border-gray-200 rounded-lg">
-            <table class="tabla">
+        <div class="overflow-x-auto border-[1.5px] border-gray-200 rounded-[9px]">
+            <table class="tabla min-w-[520px]">
                 <thead>
                     <tr>
                         <th class="columna-ancha">Parte</th>
@@ -125,20 +153,21 @@ function pintarPartesUsadas() {
                 <tbody>
                     ${partesUsadas.map(parte => `
                         <tr>
-                            <td class="text-gray-900">${escapar(parte.nombre)}</td>
-                            <td class="cifra text-right">${parte.cantidad}</td>
+                            <td class="text-sm font-semibold text-gray-900">
+                                ${escapar(parte.nombre)}</td>
+                            <td class="cifra text-right font-semibold">${parte.cantidad}</td>
                             <td class="cifra text-right text-gray-500">
                                 ${quetzales(parte.costo_unitario)}</td>
                             <td class="text-right">
                                 <label class="sr-only" for="precio-${parte.parte_id}">
                                     Precio de ${escapar(parte.nombre)}</label>
-                                <input class="campo cifra text-right w-28 ml-auto"
+                                <input class="campo cifra text-right w-28 ml-auto min-h-0 h-9 py-0"
                                        id="precio-${parte.parte_id}" type="number"
                                        min="0" step="0.01" inputmode="decimal"
                                        value="${parte.precio_unitario}"
                                        data-precio="${parte.parte_id}">
                             </td>
-                            <td class="cifra text-right">
+                            <td class="cifra text-right font-semibold">
                                 ${quetzales(parte.precio_unitario * parte.cantidad)}</td>
                             <td class="text-right">
                                 <button type="button" class="boton-suave boton-fila"
@@ -236,10 +265,10 @@ function limpiarFaltantes() {
    trae de una vez con qué corregirlo. */
 function mostrarFaltantes(faltantes) {
     $('#faltantes').innerHTML = `
-        <div class="mt-4 rounded-lg border border-red-200 bg-red-50 p-4">
-            <p class="text-sm font-medium text-red-800">
+        <div class="mt-4 rounded-[9px] border-[1.5px] border-red-300 bg-red-50 p-4">
+            <p class="text-sm font-semibold text-red-800">
                 No hay existencia suficiente para guardar el trabajo.</p>
-            <ul class="mt-2 text-sm text-red-700 list-disc list-inside">
+            <ul class="mt-2 text-sm font-medium text-red-800 list-disc list-inside">
                 ${faltantes.map(f => `<li>${escapar(f.nombre)}: quedan
                     ${f.disponible} y hacen falta ${f.necesita}</li>`).join('')}
             </ul>
@@ -333,24 +362,44 @@ async function corregirExistencia(faltantes) {
     if (primero) primero.focus();
 }
 
+/* Una línea del desglose del panel. `signo` marca lo que resta. */
+function lineaDesglose(rotulo, monto, signo = '', destacada = false) {
+    const apagada = monto === 0 && !destacada;
+    return `
+        <div class="flex items-center justify-between gap-3 text-[13px] ${
+            destacada
+                ? 'pt-2.5 border-t-[1.5px] border-gray-200 font-semibold text-gray-900'
+                : `font-medium ${apagada ? 'text-gray-400' : 'text-gray-700'}`}">
+            <span>${escapar(rotulo)}</span>
+            <span class="cifra font-semibold">${signo}${quetzales(monto)}</span>
+        </div>`;
+}
+
 function recalcular() {
     const servicio = numero($('#campo-precio'));
     const repuestos = ventaPartes();
     const cobrado = servicio + repuestos;
 
     const terceros = numero($('#campo-terceros'));
-    const materiales = numero($('#campo-materiales')) + costoPartes();
-    const ganancia = cobrado - terceros - materiales;
-
-    $('#linea-servicio').textContent = quetzales(servicio);
-    $('#linea-repuestos').textContent = quetzales(repuestos);
-    $('#linea-total').textContent = quetzales(cobrado);
-    // Sin repuestos el desglose diría tres veces el mismo número.
-    $('#desglose-cobro').classList.toggle('hidden', repuestos === 0);
+    const sueltos = numero($('#campo-materiales'));
+    const costoDePartes = costoPartes();
+    const ganancia = cobrado - terceros - sueltos - costoDePartes;
 
     const gananciaTexto = $('#ganancia-neta');
     gananciaTexto.textContent = quetzales(ganancia);
-    gananciaTexto.classList.toggle('text-red-600', ganancia < 0);
+    gananciaTexto.className =
+        'cifra text-[32px] font-semibold tracking-[-.02em] mt-1.5 ' +
+        (ganancia < 0 ? 'text-red-800' : 'text-green-700');
+
+    // La resta completa, en el orden en que se piensa: lo que entra arriba,
+    // lo que sale abajo. La venta de repuestos solo aparece si hubo.
+    $('#desglose-cobro').innerHTML =
+        lineaDesglose('Precio del servicio', servicio) +
+        (repuestos ? lineaDesglose('Venta de repuestos', repuestos) : '') +
+        (repuestos ? lineaDesglose('Se le cobra al cliente', cobrado, '', true) : '') +
+        lineaDesglose('Partes del inventario', costoDePartes, '− ') +
+        lineaDesglose('Otros materiales', sueltos, '− ') +
+        lineaDesglose('Costo de terceros', terceros, '− ');
 
     let repartido = 0;
     for (const entrada of document.querySelectorAll('[data-persona]')) {
@@ -360,7 +409,7 @@ function recalcular() {
     const resumen = $('#resumen-reparto');
     if (!repartido) {
         resumen.textContent = '';
-        resumen.className = 'cifra text-sm';
+        resumen.className = 'text-sm';
         return;
     }
     // Se avisa, nunca se bloquea: la decisión es de José Carlos.
@@ -368,7 +417,8 @@ function recalcular() {
     resumen.textContent =
         `Repartido ${quetzales(repartido)} de ${quetzales(ganancia)} de ganancia` +
         (excede ? ' — es más de lo que quedó' : '');
-    resumen.className = 'cifra text-sm ' + (excede ? 'text-red-600' : 'text-gray-500');
+    resumen.className = 'text-sm font-semibold ' +
+        (excede ? 'text-red-800' : 'text-gray-500');
 }
 
 /* Un tipo de servicio son dos datos, así que se da de alta aquí mismo. Si
@@ -488,6 +538,7 @@ async function cargarTrabajoExistente() {
     }));
     pintarPartesUsadas();
 
+    pintarEquipoElegido();
     alternarNotaGarantia();
     recalcular();
 }
@@ -605,12 +656,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         // uno, ya viene elegido.
         const equipoId = new URLSearchParams(window.location.search).get('equipo_id');
         if (equipoId) $('#select-equipo').value = equipoId;
+        pintarEquipoElegido();
         recalcular();
     }
 
     $('#filtro-equipo').addEventListener('input', (e) => {
         pintarEquipos(e.target.value, $('#select-equipo').value);
+        pintarEquipoElegido();
     });
+    $('#select-equipo').addEventListener('change', pintarEquipoElegido);
     for (const id of ['#campo-precio', '#campo-terceros', '#campo-materiales']) {
         $(id).addEventListener('input', recalcular);
     }

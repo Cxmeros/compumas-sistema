@@ -1,10 +1,17 @@
 /* Compumás — hoja de estilos fuente. Se compila a tailwind.css.
    Tailwind v4: la configuración vive aquí, no hay tailwind.config.js.
 
-   El sistema visual es el del ERP de referencia (Cxmeros/frontend-practicas):
-   sidebar de 256 px, contenido sobre gris claro, tarjetas blancas con borde y
-   sombra suave, tablas con encabezado gris, botones de esquina redondeada.
-   Lo único que cambia es el color de marca: naranja -> azul. */
+   El sistema visual sigue siendo un ERP convencional —barra superior, menú
+   lateral, contenido sobre un fondo claro, tarjetas blancas, tablas con
+   encabezado tintado—, con el pulido visual aprobado en el proyecto de
+   diseño «Mejora UI para ERP»: fondo azulado en vez de gris neutro, bordes de
+   1.5 px, esquinas de 9-11 px, tipografía IBM Plex, e insignias de pastilla
+   con punto de color.
+
+   Toda la paleta se declara aquí. Las utilidades de gris, verde, ámbar y rojo
+   de Tailwind están redefinidas con los valores del diseño, así que una clase
+   como `text-gray-500` ya sale del sistema y no hay que reescribir cada
+   plantilla para recolorearla. */
 
 @import "tailwindcss";
 
@@ -15,69 +22,109 @@
   /* ==================================================================
      COLOR DE MARCA — el único bloque que hay que tocar para recolorear
      ==================================================================
-     Ocupa el lugar que en el ERP de referencia tenía la escala naranja.
-     Todo lo demás (grises, verde, rojo, ámbar) usa la paleta que Tailwind
-     ya trae, igual que el repo original.
-
-     La escala sale del logo de Compumás: `marca-600` es #006885 exacto, el
-     color del círculo y de la palabra «Compu», muestreado del archivo (es el
-     tono que más pixeles ocupa en el logotipo). Es un azul de petróleo, no
-     el azul eléctrico que trae Tailwind. Los demás pasos mantienen ese mismo
-     matiz (~193°) y solo cambian de claridad.
+     Es el azul de petróleo del logo de Compumás. `marca-600` (#00607a) es el
+     color de toda acción primaria; `marca-700` el de pasar el cursor encima.
+     Los pasos claros son los tintes con los que se marcan el menú activo, el
+     código del equipo y las filas seleccionadas.
 
      El rojo de «más» (#e8302f) se queda en el logo y no entra aquí a
-     propósito: en la interfaz el rojo significa peligro — eliminar, cifras
-     en negativo, stock bajo — y si se usa de adorno pierde ese significado. */
-  --color-marca-50: #eff9fc;
-  --color-marca-100: #d7f0f7;
-  --color-marca-200: #ade0ee;
-  --color-marca-300: #78c9df;
-  --color-marca-400: #3aabc8;
-  --color-marca-500: #0f8bab;
-  --color-marca-600: #006885;
-  --color-marca-700: #02566d;
-  --color-marca-800: #08475a;
-  --color-marca-900: #0c3b4c;
+     propósito: en la interfaz el rojo significa peligro — eliminar, cifras en
+     negativo, stock bajo — y si se usa de adorno pierde ese significado. */
+  --color-marca-50: #f4fafc;
+  --color-marca-100: #e7f4f8;
+  --color-marca-200: #cfe7ef;
+  --color-marca-300: #b6dbe6;
+  --color-marca-400: #8ecadb;
+  --color-marca-500: #2b90ab;
+  --color-marca-600: #00607a;
+  --color-marca-700: #024e64;
+  --color-marca-800: #073f52;
+  --color-marca-900: #0b3343;
 
-  --font-sans: Roboto, ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Roboto Mono", ui-monospace, monospace;
+  /* ==================================================================
+     GRISES — no son neutros, tiran a azul, como el resto de la interfaz
+     ==================================================================
+     Redefinen la escala `gray` de Tailwind. */
+  --color-gray-50: #f7fafb;
+  --color-gray-100: #eef2f5;
+  --color-gray-200: #e2e9ee;
+  --color-gray-300: #c9d4dc;
+  --color-gray-400: #a8b6c0;
+  --color-gray-500: #7d8f9c;
+  --color-gray-600: #5a6b78;
+  --color-gray-700: #3f5361;
+  --color-gray-800: #263a48;
+  --color-gray-900: #10202b;
+
+  /* Los tres bordes del sistema, que no caen en la escala de gris:
+     `borde` es el contorno de las tarjetas, `borde-fuerte` el de las piezas
+     del cromo (barra superior, menú, encabezado de tabla) y `divisor` el de
+     las filas dentro de una lista. */
+  --color-borde: #d8e0e6;
+  --color-borde-fuerte: #d4dde4;
+  --color-divisor: #e6ecf0;
+  /* El fondo de la aplicación y el del encabezado de las tablas. */
+  --color-lienzo: #eef2f5;
+  --color-cabecera: #f2f6f8;
+
+  /* ==================================================================
+     ESTADOS — cobrado, pendiente, vencido
+     ================================================================== */
+  --color-green-50: #eef8f1;
+  --color-green-100: #d8f0e0;
+  --color-green-300: #9ad3ae;
+  --color-green-500: #178143;
+  --color-green-600: #178143;
+  --color-green-700: #146c38;
+  --color-green-800: #12522c;
+
+  --color-amber-50: #fef8ec;
+  --color-amber-100: #fdeecd;
+  --color-amber-300: #f0cf8e;
+  --color-amber-500: #d98324;
+  --color-amber-600: #d98324;
+  --color-amber-700: #b45309;
+  --color-amber-800: #8a5200;
+
+  --color-red-50: #fdeeee;
+  --color-red-100: #fbdcdc;
+  --color-red-300: #f0c0c0;
+  --color-red-500: #c22323;
+  --color-red-600: #c22323;
+  --color-red-700: #b02020;
+  --color-red-800: #a51f1f;
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* La sombra de las tarjetas: apenas un asiento, no una caja flotante. */
+  --shadow-tarjeta: 0 1px 2px rgba(16, 32, 43, 0.07);
+  --shadow-tarjeta-alta: 0 6px 18px rgba(16, 32, 43, 0.13);
 }
 
-/* Fuentes autoalojadas: el sistema funciona sin internet. */
+/* Fuentes autoalojadas: el sistema funciona sin internet.
+   IBM Plex Sans viene como fuente variable —un solo archivo cubre de 400 a
+   700—, así que se declara con un rango de peso y no un archivo por peso. */
 @font-face {
-  font-family: Roboto;
-  src: url("../fonts/Roboto-400.woff2") format("woff2");
-  font-weight: 400;
+  font-family: "IBM Plex Sans";
+  src: url("../fonts/IBMPlexSans.woff2") format("woff2");
+  font-weight: 100 700;
   font-style: normal;
   font-display: swap;
 }
+/* IBM Plex Mono solo para los códigos CM-0001, las cifras de dinero y las
+   fechas cortas, para que los dígitos queden alineados en columna. */
 @font-face {
-  font-family: Roboto;
-  src: url("../fonts/Roboto-500.woff2") format("woff2");
+  font-family: "IBM Plex Mono";
+  src: url("../fonts/IBMPlexMono-500.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: Roboto;
-  src: url("../fonts/Roboto-700.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-/* Roboto Mono solo para los códigos CM-0001 y las columnas de dinero, para
-   que los dígitos queden alineados en columna. */
-@font-face {
-  font-family: "Roboto Mono";
-  src: url("../fonts/RobotoMono-400.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Roboto Mono";
-  src: url("../fonts/RobotoMono-500.woff2") format("woff2");
-  font-weight: 500;
+  font-family: "IBM Plex Mono";
+  src: url("../fonts/IBMPlexMono-600.woff2") format("woff2");
+  font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
@@ -89,23 +136,27 @@
   }
 
   body {
-    background-color: var(--color-gray-50);
+    background-color: var(--color-lienzo);
     color: var(--color-gray-900);
+    /* 14 px de base, como el diseño. Va en el body y no en el html para no
+       reescalar de paso todas las medidas en rem de las utilidades. */
+    font-size: 0.875rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Altura pareja para todo lo que se escribe, igual que el ERP de
-     referencia: campos cómodos de clicar, no apretados. */
+  /* Altura pareja para todo lo que se escribe: campos cómodos de clicar, no
+     apretados. */
   input[type="text"],
   input[type="email"],
   input[type="number"],
   input[type="tel"],
   input[type="search"],
   input[type="date"],
+  input[type="month"],
   select,
   textarea {
-    min-height: 42px;
+    min-height: 44px;
   }
   textarea {
     min-height: 80px;
@@ -117,6 +168,17 @@
     overflow-wrap: anywhere;
     min-width: 0;
   }
+
+  /* La barra de desplazamiento, del mismo color que el fondo. */
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #c6d1d9;
+    border-radius: 8px;
+    border: 3px solid var(--color-lienzo);
+  }
 }
 
 @layer components {
@@ -124,84 +186,161 @@
      SUPERFICIES
      ================================================================== */
   .tarjeta {
-    @apply bg-white rounded-lg shadow-sm border border-gray-200;
+    @apply bg-white rounded-xl border-[1.5px] border-borde shadow-tarjeta;
   }
   .tarjeta-clicable {
-    @apply bg-white rounded-lg shadow-sm border border-gray-200
-           hover:shadow-md transition-shadow cursor-pointer;
+    @apply block bg-white rounded-xl border-[1.5px] border-borde shadow-tarjeta
+           hover:shadow-tarjeta-alta transition-shadow cursor-pointer
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-500
+           focus-visible:ring-offset-2;
   }
 
-  /* Cuadro tintado que lleva el icono en las tarjetas de cifra. */
+  /* La tarjeta de cifra lleva una franja de color arriba que dice de qué
+     cuenta habla: azul lo del taller, ámbar lo que espera, verde la ganancia,
+     gris lo que solo informa. */
+  .acento-marca {
+    @apply border-t-4 border-t-marca-600;
+  }
+  .acento-verde {
+    @apply border-t-4 border-t-green-600;
+  }
+  .acento-ambar {
+    @apply border-t-4 border-t-amber-600;
+  }
+  .acento-rojo {
+    @apply border-t-4 border-t-red-600;
+  }
+  .acento-gris {
+    @apply border-t-4 border-t-gray-500;
+  }
+
+  /* Encabezado y cuerpo de una tarjeta con título. */
+  .tarjeta-titulo {
+    @apply flex flex-wrap items-center gap-3 px-[18px] py-3.5
+           border-b-[1.5px] border-gray-200;
+  }
+  .tarjeta-titulo h2 {
+    @apply text-[15.5px] font-bold text-gray-900;
+  }
+
+  /* El cuadro tintado que lleva el icono en las tarjetas de cifra. */
   .icono-cuadro {
     @apply p-3 rounded-lg flex-none;
   }
 
+  /* El círculo numerado de los formularios por pasos. */
+  .paso {
+    @apply w-6 h-6 flex-none rounded-full bg-marca-600 text-white font-mono
+           text-xs font-semibold flex items-center justify-center;
+  }
+
+  /* El panel de cuentas que acompaña a un formulario largo. */
+  .panel-resumen {
+    @apply bg-white rounded-xl border-[1.5px] border-borde shadow-tarjeta
+           overflow-hidden lg:sticky lg:top-[86px];
+  }
+
   /* ==================================================================
-     SIDEBAR
+     CROMO: BARRA SUPERIOR Y MENÚ LATERAL
      ================================================================== */
   .rotulo-lateral {
-    @apply text-gray-500 text-xs font-semibold uppercase tracking-wider
-           px-4 mb-2 mt-5 first:mt-0;
+    @apply text-gray-500 text-[10.5px] font-bold uppercase tracking-[.1em]
+           px-2.5 mb-1.5 mt-4 first:mt-0;
   }
   .enlace-lateral {
-    @apply flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700
+    @apply flex items-center gap-3 h-10 px-3 rounded-[9px] text-gray-700
            text-sm font-medium transition-colors
-           hover:bg-marca-50 hover:text-marca-700;
+           hover:bg-marca-50 hover:text-marca-700
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-500;
   }
+  /* El activo lleva además un riel de color pegado a la izquierda: el tinte
+     de fondo solo no se distingue bien de una fila con el cursor encima. */
   .enlace-lateral-activo {
-    @apply flex items-center gap-3 px-4 py-3 rounded-lg
-           bg-marca-50 text-marca-700 text-sm font-semibold;
+    @apply flex items-center gap-3 h-10 px-3 rounded-[9px]
+           bg-marca-100 text-marca-700 text-sm font-semibold
+           shadow-[inset_4px_0_0_var(--color-marca-600)]
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-500;
+  }
+  /* La cuenta que va al final de un ítem del menú (trabajos por cobrar,
+     partes bajo el mínimo). */
+  .cuenta-lateral {
+    @apply ml-auto font-mono text-[11.5px] font-semibold px-2 py-0.5
+           rounded-full;
   }
 
   /* ==================================================================
      BOTONES
      ================================================================== */
   .boton {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2
-           bg-marca-600 text-white text-sm font-medium rounded-lg
+    @apply inline-flex items-center justify-center gap-2 h-10 px-4
+           bg-marca-600 text-white whitespace-nowrap text-sm font-semibold rounded-[9px]
            hover:bg-marca-700 active:bg-marca-800
            focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-500
            focus-visible:ring-offset-2 transition-colors
            disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-marca-600;
   }
   .boton-suave {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2
-           bg-white text-gray-700 text-sm font-medium rounded-lg
-           border border-gray-300
+    @apply inline-flex items-center justify-center gap-2 h-10 px-4
+           bg-white text-gray-700 whitespace-nowrap text-sm font-semibold rounded-[9px]
+           border-[1.5px] border-[#c2d3da]
            hover:bg-gray-50 active:bg-gray-100
            focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400
            focus-visible:ring-offset-2 transition-colors
            disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .boton-exito {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2
-           bg-green-600 text-white text-sm font-medium rounded-lg
+    @apply inline-flex items-center justify-center gap-2 h-10 px-4
+           bg-green-600 text-white whitespace-nowrap text-sm font-semibold rounded-[9px]
            hover:bg-green-700 active:bg-green-800
            focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500
            focus-visible:ring-offset-2 transition-colors
            disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .boton-riesgo {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2
-           bg-white text-red-600 text-sm font-medium rounded-lg
-           border border-red-300
+    @apply inline-flex items-center justify-center gap-2 h-10 px-4
+           bg-white text-red-800 whitespace-nowrap text-sm font-semibold rounded-[9px]
+           border-[1.5px] border-red-300
            hover:bg-red-50 active:bg-red-100
-           focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500
            focus-visible:ring-offset-2 transition-colors
            disabled:opacity-50 disabled:cursor-not-allowed;
   }
   /* Los botones que viven dentro de una fila de tabla. */
   .boton-fila {
-    @apply px-2.5 py-1 text-xs;
+    @apply h-[31px] px-3 text-[12.5px];
   }
   .boton-icono {
     @apply p-2 rounded-lg text-gray-500 transition-colors
            hover:bg-gray-100 hover:text-gray-700
            focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400;
   }
+  /* El botón que agrega una fila donde todavía no hay ninguna. */
+  .boton-agregar {
+    @apply inline-flex items-center justify-center gap-2 h-[38px] px-3.5
+           rounded-[9px] border-2 border-dashed border-[#c2d3da] bg-white
+           whitespace-nowrap text-[13px] font-semibold text-gray-700
+           hover:border-marca-400 hover:text-marca-700 transition-colors
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-500;
+  }
+
+  /* Las pastillas de filtro: «Todos · Por cobrar · Cobrados · En garantía». */
+  .pastilla {
+    @apply inline-flex items-center gap-2 h-9 px-3.5 rounded-full
+           border-[1.5px] border-gray-300 bg-white text-gray-700
+           text-[13px] font-semibold whitespace-nowrap transition-colors
+           hover:border-marca-400 cursor-pointer
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-500;
+  }
+  .pastilla-activa {
+    @apply inline-flex items-center gap-2 h-9 px-3.5 rounded-full
+           border-[1.5px] border-marca-600 bg-marca-600 text-white
+           text-[13px] font-semibold whitespace-nowrap cursor-pointer
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-500
+           focus-visible:ring-offset-2;
+  }
 
   .enlace {
-    @apply text-marca-600 font-medium hover:text-marca-800 hover:underline
+    @apply text-marca-600 font-semibold hover:text-marca-800 hover:underline
            underline-offset-2;
   }
 
@@ -210,28 +349,64 @@
      Para dar de alta un cliente o un servicio sin abandonar el formulario
      que se estaba llenando.
      ================================================================== */
+  /* Las ventanas nacen y se van en el centro de la pantalla, donde está la
+     vista. El reset de Tailwind pone `margin: 0` en todo, y eso solo dejaba
+     el <dialog> pegado a la esquina de arriba a la izquierda. */
   .ventana {
-    @apply w-[min(28rem,calc(100vw-2rem))] p-0 rounded-lg border border-gray-200
-           bg-white shadow-xl;
+    @apply w-[min(28rem,calc(100vw-2rem))] p-0 rounded-xl border-[1.5px]
+           border-borde bg-white shadow-xl;
+    margin: auto;
+    opacity: 0;
+    transform: scale(0.96);
+    transition:
+      opacity 160ms ease-out,
+      transform 160ms ease-out,
+      overlay 160ms ease-out allow-discrete,
+      display 160ms ease-out allow-discrete;
+  }
+  .ventana[open] {
+    opacity: 1;
+    transform: scale(1);
+  }
+  /* De dónde arranca la animación al abrirse. Sin esto el navegador no tiene
+     un estado inicial que animar y la ventana aparece de golpe. */
+  @starting-style {
+    .ventana[open] {
+      opacity: 0;
+      transform: scale(0.96);
+    }
   }
   .ventana::backdrop {
     @apply bg-gray-900/40;
+    opacity: 0;
+    transition:
+      opacity 160ms ease-out,
+      overlay 160ms ease-out allow-discrete,
+      display 160ms ease-out allow-discrete;
+  }
+  .ventana[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .ventana[open]::backdrop {
+      opacity: 0;
+    }
   }
   .ventana-encabezado {
     @apply flex items-center justify-between gap-3 px-5 py-4
-           border-b border-gray-200;
+           border-b-[1.5px] border-gray-200;
   }
   .ventana-cuerpo {
     @apply p-5 flex flex-col gap-4;
   }
   .ventana-pie {
     @apply flex flex-wrap justify-end gap-2 px-5 py-4
-           border-t border-gray-200 bg-gray-50;
+           border-t-[1.5px] border-gray-200 bg-gray-50;
   }
 
   /* El "+ Nuevo…" que va pegado a la etiqueta de un select. */
   .enlace-alta {
-    @apply inline-flex items-center gap-1 text-xs font-medium text-marca-600
+    @apply inline-flex items-center gap-1 text-xs font-semibold text-marca-600
            hover:text-marca-800 hover:underline underline-offset-2
            focus:outline-none focus-visible:ring-2 focus-visible:ring-marca-500
            rounded;
@@ -248,44 +423,89 @@
      FORMULARIOS
      ================================================================== */
   .campo {
-    @apply w-full px-3 py-2.5 text-sm text-gray-900 bg-white
-           border border-gray-300 rounded-lg
-           placeholder:text-gray-400
+    @apply w-full px-3.5 py-2.5 text-sm font-medium text-gray-900 bg-white
+           border-[1.5px] border-[#c3cfd8] rounded-[9px]
+           placeholder:font-normal placeholder:text-gray-400
            focus:outline-none focus:ring-2 focus:ring-marca-500 focus:border-marca-500
            disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed;
   }
   .campo-etiqueta {
-    @apply block text-sm font-medium text-gray-700 mb-1.5;
+    @apply block text-[12.5px] font-semibold text-gray-700 mb-1.5;
   }
   .campo-ayuda {
-    @apply text-xs text-gray-500 mt-1.5;
+    @apply text-xs font-medium text-gray-500 mt-2;
+  }
+  /* La casilla de verificar, con el azul de la marca. */
+  .casilla {
+    @apply w-4 h-4 rounded accent-marca-600;
+  }
+  /* Una casilla que se ve como un botón que se queda hundido: «Trabajo
+     cobrado», «Trabajo en garantía». Se nota encendida de lejos, que es lo
+     que hace falta al repasar un formulario ya lleno. */
+  .interruptor {
+    @apply inline-flex items-center gap-2.5 h-[38px] px-3.5 rounded-[9px]
+           border-[1.5px] border-gray-300 bg-white text-[13px] font-semibold
+           text-gray-600 cursor-pointer transition-colors
+           hover:border-marca-400 has-[:focus-visible]:ring-2
+           has-[:focus-visible]:ring-marca-500;
+  }
+  .interruptor:has(:checked) {
+    @apply border-marca-400 bg-marca-100 text-marca-700;
+  }
+  .interruptor:has(:disabled) {
+    @apply opacity-50 cursor-not-allowed hover:border-gray-300;
+  }
+  /* El campo de dinero, con la Q pegada por dentro. */
+  .campo-quetzales {
+    @apply flex items-center gap-2 pl-3.5 pr-1 h-11 bg-white
+           border-[1.5px] border-[#c3cfd8] rounded-[9px]
+           focus-within:ring-2 focus-within:ring-marca-500 focus-within:border-marca-500;
+  }
+  .campo-quetzales > span {
+    @apply text-[13px] font-semibold text-gray-500 flex-none;
+  }
+  .campo-quetzales > input {
+    @apply w-full min-w-0 bg-transparent border-0 p-0 font-mono text-sm
+           font-semibold text-gray-900 focus:outline-none focus:ring-0
+           placeholder:font-medium placeholder:text-gray-400;
   }
 
   /* ==================================================================
      TABLAS
      ================================================================== */
   .tabla {
-    @apply min-w-full divide-y divide-gray-200;
-  }
-  .tabla thead {
-    @apply bg-gray-50;
+    @apply min-w-full border-collapse;
   }
   .tabla thead th {
-    @apply px-5 py-3 text-left text-xs font-semibold text-gray-500
-           uppercase tracking-wider whitespace-nowrap;
+    @apply px-3 py-2.5 text-left text-[11px] font-bold text-[#5d7080]
+           uppercase tracking-[.06em] whitespace-nowrap bg-cabecera
+           border-b-[1.5px] border-borde-fuerte;
   }
-  .tabla tbody {
-    @apply bg-white divide-y divide-gray-200;
+  .tabla thead th:first-child {
+    @apply pl-[18px];
+  }
+  .tabla thead th:last-child {
+    @apply pr-[18px];
   }
   .tabla tbody td {
-    @apply px-5 py-3.5 text-sm text-gray-700 align-middle;
+    @apply px-3 py-3 text-sm text-gray-700 align-middle
+           border-b border-divisor;
+  }
+  .tabla tbody td:first-child {
+    @apply pl-[18px];
+  }
+  .tabla tbody td:last-child {
+    @apply pr-[18px];
   }
   .tabla tbody tr {
     @apply transition-colors hover:bg-gray-50;
   }
   /* Fila de cierre de cuenta. */
   .fila-total td {
-    @apply bg-gray-50 font-semibold text-gray-900;
+    @apply bg-cabecera font-bold text-gray-900 border-b-0;
+  }
+  .fila-total:hover td {
+    @apply bg-cabecera;
   }
   /* La columna que se come el ancho sobrante. Sin ella el navegador reparte
      el espacio libre entre todas por igual y las cifras quedan flotando lejos
@@ -293,6 +513,17 @@
      exactamente una por tabla, en la columna de texto más largo. */
   .columna-ancha {
     @apply w-full;
+  }
+  /* El riel de color al filo izquierdo de una fila que pide atención. Se ve
+     de reojo al recorrer la tabla, sin tener que leer la columna de estado. */
+  .riel-rojo {
+    box-shadow: inset 4px 0 0 var(--color-red-600);
+  }
+  .riel-ambar {
+    box-shadow: inset 4px 0 0 var(--color-amber-600);
+  }
+  .riel-marca {
+    box-shadow: inset 4px 0 0 var(--color-marca-600);
   }
 
   /* ==================================================================
@@ -303,11 +534,11 @@
   .insignia-ambar,
   .insignia-roja,
   .insignia-gris {
-    @apply inline-flex items-center gap-1 text-xs font-medium
-           px-2.5 py-0.5 rounded whitespace-nowrap;
+    @apply inline-flex items-center gap-1.5 text-xs font-semibold
+           px-2.5 py-1 rounded-full whitespace-nowrap;
   }
   .insignia-azul {
-    @apply bg-marca-100 text-marca-800;
+    @apply bg-marca-100 text-marca-700;
   }
   .insignia-verde {
     @apply bg-green-100 text-green-800;
@@ -321,32 +552,63 @@
   .insignia-gris {
     @apply bg-gray-100 text-gray-700;
   }
+  /* El punto de color que lleva la insignia adelante. */
+  .punto {
+    @apply w-1.5 h-1.5 rounded-full flex-none bg-current opacity-80;
+  }
 
   /* El código de la etiqueta física pegada al equipo. */
   .codigo-equipo {
-    @apply inline-flex items-center font-mono text-xs font-medium
-           px-2 py-0.5 rounded bg-marca-50 text-marca-700
-           border border-marca-200 whitespace-nowrap;
+    @apply inline-flex items-center font-mono text-xs font-semibold
+           px-2 py-[3px] rounded-md bg-marca-100 text-marca-700
+           border border-marca-300 whitespace-nowrap;
+  }
+
+  /* Las iniciales del cliente o de la persona, en vez de una foto que no
+     existe. */
+  .iniciales {
+    @apply flex items-center justify-center flex-none rounded-[9px]
+           bg-marca-100 text-marca-700 border-[1.5px] border-marca-200
+           font-bold;
   }
 
   /* Cifras: monoespaciadas para que las columnas de dinero cuadren. */
   .cifra {
-    @apply font-mono tabular-nums;
+    @apply font-mono tabular-nums whitespace-nowrap;
+  }
+  /* La cifra grande de una tarjeta de cuenta. */
+  .cifra-grande {
+    @apply font-mono tabular-nums whitespace-nowrap text-[28px] font-semibold
+           tracking-[-.02em] text-gray-900;
+  }
+
+  /* La barra de existencia del inventario. */
+  .barra {
+    @apply inline-block w-12 h-[7px] rounded overflow-hidden bg-divisor
+           flex-none;
+  }
+  .barra > span {
+    @apply block h-full;
   }
 
   /* ==================================================================
      AVISOS
      ================================================================== */
   .aviso {
-    @apply bg-white rounded-lg shadow-lg border border-gray-200
-           border-l-4 px-4 py-3 text-sm text-gray-800;
+    @apply bg-white rounded-[9px] shadow-lg border-[1.5px] border-borde
+           border-l-4 px-4 py-3 text-sm font-medium text-gray-800;
     animation: entrada-aviso 200ms ease-out;
   }
   .aviso-ok {
-    @apply border-l-green-500;
+    @apply border-l-green-600;
   }
   .aviso-alerta {
-    @apply border-l-amber-500;
+    @apply border-l-amber-600;
+  }
+  /* La caja de nota dentro del contenido, no la que aparece y se va. */
+  .nota {
+    @apply bg-white rounded-xl border-[1.5px] border-borde border-l-4
+           border-l-amber-600 shadow-tarjeta px-4 py-3 text-sm text-gray-700;
   }
 
   @keyframes entrada-aviso {

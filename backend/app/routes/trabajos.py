@@ -292,11 +292,29 @@ def listar():
         consulta = consulta.filter(Trabajo.equipo_id == equipo_id)
 
     cliente_id = request.args.get("cliente_id", type=int)
+    busqueda = (request.args.get("q") or "").strip()
+
+    # El equipo y su cliente se enganchan una sola vez aunque hagan falta para
+    # las dos cosas: repetir el join duplicaría las filas del resultado.
+    if cliente_id or busqueda:
+        consulta = consulta.join(Equipo, Trabajo.equipo_id == Equipo.id).join(
+            Sucursal, Equipo.sucursal_id == Sucursal.id
+        )
     if cliente_id:
-        consulta = (
-            consulta.join(Equipo, Trabajo.equipo_id == Equipo.id)
-            .join(Sucursal, Equipo.sucursal_id == Sucursal.id)
-            .filter(Sucursal.cliente_id == cliente_id)
+        consulta = consulta.filter(Sucursal.cliente_id == cliente_id)
+    if busqueda:
+        patron = f"%{busqueda}%"
+        consulta = consulta.join(Cliente, Sucursal.cliente_id == Cliente.id).outerjoin(
+            TipoServicio, Trabajo.tipo_servicio_id == TipoServicio.id
+        ).filter(
+            db.or_(
+                Equipo.codigo_unico.ilike(patron),
+                Equipo.marca_modelo.ilike(patron),
+                Cliente.nombre.ilike(patron),
+                Trabajo.descripcion.ilike(patron),
+                Trabajo.tercero_nombre.ilike(patron),
+                TipoServicio.nombre.ilike(patron),
+            )
         )
 
     desde = request.args.get("desde")

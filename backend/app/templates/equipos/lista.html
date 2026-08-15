@@ -3,53 +3,55 @@
 {% block title %}Equipos · Compumás{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+<div class="flex flex-wrap items-end justify-between gap-4 mb-[18px]">
     <div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Equipos</h1>
+        <h1 class="text-[28px] font-bold tracking-[-.02em] text-gray-900">Equipos</h1>
+        <p class="mt-1.5 text-sm font-medium text-gray-600" id="resumen-lista">&nbsp;</p>
     </div>
-    <a href="/equipos/nuevo" class="boton">{{ icono('mas', 'w-4 h-4') }} Nuevo equipo</a>
+    <a href="/equipos/nuevo" class="boton">
+        {{ icono('mas', 'w-[17px] h-[17px]') }} Nuevo equipo
+    </a>
+</div>
+
+<div class="flex flex-wrap gap-2.5 mb-3.5">
+    <div class="relative flex-1 min-w-[15rem]">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">
+            {{ icono('lupa', 'w-[17px] h-[17px]') }}
+        </span>
+        <label class="sr-only" for="buscador">Buscar equipo</label>
+        <input class="campo pl-11" id="buscador" type="search"
+               placeholder="Código, marca, ubicación o cliente — ej. «ProDesk» o «Ferretería»">
+    </div>
+    <div class="w-full sm:w-[210px]">
+        <label class="sr-only" for="filtro-categoria">Categoría</label>
+        <select class="campo" id="filtro-categoria">
+            <option value="">Todas las categorías</option>
+        </select>
+    </div>
+    <div class="w-full sm:w-[180px]">
+        <label class="sr-only" for="filtro-estado">Estado</label>
+        <select class="campo" id="filtro-estado">
+            <option value="activo">Solo activos</option>
+            <option value="dado_de_baja">Solo dados de baja</option>
+            <option value="">Todos</option>
+        </select>
+    </div>
 </div>
 
 <div class="tarjeta overflow-hidden">
-    <div class="p-4 border-b border-gray-200 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="lg:col-span-2 relative">
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
-                {{ icono('lupa', 'w-5 h-5') }}
-            </span>
-            <label class="sr-only" for="buscador">Buscar equipo</label>
-            <input class="campo pl-10" id="buscador" type="search"
-                   placeholder="Buscar por código, marca, ubicación o cliente…">
-        </div>
-        <div>
-            <label class="sr-only" for="filtro-categoria">Categoría</label>
-            <select class="campo" id="filtro-categoria">
-                <option value="">Todas las categorías</option>
-            </select>
-        </div>
-        <div>
-            <label class="sr-only" for="filtro-estado">Estado</label>
-            <select class="campo" id="filtro-estado">
-                <option value="activo">Solo activos</option>
-                <option value="dado_de_baja">Solo dados de baja</option>
-                <option value="">Todos</option>
-            </select>
-        </div>
-    </div>
     <div class="overflow-x-auto">
-        <table class="tabla">
+        <table class="tabla min-w-[680px]">
             <thead>
                 <tr>
                     <th>Código</th>
-                    <th>Categoría</th>
-                    <th class="columna-ancha">Marca y modelo</th>
+                    <th class="columna-ancha">Equipo</th>
                     <th>Cliente</th>
-                    <th>Sucursal</th>
+                    <th>Ubicación</th>
                     <th>Mantenimiento</th>
-                    <th>Estado</th>
                 </tr>
             </thead>
             <tbody id="tabla-equipos">
-                <tr><td colspan="7" class="py-10 text-center text-gray-500">Cargando…</td></tr>
+                <tr><td colspan="5" class="py-12 text-center text-gray-500">Cargando…</td></tr>
             </tbody>
         </table>
     </div>

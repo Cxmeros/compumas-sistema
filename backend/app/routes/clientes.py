@@ -3,8 +3,10 @@
 from flask import Blueprint, jsonify, request
 
 from app.extensions import db
-from app.models import Cliente, Equipo, Sucursal
+from app.models import Cliente, Equipo, Sucursal, Trabajo
 from app.models.cliente import ESTADO_ACTIVO, ESTADO_BAJA
+from app.models.equipo import ESTADO_ACTIVO as EQUIPO_ACTIVO
+from app.models.trabajo import CERO, ESTADO_PENDIENTE
 from app.routes._comun import asignar, cuerpo, obtener_o_404, texto
 
 bp = Blueprint("clientes", __name__, url_prefix="/api/clientes")
@@ -24,6 +26,45 @@ def _sucursal_unica(cliente):
     return cliente.sucursales[0] if len(cliente.sucursales) == 1 else None
 
 
+def _cuentas_por_cliente():
+    """Para cada cliente: cuántos equipos activos tiene, cuándo fue la última
+    vez que se le hizo un trabajo, y cuánto le falta pagar.
+
+    Va en la lista porque es lo que se anda buscando al abrirla —a quién hay
+    que ir a cobrar—, y verlo obligaba a entrar cliente por cliente.
+    """
+    equipos = dict(
+        db.session.query(Sucursal.cliente_id, db.func.count(Equipo.id))
+        .join(Equipo, Equipo.sucursal_id == Sucursal.id)
+        .filter(Equipo.estado == EQUIPO_ACTIVO)
+        .group_by(Sucursal.cliente_id)
+        .all()
+    )
+    visitas = dict(
+        db.session.query(Sucursal.cliente_id, db.func.max(Trabajo.fecha))
+        .join(Equipo, Equipo.sucursal_id == Sucursal.id)
+        .join(Trabajo, Trabajo.equipo_id == Equipo.id)
+        .group_by(Sucursal.cliente_id)
+        .all()
+    )
+
+    # Lo pendiente se suma en Python y no en SQL porque `total_cobrado` es el
+    # servicio más los repuestos vendidos, y eso se calcula en el modelo.
+    # Solo pasan por aquí los trabajos sin cobrar, que son pocos por diseño.
+    saldos = {}
+    pendientes = (
+        db.session.query(Trabajo, Sucursal.cliente_id)
+        .join(Equipo, Trabajo.equipo_id == Equipo.id)
+        .join(Sucursal, Equipo.sucursal_id == Sucursal.id)
+        .filter(Trabajo.estado_pago == ESTADO_PENDIENTE, Trabajo.es_garantia.is_(False))
+        .all()
+    )
+    for trabajo, cliente_id in pendientes:
+        saldos[cliente_id] = saldos.get(cliente_id, CERO) + trabajo.total_cobrado
+
+    return equipos, visitas, saldos
+
+
 @bp.get("")
 def listar():
     consulta = Cliente.query
@@ -41,7 +82,19 @@ def listar():
                 Cliente.nit.ilike(patron),
             )
         )
-    return jsonify([c.to_dict() for c in consulta.order_by(Cliente.nombre).all()])
+    equipos, visitas, saldos = _cuentas_por_cliente()
+    resultado = []
+    for cliente in consulta.order_by(Cliente.nombre).all():
+        visita = visitas.get(cliente.id)
+        resultado.append(
+            dict(
+                cliente.to_dict(),
+                cantidad_equipos=equipos.get(cliente.id, 0),
+                ultima_visita=visita.isoformat() if visita else None,
+                por_cobrar=float(saldos.get(cliente.id, CERO)),
+            )
+        )
+    return jsonify(resultado)
 
 
 @bp.get("/<int:cliente_id>")

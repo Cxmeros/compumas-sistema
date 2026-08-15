@@ -3,64 +3,36 @@
 {% block title %}Ganancia del mes · Compumás{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+<div class="flex flex-wrap items-end justify-between gap-4 mb-[18px]">
     <div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Ganancia del mes</h1>
+        <h1 class="text-[28px] font-bold tracking-[-.02em] text-gray-900">Ganancia del mes</h1>
+        <p class="mt-1.5 text-sm font-medium text-gray-600" id="resumen-mes">&nbsp;</p>
     </div>
-    <div>
-        <label class="campo-etiqueta" for="selector-mes">Mes</label>
-        <select class="campo sm:w-56" id="selector-mes"></select>
+    <div class="w-full sm:w-[210px]">
+        <label class="sr-only" for="selector-mes">Mes</label>
+        <select class="campo font-semibold" id="selector-mes"></select>
     </div>
 </div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6 mb-6">
-    <div class="tarjeta p-5">
-        <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0">
-                <p class="text-sm font-medium text-gray-600">Ingresos</p>
-                <p class="cifra text-2xl font-bold text-gray-900 mt-1.5" id="fila-ingresos">—</p>
-                <p class="text-xs text-gray-500 mt-1" id="detalle-ingresos"></p>
-            </div>
-            <span class="icono-cuadro bg-marca-100 text-marca-600">{{ icono('dinero', 'w-6 h-6') }}</span>
-        </div>
-    </div>
-    <div class="tarjeta p-5">
-        <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0">
-                <p class="text-sm font-medium text-gray-600">Pagos a terceros</p>
-                <p class="cifra text-2xl font-bold text-gray-900 mt-1.5" id="fila-terceros">—</p>
-            </div>
-            <span class="icono-cuadro bg-amber-100 text-amber-600">{{ icono('clientes', 'w-6 h-6') }}</span>
-        </div>
-    </div>
-    <div class="tarjeta p-5">
-        <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0">
-                <p class="text-sm font-medium text-gray-600">Materiales</p>
-                <p class="cifra text-2xl font-bold text-gray-900 mt-1.5" id="fila-materiales">—</p>
-                <p class="text-xs text-gray-500 mt-1" id="detalle-materiales"></p>
-            </div>
-            <span class="icono-cuadro bg-purple-100 text-purple-600">{{ icono('inventario', 'w-6 h-6') }}</span>
-        </div>
-    </div>
-    <div class="tarjeta p-5 ring-2 ring-green-500">
-        <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0">
-                <p class="text-sm font-medium text-gray-600">Ganancia neta</p>
-                <p class="cifra text-2xl font-bold text-green-700 mt-1.5" id="ganancia-neta">—</p>
-            </div>
-            <span class="icono-cuadro bg-green-100 text-green-600">{{ icono('reportes', 'w-6 h-6') }}</span>
-        </div>
-    </div>
-</div>
+<div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5 mb-[18px]"
+     id="cuentas-mes"></div>
 
-<div id="notas-mes" class="grid gap-4 mb-6"></div>
+<section class="tarjeta p-[18px] mb-[18px] hidden" id="bloque-reparto-ingreso">
+    <div class="flex items-center justify-between gap-3 mb-3.5">
+        <h2 class="text-[15.5px] font-bold text-gray-900">A dónde fue el ingreso</h2>
+        <span class="text-[13px] font-semibold text-gray-600" id="total-ingresos"></span>
+    </div>
+    <div class="flex h-[38px] rounded-[9px] overflow-hidden mb-3.5" id="barra-ingreso"></div>
+    <div class="flex flex-wrap gap-x-[18px] gap-y-2" id="leyenda-ingreso"></div>
+</section>
 
-<div class="grid lg:grid-cols-2 gap-6 items-start">
+<div id="notas-mes" class="grid gap-3.5 mb-[18px]"></div>
+
+<div class="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-[18px] items-start">
     <section class="tarjeta overflow-hidden">
-        <div class="px-5 py-4 border-b border-gray-200">
-            <h2 class="font-semibold text-gray-900">Reparto de la ganancia</h2>
-            <p class="text-sm text-gray-500 mt-0.5" id="nota-reparto"></p>
+        <div class="tarjeta-titulo justify-between">
+            <h2>Reparto de la ganancia</h2>
+            <span class="text-[12.5px] font-semibold text-gray-500" id="nota-reparto"></span>
         </div>
         <div class="overflow-x-auto">
             <table class="tabla">
@@ -71,15 +43,15 @@
                     </tr>
                 </thead>
                 <tbody id="tabla-reparto">
-                    <tr><td colspan="2" class="py-10 text-center text-gray-500">Cargando…</td></tr>
+                    <tr><td colspan="2" class="py-12 text-center text-gray-500">Cargando…</td></tr>
                 </tbody>
             </table>
         </div>
     </section>
 
     <section class="tarjeta overflow-hidden">
-        <div class="px-5 py-4 border-b border-gray-200">
-            <h2 class="font-semibold text-gray-900">Detalle de pagos a terceros</h2>
+        <div class="tarjeta-titulo">
+            <h2>Detalle de pagos a terceros</h2>
         </div>
         <div class="overflow-x-auto">
             <table class="tabla">
@@ -90,7 +62,7 @@
                     </tr>
                 </thead>
                 <tbody id="tabla-terceros">
-                    <tr><td colspan="2" class="py-10 text-center text-gray-500">Cargando…</td></tr>
+                    <tr><td colspan="2" class="py-12 text-center text-gray-500">Cargando…</td></tr>
                 </tbody>
             </table>
         </div>

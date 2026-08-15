@@ -3,56 +3,60 @@
 {% block title %}Trabajos · Compumás{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+<div class="flex flex-wrap items-end justify-between gap-4 mb-[18px]">
     <div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Trabajos</h1>
+        <h1 class="text-[28px] font-bold tracking-[-.02em] text-gray-900">Trabajos</h1>
+        <p class="mt-1.5 text-sm font-medium text-gray-600" id="resumen-lista">&nbsp;</p>
     </div>
-    <a href="/trabajos/nuevo" class="boton">{{ icono('mas', 'w-4 h-4') }} Registrar trabajo</a>
+    <a href="/trabajos/nuevo" class="boton">
+        {{ icono('mas', 'w-[17px] h-[17px]') }} Registrar trabajo
+    </a>
+</div>
+
+<div class="flex flex-wrap items-center gap-2.5 mb-3.5" id="filtros">
+    <div class="flex flex-wrap gap-2.5" role="group" aria-label="Filtrar por estado">
+        <button type="button" class="pastilla-activa" data-filtro="">Todos</button>
+        <button type="button" class="pastilla" data-filtro="por_cobrar">Por cobrar</button>
+        <button type="button" class="pastilla" data-filtro="cobrados">Cobrados</button>
+        <button type="button" class="pastilla" data-filtro="garantia">En garantía</button>
+    </div>
+
+    <span class="w-[1.5px] h-6 bg-borde-fuerte mx-1 hidden sm:block" aria-hidden="true"></span>
+
+    <div class="flex items-center gap-2 h-9 px-3 bg-white border-[1.5px] border-gray-300
+                rounded-[9px] text-[13px] font-medium text-gray-700">
+        <span class="text-gray-500">{{ icono('reloj', 'w-[15px] h-[15px]') }}</span>
+        <label class="sr-only" for="filtro-desde">Desde</label>
+        <input class="border-0 bg-transparent p-0 min-h-0 h-7 text-[13px] font-medium
+                      focus:outline-none focus:ring-0"
+               id="filtro-desde" type="date">
+        <span class="text-gray-400">–</span>
+        <label class="sr-only" for="filtro-hasta">Hasta</label>
+        <input class="border-0 bg-transparent p-0 min-h-0 h-7 text-[13px] font-medium
+                      focus:outline-none focus:ring-0"
+               id="filtro-hasta" type="date">
+    </div>
+
+    <span class="flex-1"></span>
+    <span class="text-[13px] font-semibold text-gray-500" id="conteo-lista"></span>
 </div>
 
 <div class="tarjeta overflow-hidden">
-    <div class="p-4 border-b border-gray-200 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div>
-            <label class="campo-etiqueta" for="filtro-pago">Cobro</label>
-            <select class="campo" id="filtro-pago">
-                <option value="">Todos</option>
-                <option value="pendiente">Solo pendientes</option>
-                <option value="pagado">Solo cobrados</option>
-            </select>
-        </div>
-        <div>
-            <label class="campo-etiqueta" for="filtro-garantia">Garantía</label>
-            <select class="campo" id="filtro-garantia">
-                <option value="">Todos</option>
-                <option value="1">Solo garantías</option>
-                <option value="0">Sin garantías</option>
-            </select>
-        </div>
-        <div>
-            <label class="campo-etiqueta" for="filtro-desde">Desde</label>
-            <input class="campo" id="filtro-desde" type="date">
-        </div>
-        <div>
-            <label class="campo-etiqueta" for="filtro-hasta">Hasta</label>
-            <input class="campo" id="filtro-hasta" type="date">
-        </div>
-    </div>
     <div class="overflow-x-auto">
-        <table class="tabla">
+        <table class="tabla min-w-[720px]">
             <thead>
                 <tr>
                     <th>Fecha</th>
                     <th>Equipo</th>
-                    <th>Cliente</th>
-                    <th class="columna-ancha">Servicio</th>
+                    <th class="columna-ancha">Cliente y servicio</th>
                     <th class="text-right">Cobrado</th>
                     <th class="text-right">Ganancia</th>
                     <th>Estado</th>
-                    <th class="text-right">Acciones</th>
+                    <th class="text-right">Acción</th>
                 </tr>
             </thead>
             <tbody id="tabla-trabajos">
-                <tr><td colspan="8" class="py-10 text-center text-gray-500">Cargando…</td></tr>
+                <tr><td colspan="7" class="py-12 text-center text-gray-500">Cargando…</td></tr>
             </tbody>
         </table>
     </div>
